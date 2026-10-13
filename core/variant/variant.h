@@ -166,7 +166,8 @@ private:
 	// Basis/Transform3D (48, 96 if double), Projection (64, 128 if double),
 	// and PackedArray/Array/Dictionary (platform-dependent).
 
-	Type type = NIL;
+	static VariantGDType *variant_gdtypes[Variant::VARIANT_MAX];
+	mutable const VariantGDType *gdtype = nullptr;
 
 	static VariantGDType &_get_gdtype_for_type(Variant::Type p_type);
 	static void _register_variant_gdtypes();
@@ -318,10 +319,10 @@ private:
 	};
 
 	_FORCE_INLINE_ void clear() {
-		if (unlikely(needs_deinit[type])) { // Make it fast for types that don't need deinit.
+		if (unlikely(needs_deinit[get_type()])) { // Make it fast for types that don't need deinit.
 			_clear_internal();
 		}
-		type = NIL;
+		gdtype = nullptr;
 	}
 
 	static void _register_variant_operators();
@@ -360,7 +361,7 @@ private:
 
 	template <typename T>
 	_ALWAYS_INLINE_ T _to_float() const {
-		switch (type) {
+		switch (get_type()) {
 			case NIL:
 				return 0;
 			case BOOL:
@@ -385,8 +386,12 @@ private:
 
 public:
 	_FORCE_INLINE_ Type get_type() const {
-		return type;
+		return gdtype ? gdtype->variant_type : NIL;
 	}
+	_FORCE_INLINE_ const VariantGDType *get_gdtype() const {
+		return gdtype;
+	}
+
 	static String get_type_name(Variant::Type p_type);
 	static Variant::Type get_type_by_name(const String &p_type_name);
 	static bool can_convert(Type p_type_from, Type p_type_to);
@@ -395,13 +400,13 @@ public:
 
 	bool is_ref_counted() const;
 	_FORCE_INLINE_ bool is_num() const {
-		return type == INT || type == FLOAT;
+		return get_type() == INT || get_type() == FLOAT;
 	}
 	_FORCE_INLINE_ bool is_string() const {
-		return type == STRING || type == STRING_NAME;
+		return get_type() == STRING || get_type() == STRING_NAME;
 	}
 	_FORCE_INLINE_ bool is_array() const {
-		return type >= ARRAY;
+		return get_type() >= ARRAY;
 	}
 	bool is_shared() const;
 	bool is_zero() const;
@@ -864,9 +869,9 @@ public:
 			return;
 		}
 		clear();
-		type = p_variant.type;
+		gdtype = p_variant.gdtype;
 		_data = p_variant._data;
-		p_variant.type = NIL;
+		p_variant.gdtype = nullptr;
 	}
 
 	static void register_types();
@@ -874,13 +879,13 @@ public:
 
 	Variant(const Variant &p_variant);
 	Variant(Variant &&p_variant) {
-		type = p_variant.type;
+		gdtype = p_variant.gdtype;
 		_data = p_variant._data;
-		p_variant.type = NIL;
+		p_variant.gdtype = nullptr;
 	}
 	_FORCE_INLINE_ Variant() {}
 	_FORCE_INLINE_ ~Variant() {
-		if (unlikely(needs_deinit[type])) { // Make it fast for types that don't need deinit.
+		if (unlikely(needs_deinit[get_type()])) { // Make it fast for types that don't need deinit.
 			_clear_internal();
 		}
 	}
