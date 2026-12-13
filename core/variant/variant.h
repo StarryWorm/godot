@@ -319,7 +319,7 @@ private:
 	};
 
 	_FORCE_INLINE_ void clear() {
-		if (unlikely(needs_deinit[get_type()])) { // Make it fast for types that don't need deinit.
+		if (unlikely(gdtype && gdtype->needs_deinit)) { // Make it fast for types that don't need deinit.
 			_clear_internal();
 		}
 		gdtype = nullptr;
@@ -885,7 +885,7 @@ public:
 	}
 	_FORCE_INLINE_ Variant() {}
 	_FORCE_INLINE_ ~Variant() {
-		if (unlikely(needs_deinit[get_type()])) { // Make it fast for types that don't need deinit.
+		if (unlikely(gdtype && gdtype->needs_deinit)) { // Make it fast for types that don't need deinit.
 			_clear_internal();
 		}
 	}

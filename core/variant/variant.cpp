@@ -50,7 +50,7 @@ VariantGDType &Variant::_get_gdtype_for_type(Variant::Type p_type) {
 void Variant::_register_variant_gdtypes() {
 	for (int i = 0; i < Variant::VARIANT_MAX; i++) {
 		Variant::Type type = static_cast<Variant::Type>(i);
-		variant_gdtypes[i] = memnew(VariantGDType(type, nullptr, Variant::get_type_name(type)));
+		variant_gdtypes[i] = memnew(VariantGDType(type, needs_deinit[i], nullptr, Variant::get_type_name(type)));
 		variant_gdtypes[i]->initialize();
 	}
 }

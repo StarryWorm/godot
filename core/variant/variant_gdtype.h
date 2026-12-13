@@ -36,6 +36,8 @@
 class VariantGDType : public GDType {
 public:
 	const VariantType::Type variant_type;
+	const bool needs_deinit;
 
-	VariantGDType(VariantType::Type p_variant_type, const GDType *p_super_type, StringName p_name) : GDType(p_super_type, p_name), variant_type(p_variant_type) {}
+	VariantGDType(VariantType::Type p_variant_type, bool p_needs_deinit, const GDType *p_super_type, StringName p_name) :
+			GDType(p_super_type, std::move(p_name)), variant_type(p_variant_type), needs_deinit(p_needs_deinit) {}
 };
