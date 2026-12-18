@@ -116,7 +116,6 @@ public:
 
 		HashMap<StringName, Vector<uint32_t>> virtual_methods_compat;
 
-		bool disabled = false;
 		bool exposed = false;
 		bool reloadable = false;
 		bool is_virtual = false;
@@ -440,9 +439,6 @@ public:
 	static bool is_enum_bitfield(const StringName &p_class, const StringName &p_name, bool p_no_inheritance = false);
 
 	static Variant class_get_default_property_value(const StringName &p_class, const StringName &p_property, bool *r_valid = nullptr);
-
-	static void set_class_enabled(const StringName &p_class, bool p_enable);
-	static bool is_class_enabled(const StringName &p_class);
 
 	static bool is_class_exposed(const StringName &p_class);
 	static bool is_class_reloadable(const StringName &p_class);

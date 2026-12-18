@@ -1,0 +1,4 @@
+Validate extension JSON: API was removed: classes/ClassDB/methods/is_class_enabled
+
+Removed ClassDB::is_class_enabled() method.
+Would always return true or error out, thus making it useless. Removal was necessary for ClassInfo struct removal.
