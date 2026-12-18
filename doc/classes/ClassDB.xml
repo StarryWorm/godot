@@ -226,13 +226,6 @@
 				Creates an instance of [param class].
 			</description>
 		</method>
-		<method name="is_class_enabled" qualifiers="const">
-			<return type="bool" />
-			<param index="0" name="class" type="StringName" />
-			<description>
-				Returns whether this [param class] is enabled or not.
-			</description>
-		</method>
 		<method name="is_class_enum_bitfield" qualifiers="const">
 			<return type="bool" />
 			<param index="0" name="class" type="StringName" />
