@@ -148,6 +148,8 @@ void register_core_types() {
 	CoreStringNames::create();
 
 	GDREGISTER_CLASS(Object);
+	Variant::register_types();
+
 	GDREGISTER_CLASS(RefCounted);
 	GDREGISTER_CLASS(CoreBind::WeakRef);
 	GDREGISTER_CLASS(Resource);
@@ -155,8 +157,6 @@ void register_core_types() {
 	GDREGISTER_CLASS(Time);
 	_time = memnew(Time);
 	ResourceLoader::initialize();
-
-	Variant::register_types();
 
 	GDREGISTER_CLASS(ResourceFormatLoader);
 	GDREGISTER_CLASS(ResourceFormatSaver);
@@ -506,14 +506,14 @@ void unregister_core_types() {
 
 	CryptoCore::finalize();
 
-	Variant::unregister_types();
-
 	unregister_global_constants();
 
 	ResourceCache::clear();
 	ClassDB::cleanup();
 	CoreStringNames::free();
 	StringName::cleanup();
+
+	Variant::unregister_types();
 
 	OS::get_singleton()->benchmark_end_measure("Core", "Unregister Types");
 }
