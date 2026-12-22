@@ -36,7 +36,8 @@ class ObjectGDType : public GDType {
 protected:
 #ifdef TOOLS_ENABLED
 	AHashMap<StringName, LocalVector<StringName>> self_linked_properties;
-#endif
+	List<StringName> dependency_list;
+#endif // TOOLS_ENABLED
 
 #ifdef DEBUG_ENABLED
 	HashMap<StringName, MethodInfo> virtual_methods_map;
@@ -51,6 +52,8 @@ public:
 #ifdef TOOLS_ENABLED
 	void link_properties(const StringName &p_property, const StringName &p_linked_property);
 	const AHashMap<StringName, LocalVector<StringName>> &get_self_linked_properties() const { return self_linked_properties; }
+	void add_dependency(const StringName &p_dependency);
+	const List<StringName> &get_dependency_list() const { return dependency_list; }
 #endif
 
 #ifdef DEBUG_ENABLED

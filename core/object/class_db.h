@@ -114,10 +114,6 @@ public:
 
 		ObjectGDExtension *gdextension = nullptr;
 
-#ifdef TOOLS_ENABLED
-		List<StringName> dependency_list;
-#endif
-
 		HashMap<StringName, Vector<uint32_t>> virtual_methods_compat;
 
 		bool disabled = false;
@@ -451,11 +447,6 @@ public:
 	static bool is_class_exposed(const StringName &p_class);
 	static bool is_class_reloadable(const StringName &p_class);
 	static bool is_class_runtime(const StringName &p_class);
-
-#ifdef TOOLS_ENABLED
-	static void add_class_dependency(const StringName &p_class, const StringName &p_dependency);
-	static void get_class_dependencies(const StringName &p_class, List<StringName> *r_rependencies);
-#endif
 
 	static void add_resource_base_extension(const StringName &p_extension, const StringName &p_class);
 	static void get_resource_base_extensions(List<String> *p_extensions);

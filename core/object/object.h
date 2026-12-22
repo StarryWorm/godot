@@ -60,7 +60,7 @@
 #endif // DEBUG_ENABLED
 
 #ifdef TOOLS_ENABLED
-#define ADD_CLASS_DEPENDENCY(m_class) ::ClassDB::add_class_dependency(get_class_static(), m_class)
+#define ADD_CLASS_DEPENDENCY(m_class) get_gdtype_static_mutable().add_dependency(m_class)
 #else
 #define ADD_CLASS_DEPENDENCY(m_class)
 #endif

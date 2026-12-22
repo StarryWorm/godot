@@ -1013,9 +1013,11 @@ void EditorBuildProfileManager::_detect_from_project() {
 			}
 		}
 
-		List<StringName> dependencies;
-		ClassDB::get_class_dependencies(E, &dependencies);
-		for (const StringName &dep : dependencies) {
+		const ObjectGDType *gdtype = ClassDB::get_gdtype(c);
+		if (!gdtype) {
+			continue;
+		}
+		for (const StringName &dep : gdtype->get_dependency_list()) {
 			if (!all_used_classes.has(dep)) {
 				// Add classes which this class depends upon.
 				all_used_classes.insert(dep);

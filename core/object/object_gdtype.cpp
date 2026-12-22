@@ -60,7 +60,15 @@ void ObjectGDType::link_properties(const StringName &p_property, const StringNam
 	}
 	self_linked_properties[p_property].push_back(p_linked_property);
 }
-#endif
+
+void ObjectGDType::add_dependency(const StringName &p_dependency) {
+	ERR_FAIL_COND(Thread::get_caller_id() != owning_thread_id);
+	ERR_FAIL_COND(init_state != InitState::MUTABLE);
+
+	ERR_FAIL_COND_MSG(dependency_list.find(p_dependency), vformat("Dependency '%s' already exists for class '%s'.", p_dependency, name));
+	dependency_list.push_back(p_dependency);
+}
+#endif // TOOLS_ENABLED
 
 #ifdef DEBUG_ENABLED
 void ObjectGDType::add_virtual_method(const MethodInfo &p_method, bool p_virtual, const Vector<String> &p_arg_names, bool p_object_core) {
