@@ -36,6 +36,7 @@
 #include "core/io/file_access.h"
 #include "core/io/json.h"
 #include "core/object/class_db.h"
+#include "core/object/object_gdtype.h"
 #include "core/templates/pair.h"
 #include "core/version.h"
 
@@ -920,6 +921,8 @@ Dictionary GDExtensionAPIDump::generate_extension_api(bool p_include_docs) {
 			if (!ClassDB::is_class_exposed(class_name)) {
 				continue;
 			}
+			const ObjectGDType *gdtype = ClassDB::get_gdtype(class_name);
+
 			Dictionary d;
 			d["name"] = String(class_name);
 			d["is_refcounted"] = ClassDB::is_parent_class(class_name, "RefCounted");
@@ -1037,7 +1040,7 @@ Dictionary GDExtensionAPIDump::generate_extension_api(bool p_include_docs) {
 						d2["is_virtual"] = true;
 						d2["hash"] = mi.get_compatibility_hash();
 
-						Vector<uint32_t> compat_hashes = ClassDB::get_virtual_method_compatibility_hashes(class_name, method_name);
+						Vector<uint32_t> compat_hashes = gdtype->get_virtual_method_compatibility_hashes(method_name);
 						Array compatibility;
 						if (compat_hashes.size()) {
 							for (int i = 0; i < compat_hashes.size(); i++) {

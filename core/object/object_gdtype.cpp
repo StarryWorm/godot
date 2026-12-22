@@ -38,6 +38,7 @@ void ObjectGDType::initialize() {
 	const ObjectGDType *obj_super_type = dynamic_cast<const ObjectGDType *>(get_super_type());
 	if (obj_super_type) {
 		virtual_methods_map = obj_super_type->virtual_methods_map;
+		virtual_methods_compatibility_hashes = obj_super_type->virtual_methods_compatibility_hashes;
 	}
 #endif // DEBUG_ENABLED
 }
@@ -108,3 +109,18 @@ void ObjectGDType::set_method_error_return_values(const StringName &p_method, co
 	method_error_values[p_method] = p_values;
 }
 #endif // DEBUG_ENABLED
+
+void ObjectGDType::add_virtual_compatibility_method(const MethodInfo &p_method) {
+	ERR_FAIL_COND(Thread::get_caller_id() != owning_thread_id);
+	ERR_FAIL_COND(init_state != InitState::MUTABLE);
+
+	Vector<uint32_t> &compat_hashes = virtual_methods_compatibility_hashes[p_method.name];
+	compat_hashes.push_back(p_method.get_compatibility_hash());
+}
+
+const Vector<uint32_t> ObjectGDType::get_virtual_method_compatibility_hashes(const StringName &p_name) const {
+	if (!virtual_methods_compatibility_hashes.has(p_name)) {
+		return Vector<uint32_t>();
+	}
+	return virtual_methods_compatibility_hashes[p_name];
+}

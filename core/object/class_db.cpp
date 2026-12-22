@@ -1597,41 +1597,6 @@ MethodBind *ClassDB::bind_methodfi(uint32_t p_flags, MethodBind *p_bind, bool p_
 	return p_bind;
 }
 
-void ClassDB::add_virtual_compatibility_method(const StringName &p_class, const MethodInfo &p_method, bool p_virtual, const Vector<String> &p_arg_names, bool p_object_core) {
-	ERR_FAIL_COND_MSG(!classes.has(p_class), vformat("Request for nonexistent class '%s'.", p_class));
-
-	Locker::Lock lock(Locker::STATE_WRITE);
-
-	HashMap<StringName, Vector<uint32_t>> &virtual_methods_compat = classes[p_class].virtual_methods_compat;
-
-	Vector<uint32_t> *compat_hashes = virtual_methods_compat.getptr(p_method.name);
-	if (!compat_hashes) {
-		virtual_methods_compat[p_method.name] = Vector<uint32_t>();
-		compat_hashes = &virtual_methods_compat[p_method.name];
-	}
-
-	compat_hashes->push_back(p_method.get_compatibility_hash());
-}
-
-Vector<uint32_t> ClassDB::get_virtual_method_compatibility_hashes(const StringName &p_class, const StringName &p_name) {
-	Locker::Lock lock(Locker::STATE_READ);
-
-	ClassInfo *type = classes.getptr(p_class);
-
-	while (type) {
-		if (type->virtual_methods_compat.has(p_name)) {
-			Vector<uint32_t> *compat_hashes = type->virtual_methods_compat.getptr(p_name);
-			if (compat_hashes) {
-				return *compat_hashes;
-			}
-			break;
-		}
-		type = type->inherits_ptr;
-	}
-
-	return Vector<uint32_t>();
-}
-
 void ClassDB::add_extension_class_virtual_method(const StringName &p_class, const GDExtensionClassVirtualMethodInfo *p_method_info) {
 	ERR_FAIL_COND_MSG(!classes.has(p_class), vformat("Request for nonexistent class '%s'.", p_class));
 

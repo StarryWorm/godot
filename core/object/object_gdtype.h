@@ -44,6 +44,9 @@ protected:
 	HashMap<StringName, MethodInfo> self_virtual_methods_map;
 	HashMap<StringName, Vector<Error>> method_error_values;
 #endif // DEBUG_ENABLED
+
+	HashMap<StringName, Vector<uint32_t>> virtual_methods_compatibility_hashes;
+
 public:
 	ObjectGDType(const GDType *p_super_type, StringName p_name) : GDType(p_super_type, p_name) {}
 
@@ -62,6 +65,9 @@ public:
 	void set_method_error_return_values(const StringName &p_method, const Vector<Error> &p_values);
 	const HashMap<StringName, Vector<Error>> &get_method_error_return_values() const { return method_error_values; }
 #endif // DEBUG_ENABLED
+
+	void add_virtual_compatibility_method(const MethodInfo &p_method);
+	const Vector<uint32_t> get_virtual_method_compatibility_hashes(const StringName &p_name) const;
 };
 
 // Migration notes:
