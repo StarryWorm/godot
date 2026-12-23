@@ -75,13 +75,15 @@ class PlaceholderExtensionInstance {
 	// Checks if a property is from a runtime class, and not a non-runtime base class.
 	bool is_runtime_property(const StringName &p_property_name) {
 		StringName current_class_name = class_name;
+		const ObjectGDType *gdtype = ClassDB::get_gdtype(current_class_name);
 
-		while (ClassDB::is_class_runtime(current_class_name)) {
-			if (ClassDB::has_property(current_class_name, p_property_name, true)) {
+		while (gdtype && gdtype->is_runtime()) {
+			const GDType::Member *member = gdtype->members(true).getptr(p_property_name);
+			if (member && member->type == GDType::Member::Type::PROPERTY) {
 				return true;
 			}
 
-			current_class_name = ClassDB::get_parent_class(current_class_name);
+			gdtype = dynamic_cast<const ObjectGDType *>(gdtype->get_super_type());
 		}
 
 		return false;
@@ -180,7 +182,7 @@ public:
 
 		// Find the closest native parent, that isn't a runtime class.
 		ClassDB::ClassInfo *native_parent = ti->inherits_ptr;
-		while (native_parent->gdtype->get_gdextension() || native_parent->is_runtime) {
+		while (native_parent->gdtype->get_gdextension() || native_parent->gdtype->is_runtime()) {
 			native_parent = native_parent->inherits_ptr;
 		}
 		ERR_FAIL_NULL_V(native_parent->creation_func, nullptr);
@@ -390,7 +392,7 @@ uint32_t ClassDB::get_api_hash(APIType p_api) {
 	for (const StringName &E : class_list) {
 		ClassInfo *t = classes.getptr(E);
 		ERR_FAIL_NULL_V_MSG(t, 0, vformat("Cannot get class '%s'.", String(E)));
-		if (t->api != p_api || !t->exposed) {
+		if (t->api != p_api || !t->gdtype->is_exposed()) {
 			continue;
 		}
 		hash = hash_murmur3_one_64(t->gdtype->get_name().hash(), hash);
@@ -578,7 +580,7 @@ Object *ClassDB::_instantiate_internal(const StringName &p_class, bool p_require
 		}
 #endif // DISABLE_DEPRECATED
 		if (p_exposed_only) {
-			ERR_FAIL_COND_V_MSG(!ti->exposed, nullptr, vformat("Class '%s' isn't exposed.", String(p_class)));
+			ERR_FAIL_COND_V_MSG(!ti->gdtype->is_exposed(), nullptr, vformat("Class '%s' isn't exposed.", String(p_class)));
 		}
 		ERR_FAIL_NULL_V_MSG(ti->creation_func, nullptr, vformat("Class '%s' or its base class cannot be instantiated.", String(p_class)));
 	}
@@ -594,7 +596,7 @@ Object *ClassDB::_instantiate_internal(const StringName &p_class, bool p_require
 
 #ifdef TOOLS_ENABLED
 	// Try to create placeholder.
-	if (!p_require_real_class && ti->is_runtime && Engine::get_singleton()->is_editor_hint()) {
+	if (!p_require_real_class && ti->gdtype->is_runtime() && Engine::get_singleton()->is_editor_hint()) {
 		bool can_create_placeholder = false;
 		if (extension) {
 			if (extension->create_instance3) {
@@ -652,7 +654,7 @@ bool ClassDB::_can_instantiate(ClassInfo *p_class_info, bool p_exposed_only) {
 	}
 #endif // DISABLE_DEPRECATED
 
-	if (p_exposed_only && !p_class_info->exposed) {
+	if (p_exposed_only && !p_class_info->gdtype->is_exposed()) {
 		return false;
 	}
 
@@ -745,9 +747,9 @@ ObjectGDExtension *ClassDB::get_placeholder_extension(const StringName &p_class)
 		placeholder_extension->class_name = ti->gdtype->get_name();
 		placeholder_extension->editor_class = ti->api == API_EDITOR;
 		placeholder_extension->reloadable = false;
-		placeholder_extension->is_virtual = ti->is_virtual;
+		placeholder_extension->is_virtual = ti->gdtype->is_virtual();
 		placeholder_extension->is_abstract = false;
-		placeholder_extension->is_exposed = ti->exposed;
+		placeholder_extension->is_exposed = ti->gdtype->is_exposed();
 	}
 
 	placeholder_extension->set = &PlaceholderExtensionInstance::placeholder_instance_set;
@@ -867,7 +869,7 @@ bool ClassDB::is_virtual(const StringName &p_class) {
 		return false;
 	}
 #endif
-	return (_can_instantiate(ti) && ti->is_virtual);
+	return (_can_instantiate(ti) && ti->gdtype->is_virtual());
 }
 
 void ClassDB::_add_class(ObjectGDType &p_class, const ObjectGDType *p_inherits) {
@@ -1618,23 +1620,7 @@ bool ClassDB::is_class_exposed(const StringName &p_class) {
 
 	ClassInfo *ti = classes.getptr(p_class);
 	ERR_FAIL_NULL_V_MSG(ti, false, vformat("Cannot get class '%s'.", String(p_class)));
-	return ti->exposed;
-}
-
-bool ClassDB::is_class_reloadable(const StringName &p_class) {
-	Locker::Lock lock(Locker::STATE_READ);
-
-	ClassInfo *ti = classes.getptr(p_class);
-	ERR_FAIL_NULL_V_MSG(ti, false, vformat("Cannot get class '%s'.", String(p_class)));
-	return ti->reloadable;
-}
-
-bool ClassDB::is_class_runtime(const StringName &p_class) {
-	Locker::Lock lock(Locker::STATE_READ);
-
-	ClassInfo *ti = classes.getptr(p_class);
-	ERR_FAIL_NULL_V_MSG(ti, false, vformat("Cannot get class '%s'.", String(p_class)));
-	return ti->is_runtime;
+	return ti->gdtype->is_exposed();
 }
 
 void ClassDB::add_resource_base_extension(const StringName &p_extension, const StringName &p_class) {
@@ -1771,17 +1757,17 @@ void ClassDB::register_extension_class(ObjectGDExtension *p_extension) {
 
 #ifdef TOOLS_ENABLED
 	// @todo This is a limitation of the current implementation, but it should be possible to remove.
-	ERR_FAIL_COND_MSG(p_extension->is_runtime && parent->gdtype->get_gdextension() && !parent->is_runtime, vformat("Extension runtime class '%s' cannot descend from '%s' which isn't also a runtime class.", String(p_extension->class_name), parent->gdtype->get_name()));
+	ERR_FAIL_COND_MSG(p_extension->is_runtime && parent->gdtype->get_gdextension() && !parent->gdtype->is_runtime(), vformat("Extension runtime class '%s' cannot descend from '%s' which isn't also a runtime class.", String(p_extension->class_name), parent->gdtype->get_name()));
 #endif
 
 	ClassInfo c;
 	c.api = p_extension->editor_class ? API_EDITOR_EXTENSION : API_EXTENSION;
-	c.is_virtual = p_extension->is_virtual;
 	c.gdtype = memnew(ObjectGDType(parent->gdtype, p_extension->class_name));
 	c.gdtype->initialize();
 	p_extension->gdtype = c.gdtype;
 	c.gdtype->set_gdextension(p_extension);
 
+	c.gdtype->set_virtual(p_extension->is_virtual);
 	if (!p_extension->is_abstract) {
 		// Find the closest ancestor which is either non-abstract or native (or both).
 		ClassInfo *concrete_ancestor = parent;
@@ -1795,22 +1781,18 @@ void ClassDB::register_extension_class(ObjectGDExtension *p_extension) {
 	}
 	c.class_ptr = parent->class_ptr;
 	c.inherits_ptr = parent;
-	c.exposed = p_extension->is_exposed;
-	if (c.exposed) {
+	c.gdtype->set_exposed(p_extension->is_exposed);
+	if (c.gdtype->is_exposed()) {
 		// The parent classes should be exposed if it has an exposed child class.
-		while (parent && !parent->exposed) {
-			parent->exposed = true;
+		while (parent && !parent->gdtype->is_exposed()) {
+			parent->gdtype->set_exposed(true);
 			parent = classes.getptr(parent->gdtype->get_super_type_name());
 		}
 	}
-	c.reloadable = p_extension->reloadable;
+	c.gdtype->set_reloadable(p_extension->reloadable);
 #ifdef TOOLS_ENABLED
-	c.is_runtime = p_extension->is_runtime;
+	c.gdtype->set_runtime(p_extension->is_runtime);
 #endif
-
-	c.gdtype = memnew(ObjectGDType(c.inherits_ptr->gdtype, p_extension->class_name));
-	c.gdtype->initialize();
-	p_extension->gdtype = c.gdtype;
 
 	classes[p_extension->class_name] = c;
 }

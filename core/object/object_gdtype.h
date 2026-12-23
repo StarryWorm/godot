@@ -51,6 +51,11 @@ protected:
 
 	ObjectGDExtension *gdextension = nullptr;
 
+	bool exposed = false;
+	bool reloadable = false;
+	bool _virtual = false;
+	bool _runtime = false;
+
 public:
 	ObjectGDType(const GDType *p_super_type, StringName p_name) : GDType(p_super_type, p_name) {}
 
@@ -75,6 +80,15 @@ public:
 
 	void set_gdextension(ObjectGDExtension *p_extension) { gdextension = p_extension; }
 	ObjectGDExtension *get_gdextension() const { return gdextension; }
+
+	void set_exposed(bool p_exposed);
+	bool is_exposed() const { return exposed; }
+	void set_reloadable(bool p_reloadable);
+	bool is_reloadable() const { return reloadable; }
+	void set_virtual(bool p_virtual);
+	bool is_virtual() const { return _virtual; }
+	void set_runtime(bool p_runtime);
+	bool is_runtime() const { return _runtime; }
 };
 
 // Migration notes:

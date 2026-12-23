@@ -124,3 +124,31 @@ const Vector<uint32_t> ObjectGDType::get_virtual_method_compatibility_hashes(con
 	}
 	return virtual_methods_compatibility_hashes[p_name];
 }
+
+void ObjectGDType::set_exposed(bool p_exposed) {
+	ERR_FAIL_COND(Thread::get_caller_id() != owning_thread_id);
+	ERR_FAIL_COND(init_state != InitState::MUTABLE && !gdextension); // If this is a GDExtension, we allow it to change after finalization due to ClassDB::register_extension_class() forcefully exposing all ancestor classes.
+
+	exposed = p_exposed;
+}
+
+void ObjectGDType::set_reloadable(bool p_reloadable) {
+	ERR_FAIL_COND(Thread::get_caller_id() != owning_thread_id);
+	ERR_FAIL_COND(init_state != InitState::MUTABLE);
+
+	reloadable = p_reloadable;
+}
+
+void ObjectGDType::set_virtual(bool p_virtual) {
+	ERR_FAIL_COND(Thread::get_caller_id() != owning_thread_id);
+	ERR_FAIL_COND(init_state != InitState::MUTABLE);
+
+	_virtual = p_virtual;
+}
+
+void ObjectGDType::set_runtime(bool p_runtime) {
+	ERR_FAIL_COND(Thread::get_caller_id() != owning_thread_id);
+	ERR_FAIL_COND(init_state != InitState::MUTABLE);
+
+	_runtime = p_runtime;
+}

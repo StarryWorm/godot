@@ -112,10 +112,6 @@ public:
 		void *class_ptr = nullptr;
 		ObjectGDType *gdtype = nullptr;
 
-		bool exposed = false;
-		bool reloadable = false;
-		bool is_virtual = false;
-		bool is_runtime = false;
 		// The bool argument indicates the need to postinitialize.
 		Object *(*creation_func)(bool) = nullptr;
 	};
@@ -215,8 +211,8 @@ public:
 		ClassInfo *t = classes.getptr(T::get_class_static());
 		ERR_FAIL_NULL(t);
 		t->creation_func = &creator<T>;
-		t->exposed = true;
-		t->is_virtual = p_virtual;
+		t->gdtype->set_exposed(true);
+		t->gdtype->set_virtual(p_virtual);
 		t->class_ptr = T::get_class_ptr_static();
 		t->api = current_api;
 		T::register_custom_data_to_otdb();
@@ -230,7 +226,7 @@ public:
 		T::initialize_class();
 		ClassInfo *t = classes.getptr(T::get_class_static());
 		ERR_FAIL_NULL(t);
-		t->exposed = true;
+		t->gdtype->set_exposed(true);
 		t->class_ptr = T::get_class_ptr_static();
 		t->api = current_api;
 		t->gdtype->finalize();
@@ -243,7 +239,7 @@ public:
 		T::initialize_class();
 		ClassInfo *t = classes.getptr(T::get_class_static());
 		ERR_FAIL_NULL(t);
-		t->exposed = false;
+		t->gdtype->set_exposed(false);
 		t->class_ptr = T::get_class_ptr_static();
 		t->api = current_api;
 		T::register_custom_data_to_otdb();
@@ -259,9 +255,8 @@ public:
 		ERR_FAIL_NULL(t);
 		ERR_FAIL_COND_MSG(t->inherits_ptr && !t->inherits_ptr->creation_func, vformat("Cannot register runtime class '%s' that descends from an abstract parent class.", T::get_class_static()));
 		t->creation_func = &creator<T>;
-		t->exposed = true;
-		t->is_virtual = false;
-		t->is_runtime = true;
+		t->gdtype->set_exposed(true);
+		t->gdtype->set_runtime(true);
 		t->class_ptr = T::get_class_ptr_static();
 		t->api = current_api;
 		T::register_custom_data_to_otdb();
@@ -284,7 +279,7 @@ public:
 		ClassInfo *t = classes.getptr(T::get_class_static());
 		ERR_FAIL_NULL(t);
 		t->creation_func = &_create_ptr_func<T>;
-		t->exposed = true;
+		t->gdtype->set_exposed(true);
 		t->class_ptr = T::get_class_ptr_static();
 		t->api = current_api;
 		T::register_custom_data_to_otdb();
@@ -438,8 +433,6 @@ public:
 	static Variant class_get_default_property_value(const StringName &p_class, const StringName &p_property, bool *r_valid = nullptr);
 
 	static bool is_class_exposed(const StringName &p_class);
-	static bool is_class_reloadable(const StringName &p_class);
-	static bool is_class_runtime(const StringName &p_class);
 
 	static void add_resource_base_extension(const StringName &p_extension, const StringName &p_class);
 	static void get_resource_base_extensions(List<String> *p_extensions);
