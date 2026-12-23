@@ -259,7 +259,7 @@ void CreateDialog::_update_search() {
 	if (type_filter_enabled) {
 		for (const TypeInfo &candidate : type_info_list) {
 			bool is_script_type = !ClassDB::class_exists(candidate.type_name);
-			bool is_extension = !is_script_type && ClassDB::is_gdextension(candidate.type_name);
+			bool is_extension = !is_script_type && ClassDB::get_gdtype(candidate.type_name)->get_gdextension() != nullptr;
 			bool is_editor = false;
 			if (!is_script_type) {
 				const ClassDB::APIType api_type = ClassDB::get_api_type(candidate.type_name);

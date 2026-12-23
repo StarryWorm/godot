@@ -32,6 +32,8 @@
 
 #include "core/object/gdtype.h"
 
+struct ObjectGDExtension;
+
 class ObjectGDType : public GDType {
 protected:
 #ifdef TOOLS_ENABLED
@@ -46,6 +48,8 @@ protected:
 #endif // DEBUG_ENABLED
 
 	HashMap<StringName, Vector<uint32_t>> virtual_methods_compatibility_hashes;
+
+	ObjectGDExtension *gdextension = nullptr;
 
 public:
 	ObjectGDType(const GDType *p_super_type, StringName p_name) : GDType(p_super_type, p_name) {}
@@ -68,6 +72,9 @@ public:
 
 	void add_virtual_compatibility_method(const MethodInfo &p_method);
 	const Vector<uint32_t> get_virtual_method_compatibility_hashes(const StringName &p_name) const;
+
+	void set_gdextension(ObjectGDExtension *p_extension) { gdextension = p_extension; }
+	ObjectGDExtension *get_gdextension() const { return gdextension; }
 };
 
 // Migration notes:

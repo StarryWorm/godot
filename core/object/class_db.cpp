@@ -180,7 +180,7 @@ public:
 
 		// Find the closest native parent, that isn't a runtime class.
 		ClassDB::ClassInfo *native_parent = ti->inherits_ptr;
-		while (native_parent->gdextension || native_parent->is_runtime) {
+		while (native_parent->gdtype->get_gdextension() || native_parent->is_runtime) {
 			native_parent = native_parent->inherits_ptr;
 		}
 		ERR_FAIL_NULL_V(native_parent->creation_func, nullptr);
@@ -287,7 +287,7 @@ void ClassDB::get_extension_class_list(const Ref<GDExtension> &p_extension, List
 		if (E.value.api != API_EXTENSION && E.value.api != API_EDITOR_EXTENSION) {
 			continue;
 		}
-		if (!E.value.gdextension || E.value.gdextension->library != p_extension.ptr()) {
+		if (!E.value.gdtype->get_gdextension() || E.value.gdtype->get_gdextension()->library != p_extension.ptr()) {
 			continue;
 		}
 		p_classes->push_back(E.key);
@@ -573,7 +573,7 @@ Object *ClassDB::_instantiate_internal(const StringName &p_class, bool p_require
 		ERR_FAIL_NULL_V_MSG(ti, nullptr, vformat("Cannot get class '%s'.", String(p_class)));
 #ifndef DISABLE_DEPRECATED
 		// Force legacy unexposed classes to skip the exposed check to preserve backcompat.
-		if (ti->gdextension && ti->gdextension->legacy_unexposed_class) {
+		if (ti->gdtype->get_gdextension() && ti->gdtype->get_gdextension()->legacy_unexposed_class) {
 			p_exposed_only = false;
 		}
 #endif // DISABLE_DEPRECATED
@@ -590,16 +590,18 @@ Object *ClassDB::_instantiate_internal(const StringName &p_class, bool p_require
 	}
 #endif
 
+	ObjectGDExtension *extension = ti->gdtype->get_gdextension();
+
 #ifdef TOOLS_ENABLED
 	// Try to create placeholder.
 	if (!p_require_real_class && ti->is_runtime && Engine::get_singleton()->is_editor_hint()) {
 		bool can_create_placeholder = false;
-		if (ti->gdextension) {
-			if (ti->gdextension->create_instance3) {
+		if (extension) {
+			if (extension->create_instance3) {
 				can_create_placeholder = true;
 			}
 #ifndef DISABLE_DEPRECATED
-			else if (ti->gdextension->create_instance || ti->gdextension->create_instance2) {
+			else if (extension->create_instance || extension->create_instance2) {
 				can_create_placeholder = true;
 			}
 #endif // DISABLE_DEPRECATED
@@ -610,22 +612,19 @@ Object *ClassDB::_instantiate_internal(const StringName &p_class, bool p_require
 		}
 
 		if (can_create_placeholder) {
-			ObjectGDExtension *extension = get_placeholder_extension(ti->gdtype->get_name());
-			return _instantiate_from_gdextension(extension, p_notify_postinitialize, p_with_refcount);
+			ObjectGDExtension *placeholder_extension = get_placeholder_extension(ti->gdtype->get_name());
+			return _instantiate_from_gdextension(placeholder_extension, p_notify_postinitialize, p_with_refcount);
 		}
 	}
 #endif // TOOLS_ENABLED
 
-	if (ti->gdextension && ti->gdextension->create_instance3) {
-		ObjectGDExtension *extension = ti->gdextension;
+	if (extension && extension->create_instance3) {
 		return _instantiate_from_gdextension(extension, p_notify_postinitialize, p_with_refcount);
 	}
 #ifndef DISABLE_DEPRECATED
-	else if (ti->gdextension && ti->gdextension->create_instance2) {
-		ObjectGDExtension *extension = ti->gdextension;
+	else if (extension && extension->create_instance2) {
 		return _instantiate_from_gdextension(extension, p_notify_postinitialize, p_with_refcount);
-	} else if (ti->gdextension && ti->gdextension->create_instance) {
-		ObjectGDExtension *extension = ti->gdextension;
+	} else if (extension && extension->create_instance) {
 		return (Object *)extension->create_instance(extension->class_userdata);
 	}
 #endif // DISABLE_DEPRECATED
@@ -644,10 +643,11 @@ bool ClassDB::_can_instantiate(ClassInfo *p_class_info, bool p_exposed_only) {
 	if (!p_class_info) {
 		return false;
 	}
+	ObjectGDExtension *extension = p_class_info->gdtype->get_gdextension();
 
 #ifndef DISABLE_DEPRECATED
 	// Force legacy unexposed classes to skip the exposed check to preserve backcompat.
-	if (p_class_info->gdextension && p_class_info->gdextension->legacy_unexposed_class) {
+	if (extension && extension->legacy_unexposed_class) {
 		p_exposed_only = false;
 	}
 #endif // DISABLE_DEPRECATED
@@ -660,20 +660,20 @@ bool ClassDB::_can_instantiate(ClassInfo *p_class_info, bool p_exposed_only) {
 		return false;
 	}
 
-	if (!p_class_info->gdextension) {
+	if (!extension) {
 		return true;
 	}
 
-	if (p_class_info->gdextension->create_instance3) {
+	if (extension->create_instance3) {
 		return true;
 	}
 
 #ifndef DISABLE_DEPRECATED
-	if (p_class_info->gdextension->create_instance2) {
+	if (extension->create_instance2) {
 		return true;
 	}
 
-	if (p_class_info->gdextension->create_instance) {
+	if (extension->create_instance) {
 		return true;
 	}
 #endif //  DISABLE_DEPRECATED
@@ -722,21 +722,22 @@ ObjectGDExtension *ClassDB::get_placeholder_extension(const StringName &p_class)
 	placeholder_extension->is_runtime = true;
 	placeholder_extension->is_placeholder = true;
 
-	if (ti->gdextension) {
-		placeholder_extension->library = ti->gdextension->library;
-		placeholder_extension->parent = ti->gdextension->parent;
-		placeholder_extension->children = ti->gdextension->children;
-		placeholder_extension->parent_class_name = ti->gdextension->parent_class_name;
-		placeholder_extension->class_name = ti->gdextension->class_name;
-		placeholder_extension->editor_class = ti->gdextension->editor_class;
-		placeholder_extension->reloadable = ti->gdextension->reloadable;
-		placeholder_extension->is_virtual = ti->gdextension->is_virtual;
-		placeholder_extension->is_abstract = ti->gdextension->is_abstract;
-		placeholder_extension->is_exposed = ti->gdextension->is_exposed;
+	ObjectGDExtension *extension = ti->gdtype->get_gdextension();
+	if (extension) {
+		placeholder_extension->library = extension->library;
+		placeholder_extension->parent = extension->parent;
+		placeholder_extension->children = extension->children;
+		placeholder_extension->parent_class_name = extension->parent_class_name;
+		placeholder_extension->class_name = extension->class_name;
+		placeholder_extension->editor_class = extension->editor_class;
+		placeholder_extension->reloadable = extension->reloadable;
+		placeholder_extension->is_virtual = extension->is_virtual;
+		placeholder_extension->is_abstract = extension->is_abstract;
+		placeholder_extension->is_exposed = extension->is_exposed;
 
-		placeholder_extension->tracking_userdata = ti->gdextension->tracking_userdata;
-		placeholder_extension->track_instance = ti->gdextension->track_instance;
-		placeholder_extension->untrack_instance = ti->gdextension->untrack_instance;
+		placeholder_extension->tracking_userdata = extension->tracking_userdata;
+		placeholder_extension->track_instance = extension->track_instance;
+		placeholder_extension->untrack_instance = extension->untrack_instance;
 	} else {
 		placeholder_extension->library = nullptr;
 		placeholder_extension->parent = nullptr;
@@ -807,10 +808,10 @@ void ClassDB::set_object_extension_instance(Object *p_object, const StringName &
 			}
 		}
 		ERR_FAIL_NULL_MSG(ti, vformat("Cannot get class '%s'.", String(p_class)));
-		ERR_FAIL_NULL_MSG(ti->gdextension, vformat("Class '%s' has no native extension.", String(p_class)));
+		ERR_FAIL_NULL_MSG(ti->gdtype->get_gdextension(), vformat("Class '%s' has no native extension.", String(p_class)));
 	}
 
-	p_object->_extension = ti->gdextension;
+	p_object->_extension = ti->gdtype->get_gdextension();
 	p_object->_extension_instance = p_instance;
 
 	p_object->_reset_gdtype();
@@ -844,13 +845,14 @@ bool ClassDB::is_abstract(const StringName &p_class) {
 	if (ti->creation_func != nullptr) {
 		return false;
 	}
-	if (!ti->gdextension) {
+	ObjectGDExtension *extension = ti->gdtype->get_gdextension();
+	if (!extension) {
 		return true;
 	}
 #ifndef DISABLE_DEPRECATED
-	return ti->gdextension->create_instance3 == nullptr && ti->gdextension->create_instance2 == nullptr && ti->gdextension->create_instance == nullptr;
+	return extension->create_instance3 == nullptr && extension->create_instance2 == nullptr && extension->create_instance == nullptr;
 #else
-	return ti->gdextension->create_instance3 == nullptr;
+	return extension->create_instance3 == nullptr;
 #endif //  DISABLE_DEPRECATED
 }
 
@@ -866,15 +868,6 @@ bool ClassDB::is_virtual(const StringName &p_class) {
 	}
 #endif
 	return (_can_instantiate(ti) && ti->is_virtual);
-}
-
-bool ClassDB::is_gdextension(const StringName &p_class) {
-	Locker::Lock lock(Locker::STATE_READ);
-	ClassInfo *ti = classes.getptr(p_class);
-	if (ti) {
-		return ti->gdextension;
-	}
-	return false;
 }
 
 void ClassDB::_add_class(ObjectGDType &p_class, const ObjectGDType *p_inherits) {
@@ -1778,19 +1771,23 @@ void ClassDB::register_extension_class(ObjectGDExtension *p_extension) {
 
 #ifdef TOOLS_ENABLED
 	// @todo This is a limitation of the current implementation, but it should be possible to remove.
-	ERR_FAIL_COND_MSG(p_extension->is_runtime && parent->gdextension && !parent->is_runtime, vformat("Extension runtime class '%s' cannot descend from '%s' which isn't also a runtime class.", String(p_extension->class_name), parent->gdtype->get_name()));
+	ERR_FAIL_COND_MSG(p_extension->is_runtime && parent->gdtype->get_gdextension() && !parent->is_runtime, vformat("Extension runtime class '%s' cannot descend from '%s' which isn't also a runtime class.", String(p_extension->class_name), parent->gdtype->get_name()));
 #endif
 
 	ClassInfo c;
 	c.api = p_extension->editor_class ? API_EDITOR_EXTENSION : API_EXTENSION;
-	c.gdextension = p_extension;
 	c.is_virtual = p_extension->is_virtual;
+	c.gdtype = memnew(ObjectGDType(parent->gdtype, p_extension->class_name));
+	c.gdtype->initialize();
+	p_extension->gdtype = c.gdtype;
+	c.gdtype->set_gdextension(p_extension);
+
 	if (!p_extension->is_abstract) {
 		// Find the closest ancestor which is either non-abstract or native (or both).
 		ClassInfo *concrete_ancestor = parent;
 		while (concrete_ancestor->creation_func == nullptr &&
 				concrete_ancestor->inherits_ptr != nullptr &&
-				concrete_ancestor->gdextension != nullptr) {
+				concrete_ancestor->gdtype->get_gdextension() != nullptr) {
 			concrete_ancestor = concrete_ancestor->inherits_ptr;
 		}
 		ERR_FAIL_NULL_MSG(concrete_ancestor->creation_func, vformat("Extension class '%s' cannot extend native abstract class '%s'.", String(p_extension->class_name), String(concrete_ancestor->gdtype->get_name())));
@@ -1876,7 +1873,7 @@ void ClassDB::cleanup() {
 	//OBJTYPE_LOCK; hah not here
 
 	for (KeyValue<StringName, ClassInfo> &E : classes) {
-		if (E.value.gdextension) {
+		if (E.value.gdtype->get_gdextension()) {
 			WARN_PRINT(vformat("Extension class '%s' is still registered at exit; its GDExtension did not unregister it.", E.key));
 			gdtype_leaked_autorelease_pool.push_back(E.value.gdtype); // We created it; we need to clear it.
 		}
