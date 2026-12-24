@@ -49,7 +49,7 @@ MethodDefinition::MethodDefinition(const char *p_name, std::initializer_list<con
 
 #endif // DEBUG_ENABLED
 
-ClassDB::APIType ClassDB::current_api = API_CORE;
+ClassDB::APIType ClassDB::current_api = APIType::API_CORE;
 HashMap<ClassDB::APIType, uint32_t> ClassDB::api_hashes_cache;
 
 void ClassDB::set_current_api(APIType p_api) {
@@ -267,7 +267,7 @@ void ClassDB::get_extensions_class_list(LocalVector<StringName> &p_classes) {
 	uint32_t original_size = p_classes.size();
 
 	for (const KeyValue<StringName, ClassInfo> &E : classes) {
-		if (E.value.api != API_EXTENSION && E.value.api != API_EDITOR_EXTENSION) {
+		if (E.value.gdtype->get_api_type() != APIType::API_EXTENSION && E.value.gdtype->get_api_type() != APIType::API_EDITOR_EXTENSION) {
 			continue;
 		}
 		p_classes.push_back(E.key);
@@ -286,7 +286,7 @@ void ClassDB::get_extension_class_list(const Ref<GDExtension> &p_extension, List
 	Locker::Lock lock(Locker::STATE_READ);
 
 	for (const KeyValue<StringName, ClassInfo> &E : classes) {
-		if (E.value.api != API_EXTENSION && E.value.api != API_EDITOR_EXTENSION) {
+		if (E.value.gdtype->get_api_type() != APIType::API_EXTENSION && E.value.gdtype->get_api_type() != APIType::API_EDITOR_EXTENSION) {
 			continue;
 		}
 		if (!E.value.gdtype->get_gdextension() || E.value.gdtype->get_gdextension()->library != p_extension.ptr()) {
@@ -368,8 +368,8 @@ ClassDB::APIType ClassDB::get_api_type(const StringName &p_class) {
 
 	ClassInfo *ti = classes.getptr(p_class);
 
-	ERR_FAIL_NULL_V_MSG(ti, API_NONE, vformat("Cannot get class '%s'.", String(p_class)));
-	return ti->api;
+	ERR_FAIL_NULL_V_MSG(ti, APIType::API_NONE, vformat("Cannot get class '%s'.", String(p_class)));
+	return ti->gdtype->get_api_type();
 }
 
 uint32_t ClassDB::get_api_hash(APIType p_api) {
@@ -392,7 +392,7 @@ uint32_t ClassDB::get_api_hash(APIType p_api) {
 	for (const StringName &E : class_list) {
 		ClassInfo *t = classes.getptr(E);
 		ERR_FAIL_NULL_V_MSG(t, 0, vformat("Cannot get class '%s'.", String(E)));
-		if (t->api != p_api || !t->gdtype->is_exposed()) {
+		if (t->gdtype->get_api_type() != p_api || !t->gdtype->is_exposed()) {
 			continue;
 		}
 		hash = hash_murmur3_one_64(t->gdtype->get_name().hash(), hash);
@@ -500,7 +500,7 @@ uint32_t ClassDB::get_api_hash(APIType p_api) {
 	hash = hash_fmix32(hash);
 
 	// Extension API changes at runtime; let's just not cache them by now.
-	if (p_api != API_EXTENSION && p_api != API_EDITOR_EXTENSION) {
+	if (p_api != APIType::API_EXTENSION && p_api != APIType::API_EDITOR_EXTENSION) {
 		api_hashes_cache[p_api] = hash;
 	}
 
@@ -586,7 +586,7 @@ Object *ClassDB::_instantiate_internal(const StringName &p_class, bool p_require
 	}
 
 #ifdef TOOLS_ENABLED
-	if ((ti->api == API_EDITOR || ti->api == API_EDITOR_EXTENSION) && !Engine::get_singleton()->is_editor_hint()) {
+	if ((ti->gdtype->get_api_type() == APIType::API_EDITOR || ti->gdtype->get_api_type() == APIType::API_EDITOR_EXTENSION) && !Engine::get_singleton()->is_editor_hint()) {
 		ERR_PRINT(vformat("Class '%s' can only be instantiated by editor.", String(p_class)));
 		return nullptr;
 	}
@@ -745,7 +745,7 @@ ObjectGDExtension *ClassDB::get_placeholder_extension(const StringName &p_class)
 		placeholder_extension->parent = nullptr;
 		placeholder_extension->parent_class_name = ti->gdtype->get_super_type_name();
 		placeholder_extension->class_name = ti->gdtype->get_name();
-		placeholder_extension->editor_class = ti->api == API_EDITOR;
+		placeholder_extension->editor_class = ti->gdtype->get_api_type() == APIType::API_EDITOR;
 		placeholder_extension->reloadable = false;
 		placeholder_extension->is_virtual = ti->gdtype->is_virtual();
 		placeholder_extension->is_abstract = false;
@@ -831,7 +831,7 @@ bool ClassDB::can_instantiate(const StringName &p_class) {
 	ClassInfo *ti = classes.getptr(p_class);
 	ERR_FAIL_NULL_V_MSG(ti, false, vformat("Cannot get class '%s'.", String(p_class)));
 #ifdef TOOLS_ENABLED
-	if ((ti->api == API_EDITOR || ti->api == API_EDITOR_EXTENSION) && !Engine::get_singleton()->is_editor_hint()) {
+	if ((ti->gdtype->get_api_type() == APIType::API_EDITOR || ti->gdtype->get_api_type() == APIType::API_EDITOR_EXTENSION) && !Engine::get_singleton()->is_editor_hint()) {
 		return false;
 	}
 #endif
@@ -865,7 +865,7 @@ bool ClassDB::is_virtual(const StringName &p_class) {
 	ERR_FAIL_NULL_V_MSG(ti, false, vformat("Cannot get class '%s'.", String(p_class)));
 
 #ifdef TOOLS_ENABLED
-	if ((ti->api == API_EDITOR || ti->api == API_EDITOR_EXTENSION) && !Engine::get_singleton()->is_editor_hint()) {
+	if ((ti->gdtype->get_api_type() == APIType::API_EDITOR || ti->gdtype->get_api_type() == APIType::API_EDITOR_EXTENSION) && !Engine::get_singleton()->is_editor_hint()) {
 		return false;
 	}
 #endif
@@ -882,7 +882,6 @@ void ClassDB::_add_class(ObjectGDType &p_class, const ObjectGDType *p_inherits) 
 	classes[name] = ClassInfo();
 	ClassInfo &ti = classes[name];
 	ti.gdtype = &p_class;
-	ti.api = current_api;
 
 	if (p_inherits) {
 		ERR_FAIL_COND(!classes.has(ti.gdtype->get_super_type_name())); //it MUST be registered.
@@ -1753,10 +1752,10 @@ void ClassDB::register_extension_class(ObjectGDExtension *p_extension) {
 #endif
 
 	ClassInfo c;
-	c.api = p_extension->editor_class ? API_EDITOR_EXTENSION : API_EXTENSION;
 	c.gdtype = memnew(ObjectGDType(parent->gdtype, p_extension->class_name));
 	c.gdtype->initialize();
 	p_extension->gdtype = c.gdtype;
+	c.gdtype->set_api_type(p_extension->editor_class ? APIType::API_EDITOR_EXTENSION : APIType::API_EXTENSION);
 	c.gdtype->set_gdextension(p_extension);
 
 	c.gdtype->set_virtual(p_extension->is_virtual);

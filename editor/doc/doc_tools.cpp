@@ -458,19 +458,19 @@ void DocTools::generate(BitField<GenerateFlags> p_flags) {
 			inheriting[c.inherits].insert(name);
 
 			switch (ClassDB::get_api_type(name)) {
-				case ClassDB::API_CORE:
+				case ClassDB::APIType::API_CORE:
 					c.api_type = "core";
 					break;
-				case ClassDB::API_EDITOR:
+				case ClassDB::APIType::API_EDITOR:
 					c.api_type = "editor";
 					break;
-				case ClassDB::API_EXTENSION:
+				case ClassDB::APIType::API_EXTENSION:
 					c.api_type = "extension";
 					break;
-				case ClassDB::API_EDITOR_EXTENSION:
+				case ClassDB::APIType::API_EDITOR_EXTENSION:
 					c.api_type = "editor_extension";
 					break;
-				case ClassDB::API_NONE:
+				case ClassDB::APIType::API_NONE:
 					c.api_type = String();
 					break;
 			}

@@ -45,7 +45,7 @@ void class_db_api_to_json(const String &p_output_file, ClassDB::APIType p_api) {
 	for (const StringName &class_name : class_list) {
 		ClassDB::ClassInfo *t = ClassDB::classes.getptr(class_name);
 		ERR_FAIL_NULL(t);
-		if (t->api != p_api || !t->gdtype->is_exposed()) {
+		if (t->gdtype->get_api_type() != p_api || !t->gdtype->is_exposed()) {
 			continue;
 		}
 

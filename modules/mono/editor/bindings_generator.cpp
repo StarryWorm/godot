@@ -1426,26 +1426,26 @@ bool BindingsGenerator::_validate_api_type(const TypeInterface *p_target_itype, 
 		"None",
 	};
 
-	const ClassDB::APIType target_api = p_target_itype ? p_target_itype->api_type : ClassDB::API_NONE;
+	const ClassDB::APIType target_api = p_target_itype ? p_target_itype->api_type : ClassDB::APIType::API_NONE;
 	ERR_FAIL_INDEX_V((int)target_api, 5, false);
-	const ClassDB::APIType source_api = p_source_itype ? p_source_itype->api_type : ClassDB::API_NONE;
+	const ClassDB::APIType source_api = p_source_itype ? p_source_itype->api_type : ClassDB::APIType::API_NONE;
 	ERR_FAIL_INDEX_V((int)source_api, 5, false);
 	bool validate = false;
 
 	switch (target_api) {
-		case ClassDB::API_NONE:
-		case ClassDB::API_CORE:
+		case ClassDB::APIType::API_NONE:
+		case ClassDB::APIType::API_CORE:
 		default:
 			validate = true;
 			break;
-		case ClassDB::API_EDITOR:
-			validate = source_api == ClassDB::API_EDITOR || source_api == ClassDB::API_EDITOR_EXTENSION;
+		case ClassDB::APIType::API_EDITOR:
+			validate = source_api == ClassDB::APIType::API_EDITOR || source_api == ClassDB::APIType::API_EDITOR_EXTENSION;
 			break;
-		case ClassDB::API_EXTENSION:
-			validate = source_api == ClassDB::API_EXTENSION || source_api == ClassDB::API_EDITOR_EXTENSION;
+		case ClassDB::APIType::API_EXTENSION:
+			validate = source_api == ClassDB::APIType::API_EXTENSION || source_api == ClassDB::APIType::API_EDITOR_EXTENSION;
 			break;
-		case ClassDB::API_EDITOR_EXTENSION:
-			validate = source_api == ClassDB::API_EDITOR_EXTENSION;
+		case ClassDB::APIType::API_EDITOR_EXTENSION:
+			validate = source_api == ClassDB::APIType::API_EDITOR_EXTENSION;
 			break;
 	}
 	if (!validate) {
@@ -1570,7 +1570,7 @@ Error BindingsGenerator::_populate_method_icalls_table(const TypeInterface &p_it
 		List<InternalCall>::Element *match = method_icalls.find(im_icall);
 
 		if (match) {
-			if (p_itype.api_type != ClassDB::API_EDITOR) {
+			if (p_itype.api_type != ClassDB::APIType::API_EDITOR) {
 				match->get().editor_only = false;
 			}
 			method_icalls_map.insert(&imethod, &match->get());
@@ -1795,7 +1795,7 @@ Error BindingsGenerator::generate_cs_core_project(const String &p_proj_dir) {
 	for (const KeyValue<StringName, TypeInterface> &E : obj_types) {
 		const TypeInterface &itype = E.value;
 
-		if (itype.api_type == ClassDB::API_EDITOR) {
+		if (itype.api_type == ClassDB::APIType::API_EDITOR) {
 			continue;
 		}
 
@@ -1840,7 +1840,7 @@ Error BindingsGenerator::generate_cs_core_project(const String &p_proj_dir) {
 		for (const KeyValue<StringName, TypeInterface> &E : obj_types) {
 			const TypeInterface &itype = E.value;
 
-			if (itype.api_type != ClassDB::API_CORE || itype.is_singleton_instance) {
+			if (itype.api_type != ClassDB::APIType::API_CORE || itype.is_singleton_instance) {
 				continue;
 			}
 
@@ -1889,7 +1889,7 @@ Error BindingsGenerator::generate_cs_core_project(const String &p_proj_dir) {
 	cs_icalls_content.append("internal static class " BINDINGS_CLASS_NATIVECALLS "\n{");
 
 	cs_icalls_content.append(MEMBER_BEGIN "internal static ulong godot_api_hash = ");
-	cs_icalls_content.append(String::num_uint64(ClassDB::get_api_hash(ClassDB::API_CORE)) + ";\n");
+	cs_icalls_content.append(String::num_uint64(ClassDB::get_api_hash(ClassDB::APIType::API_CORE)) + ";\n");
 
 	cs_icalls_content.append(MEMBER_BEGIN "private const int VarArgsSpanThreshold = 10;\n");
 
@@ -1952,7 +1952,7 @@ Error BindingsGenerator::generate_cs_editor_project(const String &p_proj_dir) {
 	for (const KeyValue<StringName, TypeInterface> &E : obj_types) {
 		const TypeInterface &itype = E.value;
 
-		if (itype.api_type != ClassDB::API_EDITOR) {
+		if (itype.api_type != ClassDB::APIType::API_EDITOR) {
 			continue;
 		}
 
@@ -1985,7 +1985,7 @@ Error BindingsGenerator::generate_cs_editor_project(const String &p_proj_dir) {
 		for (const KeyValue<StringName, TypeInterface> &E : obj_types) {
 			const TypeInterface &itype = E.value;
 
-			if (itype.api_type != ClassDB::API_EDITOR || itype.is_singleton_instance) {
+			if (itype.api_type != ClassDB::APIType::API_EDITOR || itype.is_singleton_instance) {
 				continue;
 			}
 
@@ -2034,7 +2034,7 @@ Error BindingsGenerator::generate_cs_editor_project(const String &p_proj_dir) {
 	cs_icalls_content.append("internal static class " BINDINGS_CLASS_NATIVECALLS_EDITOR "\n" OPEN_BLOCK);
 
 	cs_icalls_content.append(INDENT1 "internal static ulong godot_api_hash = ");
-	cs_icalls_content.append(String::num_uint64(ClassDB::get_api_hash(ClassDB::API_EDITOR)) + ";\n");
+	cs_icalls_content.append(String::num_uint64(ClassDB::get_api_hash(ClassDB::APIType::API_EDITOR)) + ";\n");
 
 	cs_icalls_content.append(MEMBER_BEGIN "private const int VarArgsSpanThreshold = 10;\n");
 
@@ -2132,7 +2132,7 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 		// Some GodotObject assertions
 		CRASH_COND(itype.cname != name_cache.type_Object);
 		CRASH_COND(!itype.is_instantiable);
-		CRASH_COND(itype.api_type != ClassDB::API_CORE);
+		CRASH_COND(itype.api_type != ClassDB::APIType::API_CORE);
 		CRASH_COND(itype.is_ref_counted);
 		CRASH_COND(itype.is_singleton);
 	}
@@ -2740,8 +2740,8 @@ Error BindingsGenerator::_generate_cs_property(const BindingsGenerator::TypeInte
 	ERR_FAIL_COND_V_MSG(prop_itype->is_singleton, ERR_BUG,
 			"Property type is a singleton: '" + p_itype.name + "." + String(p_iprop.cname) + "'.");
 
-	if (p_itype.api_type == ClassDB::API_CORE) {
-		ERR_FAIL_COND_V_MSG(prop_itype->api_type == ClassDB::API_EDITOR, ERR_BUG,
+	if (p_itype.api_type == ClassDB::APIType::API_CORE) {
+		ERR_FAIL_COND_V_MSG(prop_itype->api_type == ClassDB::APIType::API_EDITOR, ERR_BUG,
 				"Property '" + p_itype.name + "." + String(p_iprop.cname) + "' has type '" + prop_itype->name +
 						"' from the editor API. Core API cannot have dependencies on the editor API.");
 	}
@@ -2845,8 +2845,8 @@ Error BindingsGenerator::_generate_cs_method(const BindingsGenerator::TypeInterf
 	ERR_FAIL_COND_V_MSG(return_type->is_singleton, ERR_BUG,
 			"Method return type is a singleton: '" + p_itype.name + "." + p_imethod.name + "'.");
 
-	if (p_itype.api_type == ClassDB::API_CORE) {
-		ERR_FAIL_COND_V_MSG(return_type->api_type == ClassDB::API_EDITOR, ERR_BUG,
+	if (p_itype.api_type == ClassDB::APIType::API_CORE) {
+		ERR_FAIL_COND_V_MSG(return_type->api_type == ClassDB::APIType::API_EDITOR, ERR_BUG,
 				"Method '" + p_itype.name + "." + p_imethod.name + "' has return type '" + return_type->name +
 						"' from the editor API. Core API cannot have dependencies on the editor API.");
 	}
@@ -2913,8 +2913,8 @@ Error BindingsGenerator::_generate_cs_method(const BindingsGenerator::TypeInterf
 		ERR_FAIL_COND_V_MSG(arg_type->is_singleton, ERR_BUG,
 				"Argument type is a singleton: '" + iarg.name + "' of method '" + p_itype.name + "." + p_imethod.name + "'.");
 
-		if (p_itype.api_type == ClassDB::API_CORE) {
-			ERR_FAIL_COND_V_MSG(arg_type->api_type == ClassDB::API_EDITOR, ERR_BUG,
+		if (p_itype.api_type == ClassDB::APIType::API_CORE) {
+			ERR_FAIL_COND_V_MSG(arg_type->api_type == ClassDB::APIType::API_EDITOR, ERR_BUG,
 					"Argument '" + iarg.name + "' of method '" + p_itype.name + "." + p_imethod.name + "' has type '" +
 							arg_type->name + "' from the editor API. Core API cannot have dependencies on the editor API.");
 		}
@@ -3183,8 +3183,8 @@ Error BindingsGenerator::_generate_cs_signal(const BindingsGenerator::TypeInterf
 		ERR_FAIL_COND_V_MSG(arg_type->is_singleton, ERR_BUG,
 				"Argument type is a singleton: '" + iarg.name + "' of signal '" + p_itype.name + "." + p_isignal.name + "'.");
 
-		if (p_itype.api_type == ClassDB::API_CORE) {
-			ERR_FAIL_COND_V_MSG(arg_type->api_type == ClassDB::API_EDITOR, ERR_BUG,
+		if (p_itype.api_type == ClassDB::APIType::API_CORE) {
+			ERR_FAIL_COND_V_MSG(arg_type->api_type == ClassDB::APIType::API_EDITOR, ERR_BUG,
 					"Argument '" + iarg.name + "' of signal '" + p_itype.name + "." + p_isignal.name + "' has type '" +
 							arg_type->name + "' from the editor API. Core API cannot have dependencies on the editor API.");
 		}
@@ -3679,8 +3679,8 @@ const String BindingsGenerator::_get_generic_type_parameters(const TypeInterface
 		ERR_FAIL_COND_V_MSG(param_itype->is_singleton, "",
 				"Generic type parameter is a singleton: '" + param_itype->name + "'.");
 
-		if (p_itype.api_type == ClassDB::API_CORE) {
-			ERR_FAIL_COND_V_MSG(param_itype->api_type == ClassDB::API_EDITOR, "",
+		if (p_itype.api_type == ClassDB::APIType::API_CORE) {
+			ERR_FAIL_COND_V_MSG(param_itype->api_type == ClassDB::APIType::API_EDITOR, "",
 					"Generic type parameter '" + param_itype->name + "' has type from the editor API." +
 							" Core API cannot have dependencies on the editor API.");
 		}
@@ -3872,7 +3872,7 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 	for (const StringName &type_cname : class_list) {
 		ClassDB::APIType api_type = ClassDB::get_api_type(type_cname);
 
-		if (api_type == ClassDB::API_NONE) {
+		if (api_type == ClassDB::APIType::API_NONE) {
 			continue;
 		}
 

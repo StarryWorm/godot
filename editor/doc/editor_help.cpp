@@ -3026,7 +3026,7 @@ void EditorHelp::_wait_for_thread(Thread &p_thread) {
 
 void EditorHelp::_compute_doc_version_hash() {
 	uint32_t version_hash = Engine::get_singleton()->get_version_info().hash();
-	doc_version_hash = vformat("%d/%d/%d/%s", version_hash, ClassDB::get_api_hash(ClassDB::API_CORE), ClassDB::get_api_hash(ClassDB::API_EDITOR), _doc_data_hash);
+	doc_version_hash = vformat("%d/%d/%d/%s", version_hash, ClassDB::get_api_hash(ClassDB::APIType::API_CORE), ClassDB::get_api_hash(ClassDB::APIType::API_EDITOR), _doc_data_hash);
 }
 
 String EditorHelp::get_cache_full_path() {
@@ -3134,7 +3134,7 @@ void EditorHelp::_gen_doc_thread(void *p_udata) {
 	for (const KeyValue<String, DocData::ClassDoc> &E : doc->class_list) {
 		if (ClassDB::class_exists(E.value.name)) {
 			ClassDB::APIType api = ClassDB::get_api_type(E.value.name);
-			if (api == ClassDB::API_EXTENSION || api == ClassDB::API_EDITOR_EXTENSION) {
+			if (api == ClassDB::APIType::API_EXTENSION || api == ClassDB::APIType::API_EDITOR_EXTENSION) {
 				continue;
 			}
 		}

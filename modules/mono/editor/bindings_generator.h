@@ -256,7 +256,7 @@ class BindingsGenerator {
 		 */
 		String proxy_name;
 
-		ClassDB::APIType api_type = ClassDB::API_NONE;
+		ClassDB::APIType api_type = ClassDB::APIType::API_NONE;
 
 		bool is_enum = false;
 		bool is_object_type = false;
@@ -638,7 +638,7 @@ class BindingsGenerator {
 		InternalCall(ClassDB::APIType api_type, const String &p_name, const String &p_unique_sig = String()) {
 			name = p_name;
 			unique_sig = p_unique_sig;
-			editor_only = api_type == ClassDB::API_EDITOR;
+			editor_only = api_type == ClassDB::APIType::API_EDITOR;
 		}
 
 		inline bool operator==(const InternalCall &p_a) const {

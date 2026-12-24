@@ -35,6 +35,15 @@
 struct ObjectGDExtension;
 
 class ObjectGDType : public GDType {
+public:
+	enum APIType {
+		API_CORE,
+		API_EDITOR,
+		API_EXTENSION,
+		API_EDITOR_EXTENSION,
+		API_NONE
+	};
+
 protected:
 #ifdef TOOLS_ENABLED
 	AHashMap<StringName, LocalVector<StringName>> self_linked_properties;
@@ -55,6 +64,8 @@ protected:
 	bool reloadable = false;
 	bool _virtual = false;
 	bool _runtime = false;
+
+	APIType api = API_NONE;
 
 	// The bool argument indicates the need to postinitialize.
 	Object *(*creation_func)(bool) = nullptr;
@@ -92,6 +103,9 @@ public:
 	bool is_virtual() const { return _virtual; }
 	void set_runtime(bool p_runtime);
 	bool is_runtime() const { return _runtime; }
+
+	void set_api_type(APIType p_api);
+	APIType get_api_type() const { return api; }
 
 	void set_creation_func(Object *(*p_creation_func)(bool));
 	Object *(*get_creation_func() const)(bool) { return creation_func; }

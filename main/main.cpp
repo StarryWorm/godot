@@ -795,13 +795,13 @@ Error Main::test_setup() {
 	GDExtensionManager::get_singleton()->initialize_extensions(GDExtension::INITIALIZATION_LEVEL_SCENE);
 
 #ifdef TOOLS_ENABLED
-	ClassDB::set_current_api(ClassDB::API_EDITOR);
+	ClassDB::set_current_api(ClassDB::APIType::API_EDITOR);
 	register_editor_types();
 
 	initialize_modules(MODULE_INITIALIZATION_LEVEL_EDITOR);
 	GDExtensionManager::get_singleton()->initialize_extensions(GDExtension::INITIALIZATION_LEVEL_EDITOR);
 
-	ClassDB::set_current_api(ClassDB::API_CORE);
+	ClassDB::set_current_api(ClassDB::APIType::API_CORE);
 #endif
 	register_platform_apis();
 
@@ -834,7 +834,7 @@ Error Main::test_setup() {
 		ERR_FAIL_V_MSG(ERR_CANT_CREATE, "TextServer: Unable to create TextServer interface.");
 	}
 
-	ClassDB::set_current_api(ClassDB::API_NONE);
+	ClassDB::set_current_api(ClassDB::APIType::API_NONE);
 
 	_start_success = true;
 
@@ -3861,7 +3861,7 @@ Error Main::setup2(bool p_show_boot_logo) {
 	OS::get_singleton()->benchmark_end_measure("Startup", "Scene");
 
 #ifdef TOOLS_ENABLED
-	ClassDB::set_current_api(ClassDB::API_EDITOR);
+	ClassDB::set_current_api(ClassDB::APIType::API_EDITOR);
 	register_editor_types();
 
 	{
@@ -3873,7 +3873,7 @@ Error Main::setup2(bool p_show_boot_logo) {
 		OS::get_singleton()->benchmark_end_measure("Editor", "Modules and Extensions");
 	}
 
-	ClassDB::set_current_api(ClassDB::API_CORE);
+	ClassDB::set_current_api(ClassDB::APIType::API_CORE);
 
 #endif
 
@@ -3959,10 +3959,10 @@ Error Main::setup2(bool p_show_boot_logo) {
 
 	_start_success = true;
 
-	ClassDB::set_current_api(ClassDB::API_NONE); //no more APIs are registered at this point
+	ClassDB::set_current_api(ClassDB::APIType::API_NONE); //no more APIs are registered at this point
 
-	print_verbose("CORE API HASH: " + uitos(ClassDB::get_api_hash(ClassDB::API_CORE)));
-	print_verbose("EDITOR API HASH: " + uitos(ClassDB::get_api_hash(ClassDB::API_EDITOR)));
+	print_verbose("CORE API HASH: " + uitos(ClassDB::get_api_hash(ClassDB::APIType::API_CORE)));
+	print_verbose("EDITOR API HASH: " + uitos(ClassDB::get_api_hash(ClassDB::APIType::API_EDITOR)));
 	MAIN_PRINT("Main: Done");
 
 	OS::get_singleton()->benchmark_end_measure("Startup", "Main::Setup2");

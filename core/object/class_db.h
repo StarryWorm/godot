@@ -97,17 +97,10 @@ class ClassDB {
 	friend class Object;
 
 public:
-	enum APIType {
-		API_CORE,
-		API_EDITOR,
-		API_EXTENSION,
-		API_EDITOR_EXTENSION,
-		API_NONE
-	};
+	using APIType = ObjectGDType::APIType;
 
 public:
 	struct ClassInfo {
-		APIType api = API_NONE;
 		ClassInfo *inherits_ptr = nullptr;
 		void *class_ptr = nullptr;
 		ObjectGDType *gdtype = nullptr;
@@ -211,7 +204,7 @@ public:
 		t->gdtype->set_exposed(true);
 		t->gdtype->set_virtual(p_virtual);
 		t->class_ptr = T::get_class_ptr_static();
-		t->api = current_api;
+		t->gdtype->set_api_type(current_api);
 		T::register_custom_data_to_otdb();
 		t->gdtype->finalize();
 	}
@@ -225,7 +218,7 @@ public:
 		ERR_FAIL_NULL(t);
 		t->gdtype->set_exposed(true);
 		t->class_ptr = T::get_class_ptr_static();
-		t->api = current_api;
+		t->gdtype->set_api_type(current_api);
 		t->gdtype->finalize();
 	}
 
@@ -238,7 +231,7 @@ public:
 		ERR_FAIL_NULL(t);
 		t->gdtype->set_exposed(false);
 		t->class_ptr = T::get_class_ptr_static();
-		t->api = current_api;
+		t->gdtype->set_api_type(current_api);
 		T::register_custom_data_to_otdb();
 		t->gdtype->finalize();
 	}
@@ -255,7 +248,7 @@ public:
 		t->gdtype->set_exposed(true);
 		t->gdtype->set_runtime(true);
 		t->class_ptr = T::get_class_ptr_static();
-		t->api = current_api;
+		t->gdtype->set_api_type(current_api);
 		T::register_custom_data_to_otdb();
 		t->gdtype->finalize();
 	}
@@ -278,7 +271,7 @@ public:
 		t->gdtype->set_creation_func(&_create_ptr_func<T>);
 		t->gdtype->set_exposed(true);
 		t->class_ptr = T::get_class_ptr_static();
-		t->api = current_api;
+		t->gdtype->set_api_type(current_api);
 		T::register_custom_data_to_otdb();
 		t->gdtype->finalize();
 	}

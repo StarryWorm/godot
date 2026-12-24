@@ -371,8 +371,8 @@ void validate_property(const Context &p_context, const ExposedClass &p_class, co
 		TEST_COND(prop_class->is_singleton,
 				"Property type is a singleton: '", p_class.name, ".", String(p_prop.name), "'.");
 
-		if (p_class.api_type == ClassDB::API_CORE) {
-			TEST_COND(prop_class->api_type == ClassDB::API_EDITOR,
+		if (p_class.api_type == ClassDB::APIType::API_CORE) {
+			TEST_COND(prop_class->api_type == ClassDB::APIType::API_EDITOR,
 					"Property '", p_class.name, ".", p_prop.name, "' has type '", prop_class->name,
 					"' from the editor API. Core API cannot have dependencies on the editor API.");
 		}
@@ -420,8 +420,8 @@ void validate_argument(const Context &p_context, const ExposedClass &p_class, co
 		TEST_COND(arg_class->is_singleton,
 				vformat("Argument type is a singleton: '%s' of %s '%s.%s'.", p_arg.name, p_owner_type, p_class.name, p_owner_name));
 
-		if (p_class.api_type == ClassDB::API_CORE) {
-			TEST_COND(arg_class->api_type == ClassDB::API_EDITOR,
+		if (p_class.api_type == ClassDB::APIType::API_CORE) {
+			TEST_COND(arg_class->api_type == ClassDB::APIType::API_EDITOR,
 					vformat("Argument '%s' of %s '%s.%s' has type '%s' from the editor API. Core API cannot have dependencies on the editor API.",
 							p_arg.name, p_owner_type, p_class.name, p_owner_name, arg_class->name));
 		}
@@ -456,8 +456,8 @@ void validate_method(const Context &p_context, const ExposedClass &p_class, cons
 	if (p_method.return_type.name != StringName()) {
 		const ExposedClass *return_class = p_context.find_exposed_class(p_method.return_type);
 		if (return_class) {
-			if (p_class.api_type == ClassDB::API_CORE) {
-				TEST_COND(return_class->api_type == ClassDB::API_EDITOR,
+			if (p_class.api_type == ClassDB::APIType::API_CORE) {
+				TEST_COND(return_class->api_type == ClassDB::APIType::API_EDITOR,
 						"Method '", p_class.name, ".", p_method.name, "' has return type '", return_class->name,
 						"' from the editor API. Core API cannot have dependencies on the editor API.");
 			}
@@ -490,7 +490,7 @@ void validate_class(const Context &p_context, const ExposedClass &p_exposed_clas
 				"Class '", p_exposed_class.name, "' has no base class.");
 		TEST_FAIL_COND(!p_exposed_class.is_instantiable,
 				"Object class is not instantiable.");
-		TEST_FAIL_COND(p_exposed_class.api_type != ClassDB::API_CORE,
+		TEST_FAIL_COND(p_exposed_class.api_type != ClassDB::APIType::API_CORE,
 				"Object class is API is not API_CORE.");
 		TEST_FAIL_COND(p_exposed_class.is_singleton,
 				"Object class is registered as a singleton.");
@@ -521,7 +521,7 @@ void add_exposed_classes(Context &r_context) {
 
 		ClassDB::APIType api_type = ClassDB::get_api_type(class_name);
 
-		if (api_type == ClassDB::API_NONE) {
+		if (api_type == ClassDB::APIType::API_NONE) {
 			continue;
 		}
 

@@ -390,7 +390,7 @@ void ThemeDB::update_class_instance_items(Node *p_instance) {
 
 void ThemeDB::get_class_list(HashSet<StringName> &r_list) const {
 	for (const KeyValue<StringName, List<ThemeDB::ThemeItemBind>> &KV : theme_item_binds_list) {
-		if (ClassDB::get_api_type(KV.key) == ClassDB::API_CORE) {
+		if (ClassDB::get_api_type(KV.key) == ClassDB::APIType::API_CORE) {
 			// Don't include editor and extension classes.
 			r_list.insert(KV.key);
 		}

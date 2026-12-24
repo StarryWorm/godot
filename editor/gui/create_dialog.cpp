@@ -263,7 +263,7 @@ void CreateDialog::_update_search() {
 			bool is_editor = false;
 			if (!is_script_type) {
 				const ClassDB::APIType api_type = ClassDB::get_api_type(candidate.type_name);
-				is_editor = (api_type == ClassDB::API_EDITOR || api_type == ClassDB::API_EDITOR_EXTENSION);
+				is_editor = (api_type == ClassDB::APIType::API_EDITOR || api_type == ClassDB::APIType::API_EDITOR_EXTENSION);
 			}
 
 			bool valid = false;

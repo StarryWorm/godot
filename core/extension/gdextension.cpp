@@ -457,7 +457,7 @@ void GDExtension::_register_extension_class_internal(GDExtensionClassLibraryPtr 
 	if (self->extension_classes.has(parent_class_name)) {
 		parent_extension = &self->extension_classes[parent_class_name];
 	} else if (ClassDB::class_exists(parent_class_name)) {
-		if (ClassDB::get_api_type(parent_class_name) == ClassDB::API_EXTENSION || ClassDB::get_api_type(parent_class_name) == ClassDB::API_EDITOR_EXTENSION) {
+		if (ClassDB::get_api_type(parent_class_name) == ClassDB::APIType::API_EXTENSION || ClassDB::get_api_type(parent_class_name) == ClassDB::APIType::API_EDITOR_EXTENSION) {
 			ERR_PRINT("Unimplemented yet");
 			//inheriting from another extension
 		} else {
