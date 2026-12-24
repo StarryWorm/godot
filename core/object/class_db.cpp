@@ -185,10 +185,10 @@ public:
 		while (native_parent->gdtype->get_gdextension() || native_parent->gdtype->is_runtime()) {
 			native_parent = native_parent->inherits_ptr;
 		}
-		ERR_FAIL_NULL_V(native_parent->creation_func, nullptr);
+		ERR_FAIL_NULL_V(native_parent->gdtype->get_creation_func(), nullptr);
 
 		// Construct a placeholder.
-		Object *obj = native_parent->creation_func(static_cast<bool>(p_notify_postinitialize));
+		Object *obj = native_parent->gdtype->create_instance(static_cast<bool>(p_notify_postinitialize));
 
 		// Classes descending from RefCounted are expected to be returned with a refcount of 1.
 		if (RefCounted *ref_counted = Object::cast_to<RefCounted>(obj)) {
@@ -582,7 +582,7 @@ Object *ClassDB::_instantiate_internal(const StringName &p_class, bool p_require
 		if (p_exposed_only) {
 			ERR_FAIL_COND_V_MSG(!ti->gdtype->is_exposed(), nullptr, vformat("Class '%s' isn't exposed.", String(p_class)));
 		}
-		ERR_FAIL_NULL_V_MSG(ti->creation_func, nullptr, vformat("Class '%s' or its base class cannot be instantiated.", String(p_class)));
+		ERR_FAIL_NULL_V_MSG(ti->gdtype->get_creation_func(), nullptr, vformat("Class '%s' or its base class cannot be instantiated.", String(p_class)));
 	}
 
 #ifdef TOOLS_ENABLED
@@ -607,7 +607,7 @@ Object *ClassDB::_instantiate_internal(const StringName &p_class, bool p_require
 				can_create_placeholder = true;
 			}
 #endif // DISABLE_DEPRECATED
-		} else if (!ti->inherits_ptr || !ti->inherits_ptr->creation_func) {
+		} else if (!ti->inherits_ptr || ti->inherits_ptr->gdtype->get_creation_func() == nullptr) {
 			ERR_PRINT(vformat("Cannot make a placeholder instance of runtime class %s because its parent cannot be constructed.", ti->gdtype->get_name()));
 		} else {
 			can_create_placeholder = true;
@@ -631,7 +631,7 @@ Object *ClassDB::_instantiate_internal(const StringName &p_class, bool p_require
 	}
 #endif // DISABLE_DEPRECATED
 	else {
-		Object *object = ti->creation_func(p_notify_postinitialize);
+		Object *object = ti->gdtype->create_instance(p_notify_postinitialize);
 		if (p_with_refcount && object != nullptr && object->is_ref_counted()) {
 			// creation_func creates the object with an (effective) refcount of 1,
 			// so establish the expected refcount=1 now.
@@ -658,7 +658,7 @@ bool ClassDB::_can_instantiate(ClassInfo *p_class_info, bool p_exposed_only) {
 		return false;
 	}
 
-	if (!p_class_info->creation_func) {
+	if (p_class_info->gdtype->get_creation_func() == nullptr) {
 		return false;
 	}
 
@@ -844,7 +844,7 @@ bool ClassDB::is_abstract(const StringName &p_class) {
 	ClassInfo *ti = classes.getptr(p_class);
 	ERR_FAIL_NULL_V_MSG(ti, false, vformat("Cannot get class '%s'.", String(p_class)));
 
-	if (ti->creation_func != nullptr) {
+	if (ti->gdtype->get_creation_func() != nullptr) {
 		return false;
 	}
 	ObjectGDExtension *extension = ti->gdtype->get_gdextension();
@@ -1763,13 +1763,13 @@ void ClassDB::register_extension_class(ObjectGDExtension *p_extension) {
 	if (!p_extension->is_abstract) {
 		// Find the closest ancestor which is either non-abstract or native (or both).
 		ClassInfo *concrete_ancestor = parent;
-		while (concrete_ancestor->creation_func == nullptr &&
+		while (concrete_ancestor->gdtype->get_creation_func() != nullptr &&
 				concrete_ancestor->inherits_ptr != nullptr &&
 				concrete_ancestor->gdtype->get_gdextension() != nullptr) {
 			concrete_ancestor = concrete_ancestor->inherits_ptr;
 		}
-		ERR_FAIL_NULL_MSG(concrete_ancestor->creation_func, vformat("Extension class '%s' cannot extend native abstract class '%s'.", String(p_extension->class_name), String(concrete_ancestor->gdtype->get_name())));
-		c.creation_func = concrete_ancestor->creation_func;
+		ERR_FAIL_NULL_MSG(concrete_ancestor->gdtype->get_creation_func(), vformat("Extension class '%s' cannot extend native abstract class '%s'.", String(p_extension->class_name), String(concrete_ancestor->gdtype->get_name())));
+		c.gdtype->set_creation_func(concrete_ancestor->gdtype->get_creation_func());
 	}
 	c.class_ptr = parent->class_ptr;
 	c.inherits_ptr = parent;

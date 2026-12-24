@@ -111,9 +111,6 @@ public:
 		ClassInfo *inherits_ptr = nullptr;
 		void *class_ptr = nullptr;
 		ObjectGDType *gdtype = nullptr;
-
-		// The bool argument indicates the need to postinitialize.
-		Object *(*creation_func)(bool) = nullptr;
 	};
 
 	template <typename T>
@@ -210,7 +207,7 @@ public:
 		T::initialize_class();
 		ClassInfo *t = classes.getptr(T::get_class_static());
 		ERR_FAIL_NULL(t);
-		t->creation_func = &creator<T>;
+		t->gdtype->set_creation_func(&creator<T>);
 		t->gdtype->set_exposed(true);
 		t->gdtype->set_virtual(p_virtual);
 		t->class_ptr = T::get_class_ptr_static();
@@ -253,8 +250,8 @@ public:
 		T::initialize_class();
 		ClassInfo *t = classes.getptr(T::get_class_static());
 		ERR_FAIL_NULL(t);
-		ERR_FAIL_COND_MSG(t->inherits_ptr && !t->inherits_ptr->creation_func, vformat("Cannot register runtime class '%s' that descends from an abstract parent class.", T::get_class_static()));
-		t->creation_func = &creator<T>;
+		ERR_FAIL_COND_MSG(t->inherits_ptr && t->inherits_ptr->gdtype->get_creation_func() == nullptr, vformat("Cannot register runtime class '%s' that descends from an abstract parent class.", T::get_class_static()));
+		t->gdtype->set_creation_func(&creator<T>);
 		t->gdtype->set_exposed(true);
 		t->gdtype->set_runtime(true);
 		t->class_ptr = T::get_class_ptr_static();
@@ -278,7 +275,7 @@ public:
 		T::initialize_class();
 		ClassInfo *t = classes.getptr(T::get_class_static());
 		ERR_FAIL_NULL(t);
-		t->creation_func = &_create_ptr_func<T>;
+		t->gdtype->set_creation_func(&_create_ptr_func<T>);
 		t->gdtype->set_exposed(true);
 		t->class_ptr = T::get_class_ptr_static();
 		t->api = current_api;

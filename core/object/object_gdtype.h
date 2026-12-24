@@ -56,6 +56,9 @@ protected:
 	bool _virtual = false;
 	bool _runtime = false;
 
+	// The bool argument indicates the need to postinitialize.
+	Object *(*creation_func)(bool) = nullptr;
+
 public:
 	ObjectGDType(const GDType *p_super_type, StringName p_name) : GDType(p_super_type, p_name) {}
 
@@ -89,6 +92,10 @@ public:
 	bool is_virtual() const { return _virtual; }
 	void set_runtime(bool p_runtime);
 	bool is_runtime() const { return _runtime; }
+
+	void set_creation_func(Object *(*p_creation_func)(bool));
+	Object *(*get_creation_func() const)(bool) { return creation_func; }
+	Object *create_instance(bool p_notify_postinitialize) const;
 };
 
 // Migration notes:

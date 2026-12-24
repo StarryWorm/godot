@@ -152,3 +152,17 @@ void ObjectGDType::set_runtime(bool p_runtime) {
 
 	_runtime = p_runtime;
 }
+
+void ObjectGDType::set_creation_func(Object *(*p_creation_func)(bool)) {
+	ERR_FAIL_COND(Thread::get_caller_id() != owning_thread_id);
+	ERR_FAIL_COND(init_state != InitState::MUTABLE);
+
+	creation_func = p_creation_func;
+}
+
+Object *ObjectGDType::create_instance(bool p_notify_postinitialize) const {
+	ERR_FAIL_COND_V(!creation_func, nullptr);
+	Object *instance = creation_func(p_notify_postinitialize);
+	ERR_FAIL_NULL_V(instance, nullptr);
+	return instance;
+}
