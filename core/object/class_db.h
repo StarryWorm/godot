@@ -102,7 +102,6 @@ public:
 public:
 	struct ClassInfo {
 		ClassInfo *inherits_ptr = nullptr;
-		void *class_ptr = nullptr;
 		ObjectGDType *gdtype = nullptr;
 	};
 
@@ -142,6 +141,9 @@ public:
 	};
 
 	static HashMap<StringName, ClassInfo> classes;
+#ifndef DISABLE_DEPRECATED
+	static HashMap<StringName, void *> class_ptrs;
+#endif // !DISABLE_DEPRECATED
 	static HashMap<StringName, StringName> resource_base_extensions;
 	static HashMap<StringName, StringName> compat_classes;
 
@@ -203,7 +205,9 @@ public:
 		t->gdtype->set_creation_func(&creator<T>);
 		t->gdtype->set_exposed(true);
 		t->gdtype->set_virtual(p_virtual);
-		t->class_ptr = T::get_class_ptr_static();
+#ifndef DISABLE_DEPRECATED
+		class_ptrs[T::get_class_static()] = T::get_class_ptr_static();
+#endif // !DISABLE_DEPRECATED
 		t->gdtype->set_api_type(current_api);
 		T::register_custom_data_to_otdb();
 		t->gdtype->finalize();
@@ -217,7 +221,9 @@ public:
 		ClassInfo *t = classes.getptr(T::get_class_static());
 		ERR_FAIL_NULL(t);
 		t->gdtype->set_exposed(true);
-		t->class_ptr = T::get_class_ptr_static();
+#ifndef DISABLE_DEPRECATED
+		class_ptrs[T::get_class_static()] = T::get_class_ptr_static();
+#endif // !DISABLE_DEPRECATED
 		t->gdtype->set_api_type(current_api);
 		t->gdtype->finalize();
 	}
@@ -230,7 +236,9 @@ public:
 		ClassInfo *t = classes.getptr(T::get_class_static());
 		ERR_FAIL_NULL(t);
 		t->gdtype->set_exposed(false);
-		t->class_ptr = T::get_class_ptr_static();
+#ifndef DISABLE_DEPRECATED
+		class_ptrs[T::get_class_static()] = T::get_class_ptr_static();
+#endif // !DISABLE_DEPRECATED
 		t->gdtype->set_api_type(current_api);
 		T::register_custom_data_to_otdb();
 		t->gdtype->finalize();
@@ -247,7 +255,9 @@ public:
 		t->gdtype->set_creation_func(&creator<T>);
 		t->gdtype->set_exposed(true);
 		t->gdtype->set_runtime(true);
-		t->class_ptr = T::get_class_ptr_static();
+#ifndef DISABLE_DEPRECATED
+		class_ptrs[T::get_class_static()] = T::get_class_ptr_static();
+#endif // !DISABLE_DEPRECATED
 		t->gdtype->set_api_type(current_api);
 		T::register_custom_data_to_otdb();
 		t->gdtype->finalize();
@@ -270,7 +280,9 @@ public:
 		ERR_FAIL_NULL(t);
 		t->gdtype->set_creation_func(&_create_ptr_func<T>);
 		t->gdtype->set_exposed(true);
-		t->class_ptr = T::get_class_ptr_static();
+#ifndef DISABLE_DEPRECATED
+		class_ptrs[T::get_class_static()] = T::get_class_ptr_static();
+#endif // !DISABLE_DEPRECATED
 		t->gdtype->set_api_type(current_api);
 		T::register_custom_data_to_otdb();
 		t->gdtype->finalize();

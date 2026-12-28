@@ -1674,8 +1674,7 @@ static GDExtensionObjectPtr gdextension_classdb_construct_object3(GDExtensionCon
 #ifndef DISABLE_DEPRECATED
 static void *gdextension_classdb_get_class_tag(GDExtensionConstStringNamePtr p_classname) {
 	const StringName classname = *reinterpret_cast<const StringName *>(p_classname);
-	ClassDB::ClassInfo *class_info = ClassDB::classes.getptr(classname);
-	return class_info ? class_info->class_ptr : nullptr;
+	return ClassDB::class_ptrs.has(classname) ? ClassDB::class_ptrs[classname] : nullptr;
 }
 #endif
 

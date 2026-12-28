@@ -33,6 +33,7 @@
 #include "core/config/engine.h"
 #include "core/object/object_gdtype.h"
 #include "core/object/ref_counted.h"
+#include "core/string/string_name.h"
 #include "core/templates/sort_array.h"
 #include "core/version.h"
 
@@ -62,6 +63,9 @@ ClassDB::APIType ClassDB::get_current_api() {
 }
 
 HashMap<StringName, ClassDB::ClassInfo> ClassDB::classes;
+#ifndef DISABLE_DEPRECATED
+HashMap<StringName, void *> ClassDB::class_ptrs;
+#endif // !DISABLE_DEPRECATED
 HashMap<StringName, StringName> ClassDB::resource_base_extensions;
 HashMap<StringName, StringName> ClassDB::compat_classes;
 
@@ -1770,7 +1774,6 @@ void ClassDB::register_extension_class(ObjectGDExtension *p_extension) {
 		ERR_FAIL_NULL_MSG(concrete_ancestor->gdtype->get_creation_func(), vformat("Extension class '%s' cannot extend native abstract class '%s'.", String(p_extension->class_name), String(concrete_ancestor->gdtype->get_name())));
 		c.gdtype->set_creation_func(concrete_ancestor->gdtype->get_creation_func());
 	}
-	c.class_ptr = parent->class_ptr;
 	c.inherits_ptr = parent;
 	c.gdtype->set_exposed(p_extension->is_exposed);
 	if (c.gdtype->is_exposed()) {
@@ -1786,6 +1789,9 @@ void ClassDB::register_extension_class(ObjectGDExtension *p_extension) {
 #endif
 
 	classes[p_extension->class_name] = c;
+#ifndef DISABLE_DEPRECATED
+	class_ptrs[p_extension->class_name] = class_ptrs[p_extension->parent_class_name];
+#endif // !DISABLE_DEPRECATED
 }
 
 static LocalVector<GDType *> gdtype_leaked_autorelease_pool;
