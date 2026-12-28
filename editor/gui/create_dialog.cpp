@@ -191,7 +191,7 @@ bool CreateDialog::_should_hide_type(const StringName &p_type) const {
 			return true; // Wrong inheritance.
 		}
 
-		if (!ClassDB::is_class_exposed(p_type)) {
+		if (!ClassDB::get_gdtype(p_type)->is_exposed()) {
 			return true; // Unexposed types.
 		}
 

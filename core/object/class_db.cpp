@@ -1615,14 +1615,6 @@ void ClassDB::add_extension_class_virtual_method(const StringName &p_class, cons
 #endif // DEBUG_ENABLED
 }
 
-bool ClassDB::is_class_exposed(const StringName &p_class) {
-	Locker::Lock lock(Locker::STATE_READ);
-
-	ClassInfo *ti = classes.getptr(p_class);
-	ERR_FAIL_NULL_V_MSG(ti, false, vformat("Cannot get class '%s'.", String(p_class)));
-	return ti->gdtype->is_exposed();
-}
-
 void ClassDB::add_resource_base_extension(const StringName &p_extension, const StringName &p_class) {
 	if (resource_base_extensions.has(p_extension)) {
 		return;

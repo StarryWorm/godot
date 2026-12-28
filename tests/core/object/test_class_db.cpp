@@ -525,7 +525,7 @@ void add_exposed_classes(Context &r_context) {
 			continue;
 		}
 
-		if (!ClassDB::is_class_exposed(class_name)) {
+		if (!ClassDB::get_gdtype(class_name)->is_exposed()) {
 			INFO(vformat("Ignoring class '%s' because it's not exposed.", class_name));
 			continue;
 		}

@@ -6735,7 +6735,7 @@ Error GLTFDocument::_parse(Ref<GLTFState> p_state, Ref<FileAccess> p_file) {
 	for (Ref<GLTFDocumentExtension> ext : get_all_gltf_document_extensions()) {
 		ERR_CONTINUE(ext.is_null());
 		Ref<GLTFDocumentExtension> ext_dup = ext;
-		if (ClassDB::is_class_exposed(ext->get_class_name())) {
+		if (ClassDB::class_exists(ext->get_class_name()) && ClassDB::get_gdtype(ext->get_class_name())->is_exposed()) {
 			ext_dup = ext->duplicate();
 		}
 		err = ext_dup->import_preflight(p_state, p_state->json["extensionsUsed"]);
@@ -7315,7 +7315,7 @@ Error GLTFDocument::append_from_scene(Node *p_node, Ref<GLTFState> p_state, uint
 	for (Ref<GLTFDocumentExtension> ext : get_all_gltf_document_extensions()) {
 		ERR_CONTINUE(ext.is_null());
 		Ref<GLTFDocumentExtension> ext_dup = ext;
-		if (ClassDB::is_class_exposed(ext->get_class_name())) {
+		if (ClassDB::class_exists(ext->get_class_name()) && ClassDB::get_gdtype(ext->get_class_name())->is_exposed()) {
 			ext_dup = ext->duplicate();
 		}
 		Error err = ext_dup->export_preflight(p_state, p_node);

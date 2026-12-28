@@ -918,10 +918,10 @@ Dictionary GDExtensionAPIDump::generate_extension_api(bool p_include_docs) {
 		ClassDB::get_class_list(class_list);
 
 		for (const StringName &class_name : class_list) {
-			if (!ClassDB::is_class_exposed(class_name)) {
+			const ObjectGDType *gdtype = ClassDB::get_gdtype(class_name);
+			if (!(gdtype && gdtype->is_exposed())) {
 				continue;
 			}
-			const ObjectGDType *gdtype = ClassDB::get_gdtype(class_name);
 
 			Dictionary d;
 			d["name"] = String(class_name);

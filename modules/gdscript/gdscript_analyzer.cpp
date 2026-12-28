@@ -6619,7 +6619,7 @@ void GDScriptAnalyzer::resolve_pending_lambda_bodies() {
 }
 
 bool GDScriptAnalyzer::class_exists(const StringName &p_class) {
-	return ClassDB::class_exists(p_class) && ClassDB::is_class_exposed(p_class);
+	return ClassDB::class_exists(p_class) && ClassDB::get_gdtype(p_class)->is_exposed();
 }
 
 Error GDScriptAnalyzer::resolve_inheritance() {

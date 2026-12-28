@@ -2221,18 +2221,18 @@ StringName Object::get_class_name_for_extension(const GDExtension *p_library) co
 	}
 
 	// Extensions only have wrapper classes for classes exposed in ClassDB.
-	const StringName &class_name = get_class_name();
-	if (ClassDB::is_class_exposed(class_name)) {
-		return class_name;
+	const ObjectGDType *gdtype = &get_gdtype();
+	if (gdtype->is_exposed()) {
+		return gdtype->get_name();
 	}
 
 	// Find the nearest parent class that's exposed.
-	StringName parent_class = ClassDB::get_parent_class(class_name);
-	while (parent_class != StringName()) {
-		if (ClassDB::is_class_exposed(parent_class)) {
-			return parent_class;
+	gdtype = dynamic_cast<const ObjectGDType *>(gdtype->get_super_type());
+	while (gdtype) {
+		if (gdtype->is_exposed()) {
+			return gdtype->get_name();
 		}
-		parent_class = ClassDB::get_parent_class(parent_class);
+		gdtype = dynamic_cast<const ObjectGDType *>(gdtype->get_super_type());
 	}
 
 	return SNAME("Object");

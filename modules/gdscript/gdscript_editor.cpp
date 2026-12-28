@@ -1132,7 +1132,7 @@ static void _find_annotation_arguments(const GDScriptParser::AnnotationNode *p_a
 		LocalVector<StringName> native_classes;
 		ClassDB::get_inheriters_from_class("Node", native_classes);
 		for (const StringName &E : native_classes) {
-			if (!ClassDB::is_class_exposed(E)) {
+			if (!ClassDB::get_gdtype(E)->is_exposed()) {
 				continue;
 			}
 			EditorLanguage::CompletionOption option = _calculate_string_insertion(existing_argument, E, Variant::NIL);
@@ -1279,7 +1279,7 @@ static void _list_available_types(bool p_inherit_only, GDScriptParser::Completio
 	LocalVector<StringName> native_types;
 	ClassDB::get_class_list(native_types);
 	for (const StringName &type : native_types) {
-		if (ClassDB::is_class_exposed(type) && !Engine::get_singleton()->has_singleton(type)) {
+		if (ClassDB::get_gdtype(type)->is_exposed() && !Engine::get_singleton()->has_singleton(type)) {
 			EditorLanguage::CompletionOption option(type, EditorLanguage::CompletionKind::CLASS);
 			r_result.insert(option.display, option);
 		}

@@ -1834,7 +1834,8 @@ bool ClassDB::is_class_enum_bitfield(const StringName &p_class, const StringName
 }
 
 bool ClassDB::is_class_exposed(const StringName &p_class) const {
-	return ::ClassDB::is_class_exposed(p_class);
+	const ObjectGDType *gdtype = ::ClassDB::get_gdtype(p_class);
+	return gdtype && gdtype->is_exposed();
 }
 
 #ifdef TOOLS_ENABLED
@@ -1855,7 +1856,7 @@ void ClassDB::get_argument_options(const StringName &p_function, int p_idx, List
 		LocalVector<StringName> classes;
 		::ClassDB::get_class_list(classes);
 		for (const StringName &E : classes) {
-			if (::ClassDB::is_class_exposed(E)) {
+			if (is_class_exposed(E)) {
 				r_options->push_back(E.string().quote());
 			}
 		}

@@ -778,7 +778,7 @@ void GDScriptSyntaxHighlighter::_update_cache() {
 	LocalVector<StringName> types;
 	ClassDB::get_class_list(types);
 	for (const StringName &type : types) {
-		if (ClassDB::is_class_exposed(type)) {
+		if (ClassDB::get_gdtype(type)->is_exposed()) {
 			class_names[type] = types_color;
 		}
 	}

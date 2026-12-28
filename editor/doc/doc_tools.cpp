@@ -441,11 +441,11 @@ void DocTools::generate(BitField<GenerateFlags> p_flags) {
 		// Populate documentation data for each exposed class.
 		for (uint32_t classes_idx = 0; classes_idx < classes.size(); classes_idx++) {
 			const String &name = classes[classes_idx];
-			if (!ClassDB::is_class_exposed(name)) {
+			ObjectGDType *gdtype = ClassDB::classes.getptr(name)->gdtype;
+			if (!(gdtype && gdtype->is_exposed())) {
 				print_verbose(vformat("Class '%s' is not exposed, skipping.", name));
 				continue;
 			}
-			ObjectGDType *gdtype = ClassDB::classes.getptr(name)->gdtype;
 
 			// Property setters and getters do not get exposed as individual methods.
 			HashSet<StringName> setters_getters;
@@ -1050,7 +1050,7 @@ void DocTools::generate(BitField<GenerateFlags> p_flags) {
 			}
 			pd.name = s.name;
 			pd.type = s.ptr->get_class();
-			while (!ClassDB::is_class_exposed(pd.type)) {
+			while (!(ClassDB::class_exists(pd.type) && ClassDB::get_gdtype(pd.type)->is_exposed())) {
 				pd.type = ClassDB::get_parent_class(pd.type);
 			}
 			c.properties.push_back(pd);

@@ -30,6 +30,7 @@
 
 #include "bindings_generator.h"
 
+#include "core/object/class_db.h"
 #include "core/object/object_gdtype.h"
 
 #ifdef DEBUG_ENABLED
@@ -3880,7 +3881,7 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 			continue;
 		}
 
-		if (!ClassDB::is_class_exposed(type_cname)) {
+		if (!ClassDB::get_gdtype(type_cname)->is_exposed()) {
 			_log("Ignoring type '%s' because it's not exposed\n", String(type_cname).utf8().get_data());
 			continue;
 		}

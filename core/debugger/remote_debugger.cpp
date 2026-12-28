@@ -586,7 +586,7 @@ void RemoteDebugger::debug(bool p_can_continue, bool p_is_error_breakpoint) {
 				LocalVector<StringName> native_types;
 				ClassDB::get_class_list(native_types);
 				for (const StringName &class_name : native_types) {
-					if (!ClassDB::is_class_exposed(class_name) || !Engine::get_singleton()->has_singleton(class_name) || Engine::get_singleton()->is_singleton_editor_only(class_name)) {
+					if (!ClassDB::get_gdtype(class_name)->is_exposed() || !Engine::get_singleton()->has_singleton(class_name) || Engine::get_singleton()->is_singleton_editor_only(class_name)) {
 						continue;
 					}
 
