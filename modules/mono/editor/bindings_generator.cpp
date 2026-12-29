@@ -3886,8 +3886,7 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 			continue;
 		}
 
-		ClassDB::ClassInfo *class_info = ClassDB::classes.getptr(type_cname);
-		ObjectGDType *gdtype = class_info->gdtype;
+		const ObjectGDType *gdtype = ClassDB::get_gdtype(type_cname);
 
 		TypeInterface itype = TypeInterface::create_object_type(type_cname, pascal_to_pascal_case(type_cname), api_type);
 
@@ -4244,7 +4243,7 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 
 		// Populate signals
 
-		const AHashMap<StringName, GDType::Member> &member_map = class_info->gdtype->members(true);
+		const AHashMap<StringName, GDType::Member> &member_map = gdtype->members(true);
 
 		for (const KeyValue<StringName, GDType::Member> &E : member_map) {
 			if (E.value.type != GDType::Member::Type::SIGNAL) {
@@ -4402,7 +4401,7 @@ bool BindingsGenerator::_populate_object_type_interfaces() {
 		}
 
 		for (const String &constant_name : constants) {
-			const GDType::Member *member = class_info->gdtype->members(true).getptr(StringName(constant_name));
+			const GDType::Member *member = gdtype->members(true).getptr(StringName(constant_name));
 			ERR_FAIL_NULL_V(member, false);
 			int64_t value = member->payload.integer_constant.value;
 

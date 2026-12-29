@@ -34,10 +34,12 @@
 #include "core/object/object_gdtype.h"
 #include "core/object/ref_counted.h"
 #include "core/string/string_name.h"
+#include "core/templates/pair.h"
 #include "core/templates/sort_array.h"
 #include "core/version.h"
 
-#define ERR_FAIL_NO_CLASS(m_type, m_class) ERR_FAIL_NULL_MSG(m_type, vformat("Cannot get class \"%s\".", m_class))
+#define ERR_FAIL_NO_CLASS(m_class) ERR_FAIL_COND_MSG(!classes.has(m_class), vformat("Cannot get class \"%s\".", m_class))
+#define ERR_FAIL_NO_CLASS_V(m_class, m_ret) ERR_FAIL_COND_V_MSG(!classes.has(m_class), m_ret, vformat("Cannot get class \"%s\".", m_class))
 
 #ifdef DEBUG_ENABLED
 
@@ -62,7 +64,7 @@ ClassDB::APIType ClassDB::get_current_api() {
 	return current_api;
 }
 
-HashMap<StringName, ClassDB::ClassInfo> ClassDB::classes;
+HashMap<StringName, ObjectGDType *> ClassDB::classes;
 #ifndef DISABLE_DEPRECATED
 HashMap<StringName, void *> ClassDB::class_ptrs;
 #endif // !DISABLE_DEPRECATED
@@ -182,17 +184,18 @@ public:
 	}
 
 	static GDExtensionObjectPtr placeholder_class_create_instance(void *p_class_userdata, GDExtensionBool p_notify_postinitialize) {
-		ClassDB::ClassInfo *ti = (ClassDB::ClassInfo *)p_class_userdata;
+		ObjectGDType *gdtype = static_cast<ObjectGDType *>(p_class_userdata);
 
 		// Find the closest native parent, that isn't a runtime class.
-		ClassDB::ClassInfo *native_parent = ti->inherits_ptr;
-		while (native_parent->gdtype->get_gdextension() || native_parent->gdtype->is_runtime()) {
-			native_parent = native_parent->inherits_ptr;
+		const ObjectGDType *native_parent = dynamic_cast<const ObjectGDType *>(gdtype->get_super_type());
+		while (native_parent && (native_parent->get_gdextension() || native_parent->is_runtime())) {
+			native_parent = dynamic_cast<const ObjectGDType *>(native_parent->get_super_type());
 		}
-		ERR_FAIL_NULL_V(native_parent->gdtype->get_creation_func(), nullptr);
+		ERR_FAIL_NULL_V(native_parent, nullptr);
+		ERR_FAIL_NULL_V(native_parent->get_creation_func(), nullptr);
 
 		// Construct a placeholder.
-		Object *obj = native_parent->gdtype->create_instance(static_cast<bool>(p_notify_postinitialize));
+		Object *obj = native_parent->create_instance(static_cast<bool>(p_notify_postinitialize));
 
 		// Classes descending from RefCounted are expected to be returned with a refcount of 1.
 		if (RefCounted *ref_counted = Object::cast_to<RefCounted>(obj)) {
@@ -203,8 +206,8 @@ public:
 		// We need need to make sure that all the things it would have done (even if
 		// done in a different way to support placeholders) will also be done here.
 
-		obj->_extension = ClassDB::get_placeholder_extension(ti->gdtype->get_name());
-		obj->_extension_instance = memnew(PlaceholderExtensionInstance(ti->gdtype->get_name()));
+		obj->_extension = ClassDB::get_placeholder_extension(gdtype->get_name());
+		obj->_extension_instance = memnew(PlaceholderExtensionInstance(gdtype->get_name()));
 
 		obj->_reset_gdtype();
 
@@ -218,8 +221,8 @@ public:
 	}
 
 	static GDExtensionObjectPtr placeholder_class_recreate_instance(void *p_class_userdata, GDExtensionObjectPtr p_object) {
-		ClassDB::ClassInfo *ti = (ClassDB::ClassInfo *)p_class_userdata;
-		return memnew(PlaceholderExtensionInstance(ti->gdtype->get_name()));
+		ObjectGDType *gdtype = static_cast<ObjectGDType *>(p_class_userdata);
+		return memnew(PlaceholderExtensionInstance(gdtype->get_name()));
 	}
 
 	static void placeholder_class_free_instance(void *p_class_userdata, GDExtensionClassInstancePtr p_instance) {
@@ -234,8 +237,11 @@ public:
 #endif
 
 bool ClassDB::_is_parent_class(const StringName &p_class, const StringName &p_inherits) {
-	const ClassInfo *c = classes.getptr(p_class);
-	return c ? c->gdtype->get_name_hierarchy().has(p_inherits) : false;
+	if (!classes.has(p_class)) {
+		return false;
+	}
+	ObjectGDType *gdtype = classes.get(p_class);
+	return gdtype->get_name_hierarchy().has(p_inherits);
 }
 
 bool ClassDB::is_parent_class(const StringName &p_class, const StringName &p_inherits) {
@@ -254,8 +260,8 @@ void ClassDB::get_class_list(LocalVector<StringName> &p_classes) {
 	}
 
 	p_classes.reserve(p_classes.size() + classes.size());
-	for (const KeyValue<StringName, ClassInfo> &cls : classes) {
-		p_classes.push_back(cls.key);
+	for (KeyValue<StringName, ObjectGDType *> &E : classes) {
+		p_classes.push_back(E.key);
 	}
 
 	SortArray<StringName, StringName::AlphCompare> sorter;
@@ -270,8 +276,8 @@ void ClassDB::get_extensions_class_list(LocalVector<StringName> &p_classes) {
 
 	uint32_t original_size = p_classes.size();
 
-	for (const KeyValue<StringName, ClassInfo> &E : classes) {
-		if (E.value.gdtype->get_api_type() != APIType::API_EXTENSION && E.value.gdtype->get_api_type() != APIType::API_EDITOR_EXTENSION) {
+	for (KeyValue<StringName, ObjectGDType *> &E : classes) {
+		if (E.value->get_api_type() != APIType::API_EXTENSION && E.value->get_api_type() != APIType::API_EDITOR_EXTENSION) {
 			continue;
 		}
 		p_classes.push_back(E.key);
@@ -289,11 +295,11 @@ void ClassDB::get_extensions_class_list(LocalVector<StringName> &p_classes) {
 void ClassDB::get_extension_class_list(const Ref<GDExtension> &p_extension, List<StringName> *p_classes) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	for (const KeyValue<StringName, ClassInfo> &E : classes) {
-		if (E.value.gdtype->get_api_type() != APIType::API_EXTENSION && E.value.gdtype->get_api_type() != APIType::API_EDITOR_EXTENSION) {
+	for (KeyValue<StringName, ObjectGDType *> &E : classes) {
+		if (E.value->get_api_type() != APIType::API_EXTENSION && E.value->get_api_type() != APIType::API_EDITOR_EXTENSION) {
 			continue;
 		}
-		if (!E.value.gdtype->get_gdextension() || E.value.gdtype->get_gdextension()->library != p_extension.ptr()) {
+		if (!E.value->get_gdextension() || E.value->get_gdextension()->library != p_extension.ptr()) {
 			continue;
 		}
 		p_classes->push_back(E.key);
@@ -306,8 +312,8 @@ void ClassDB::get_extension_class_list(const Ref<GDExtension> &p_extension, List
 void ClassDB::get_inheriters_from_class(const StringName &p_class, LocalVector<StringName> &p_classes) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	for (const KeyValue<StringName, ClassInfo> &E : classes) {
-		if (E.key != p_class && _is_parent_class(E.key, p_class)) {
+	for (KeyValue<StringName, ObjectGDType *> &E : classes) {
+		if (E.value->get_name() != p_class && _is_parent_class(E.key, p_class)) {
 			p_classes.push_back(E.key);
 		}
 	}
@@ -316,8 +322,8 @@ void ClassDB::get_inheriters_from_class(const StringName &p_class, LocalVector<S
 void ClassDB::get_direct_inheriters_from_class(const StringName &p_class, List<StringName> *p_classes) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	for (const KeyValue<StringName, ClassInfo> &E : classes) {
-		if (E.value.gdtype->get_super_type_name() == p_class) {
+	for (KeyValue<StringName, ObjectGDType *> &E : classes) {
+		if (E.value->get_super_type_name() == p_class) {
 			p_classes->push_back(E.key);
 		}
 	}
@@ -326,19 +332,21 @@ void ClassDB::get_direct_inheriters_from_class(const StringName &p_class, List<S
 StringName ClassDB::get_parent_class_nocheck(const StringName &p_class) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *ti = classes.getptr(p_class);
-	return ti ? ti->gdtype->get_super_type_name() : StringName();
+	if (!classes.has(p_class)) {
+		return StringName();
+	}
+	ObjectGDType *gdtype = classes.get(p_class);
+	return gdtype->get_super_type_name();
 }
 
 bool ClassDB::get_inheritance_chain_nocheck(const StringName &p_class, Vector<StringName> &r_result) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *ti = classes.getptr(p_class);
-	if (!ti) {
+	if (!classes.has(p_class)) {
 		return false;
 	}
-
-	r_result.append_array(ti->gdtype->get_name_hierarchy());
+	ObjectGDType *gdtype = classes.get(p_class);
+	r_result.append_array(gdtype->get_name_hierarchy());
 
 	return true;
 }
@@ -356,9 +364,8 @@ StringName ClassDB::get_compatibility_remapped_class(const StringName &p_class) 
 }
 
 StringName ClassDB::_get_parent_class(const StringName &p_class) {
-	ClassInfo *ti = classes.getptr(p_class);
-	ERR_FAIL_NULL_V_MSG(ti, StringName(), vformat("Cannot get class '%s'.", String(p_class)));
-	return ti->gdtype->get_super_type_name();
+	ERR_FAIL_NO_CLASS_V(p_class, StringName());
+	return classes.get(p_class)->get_super_type_name();
 }
 
 StringName ClassDB::get_parent_class(const StringName &p_class) {
@@ -370,10 +377,8 @@ StringName ClassDB::get_parent_class(const StringName &p_class) {
 ClassDB::APIType ClassDB::get_api_type(const StringName &p_class) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *ti = classes.getptr(p_class);
-
-	ERR_FAIL_NULL_V_MSG(ti, APIType::API_NONE, vformat("Cannot get class '%s'.", String(p_class)));
-	return ti->gdtype->get_api_type();
+	ERR_FAIL_NO_CLASS_V(p_class, APIType::API_NONE);
+	return classes.get(p_class)->get_api_type();
 }
 
 uint32_t ClassDB::get_api_hash(APIType p_api) {
@@ -387,27 +392,27 @@ uint32_t ClassDB::get_api_hash(APIType p_api) {
 	uint64_t hash = hash_murmur3_one_64(HashMapHasherDefault::hash(GODOT_VERSION_FULL_CONFIG));
 
 	List<StringName> class_list;
-	for (const KeyValue<StringName, ClassInfo> &E : classes) {
+	for (KeyValue<StringName, ObjectGDType *> &E : classes) {
 		class_list.push_back(E.key);
 	}
 	// Must be alphabetically sorted for hash to compute.
 	class_list.sort_custom<StringName::AlphCompare>();
 
 	for (const StringName &E : class_list) {
-		ClassInfo *t = classes.getptr(E);
-		ERR_FAIL_NULL_V_MSG(t, 0, vformat("Cannot get class '%s'.", String(E)));
-		if (t->gdtype->get_api_type() != p_api || !t->gdtype->is_exposed()) {
+		ERR_FAIL_NO_CLASS_V(E, 0);
+		ObjectGDType *gdtype = classes.get(E);
+		if (gdtype->get_api_type() != p_api || !gdtype->is_exposed()) {
 			continue;
 		}
-		hash = hash_murmur3_one_64(t->gdtype->get_name().hash(), hash);
-		hash = hash_murmur3_one_64(t->gdtype->get_super_type_name().hash(), hash);
+		hash = hash_murmur3_one_64(gdtype->get_name().hash(), hash);
+		hash = hash_murmur3_one_64(gdtype->get_super_type_name().hash(), hash);
 
 		LocalVector<StringName> methods;
 		LocalVector<StringName> constants;
 		LocalVector<StringName> signals;
 		LocalVector<StringName> setgets;
 
-		for (const KeyValue<StringName, GDType::Member> &kv : t->gdtype->members(true)) {
+		for (const KeyValue<StringName, GDType::Member> &kv : gdtype->members(true)) {
 			if (kv.value.type == GDType::Member::Type::METHOD) {
 				String name = kv.key.string();
 
@@ -431,7 +436,7 @@ uint32_t ClassDB::get_api_hash(APIType p_api) {
 			methods.sort_custom<StringName::AlphCompare>();
 
 			for (const StringName &F : methods) {
-				const MethodBind *mb = t->gdtype->members(true)[F].payload.method;
+				const MethodBind *mb = gdtype->members(true)[F].payload.method;
 				hash = hash_murmur3_one_64(mb->get_name().hash(), hash);
 				hash = hash_murmur3_one_64(mb->get_argument_count(), hash);
 				hash = hash_murmur3_one_64(mb->get_argument_type(-1), hash); //return
@@ -462,7 +467,7 @@ uint32_t ClassDB::get_api_hash(APIType p_api) {
 
 			for (const StringName &F : constants) {
 				hash = hash_murmur3_one_64(F.hash(), hash);
-				hash = hash_murmur3_one_64(uint64_t(t->gdtype->members(true)[F].payload.integer_constant.value), hash);
+				hash = hash_murmur3_one_64(uint64_t(gdtype->members(true)[F].payload.integer_constant.value), hash);
 			}
 		}
 
@@ -470,7 +475,7 @@ uint32_t ClassDB::get_api_hash(APIType p_api) {
 			signals.sort_custom<StringName::AlphCompare>();
 
 			for (const StringName &F : signals) {
-				const MethodInfo &mi = *t->gdtype->members(true)[F].payload.signal;
+				const MethodInfo &mi = *gdtype->members(true)[F].payload.signal;
 				hash = hash_murmur3_one_64(F.hash(), hash);
 				for (const PropertyInfo &pi : mi.arguments) {
 					hash = hash_murmur3_one_64(pi.type, hash);
@@ -482,7 +487,7 @@ uint32_t ClassDB::get_api_hash(APIType p_api) {
 			setgets.sort_custom<StringName::AlphCompare>();
 
 			for (const StringName &F : setgets) {
-				const GDType::Member &member = t->gdtype->members(true)[F];
+				const GDType::Member &member = gdtype->members(true)[F];
 				const GDType::Member::Property &psg = member.payload.property;
 
 				hash = hash_murmur3_one_64(F.hash(), hash);
@@ -492,7 +497,7 @@ uint32_t ClassDB::get_api_hash(APIType p_api) {
 		}
 
 		//property list
-		for (const PropertyInfo *F : t->gdtype->get_ordered_self_properties()) {
+		for (const PropertyInfo *F : gdtype->get_ordered_self_properties()) {
 			hash = hash_murmur3_one_64(F->name.hash(), hash);
 			hash = hash_murmur3_one_64(F->type, hash);
 			hash = hash_murmur3_one_64(F->hint, hash);
@@ -567,40 +572,42 @@ Object *ClassDB::_instantiate_from_gdextension(ObjectGDExtension *p_object_gd_ex
 }
 
 Object *ClassDB::_instantiate_internal(const StringName &p_class, bool p_require_real_class, bool p_notify_postinitialize, bool p_exposed_only, bool p_with_refcount) {
-	ClassInfo *ti;
+	ObjectGDType *gdtype = nullptr;
 	{
 		Locker::Lock lock(Locker::STATE_READ);
-		ti = classes.getptr(p_class);
-		if (!_can_instantiate(ti, p_exposed_only)) {
-			if (compat_classes.has(p_class)) {
-				ti = classes.getptr(compat_classes[p_class]);
+		if (classes.has(p_class)) {
+			gdtype = classes.get(p_class);
+		}
+		if (!_can_instantiate(gdtype, p_exposed_only)) {
+			if (compat_classes.has(p_class) && classes.has(compat_classes[p_class])) {
+				gdtype = classes.get(compat_classes[p_class]);
 			}
 		}
-		ERR_FAIL_NULL_V_MSG(ti, nullptr, vformat("Cannot get class '%s'.", String(p_class)));
+		ERR_FAIL_NULL_V_MSG(gdtype, nullptr, vformat("Cannot get class '%s'.", String(p_class)));
 #ifndef DISABLE_DEPRECATED
 		// Force legacy unexposed classes to skip the exposed check to preserve backcompat.
-		if (ti->gdtype->get_gdextension() && ti->gdtype->get_gdextension()->legacy_unexposed_class) {
+		if (gdtype->get_gdextension() && gdtype->get_gdextension()->legacy_unexposed_class) {
 			p_exposed_only = false;
 		}
 #endif // DISABLE_DEPRECATED
 		if (p_exposed_only) {
-			ERR_FAIL_COND_V_MSG(!ti->gdtype->is_exposed(), nullptr, vformat("Class '%s' isn't exposed.", String(p_class)));
+			ERR_FAIL_COND_V_MSG(!gdtype->is_exposed(), nullptr, vformat("Class '%s' isn't exposed.", String(p_class)));
 		}
-		ERR_FAIL_NULL_V_MSG(ti->gdtype->get_creation_func(), nullptr, vformat("Class '%s' or its base class cannot be instantiated.", String(p_class)));
+		ERR_FAIL_NULL_V_MSG(gdtype->get_creation_func(), nullptr, vformat("Class '%s' or its base class cannot be instantiated.", String(p_class)));
 	}
 
 #ifdef TOOLS_ENABLED
-	if ((ti->gdtype->get_api_type() == APIType::API_EDITOR || ti->gdtype->get_api_type() == APIType::API_EDITOR_EXTENSION) && !Engine::get_singleton()->is_editor_hint()) {
+	if ((gdtype->get_api_type() == APIType::API_EDITOR || gdtype->get_api_type() == APIType::API_EDITOR_EXTENSION) && !Engine::get_singleton()->is_editor_hint()) {
 		ERR_PRINT(vformat("Class '%s' can only be instantiated by editor.", String(p_class)));
 		return nullptr;
 	}
 #endif
 
-	ObjectGDExtension *extension = ti->gdtype->get_gdextension();
+	ObjectGDExtension *extension = gdtype->get_gdextension();
 
 #ifdef TOOLS_ENABLED
 	// Try to create placeholder.
-	if (!p_require_real_class && ti->gdtype->is_runtime() && Engine::get_singleton()->is_editor_hint()) {
+	if (!p_require_real_class && gdtype->is_runtime() && Engine::get_singleton()->is_editor_hint()) {
 		bool can_create_placeholder = false;
 		if (extension) {
 			if (extension->create_instance3) {
@@ -611,14 +618,14 @@ Object *ClassDB::_instantiate_internal(const StringName &p_class, bool p_require
 				can_create_placeholder = true;
 			}
 #endif // DISABLE_DEPRECATED
-		} else if (!ti->inherits_ptr || ti->inherits_ptr->gdtype->get_creation_func() == nullptr) {
-			ERR_PRINT(vformat("Cannot make a placeholder instance of runtime class %s because its parent cannot be constructed.", ti->gdtype->get_name()));
+		} else if (!dynamic_cast<const ObjectGDType *>(gdtype->get_super_type()) || dynamic_cast<const ObjectGDType *>(gdtype->get_super_type())->get_creation_func() == nullptr) {
+			ERR_PRINT(vformat("Cannot make a placeholder instance of runtime class %s because its parent cannot be constructed.", gdtype->get_name()));
 		} else {
 			can_create_placeholder = true;
 		}
 
 		if (can_create_placeholder) {
-			ObjectGDExtension *placeholder_extension = get_placeholder_extension(ti->gdtype->get_name());
+			ObjectGDExtension *placeholder_extension = get_placeholder_extension(gdtype->get_name());
 			return _instantiate_from_gdextension(placeholder_extension, p_notify_postinitialize, p_with_refcount);
 		}
 	}
@@ -635,7 +642,7 @@ Object *ClassDB::_instantiate_internal(const StringName &p_class, bool p_require
 	}
 #endif // DISABLE_DEPRECATED
 	else {
-		Object *object = ti->gdtype->create_instance(p_notify_postinitialize);
+		Object *object = gdtype->create_instance(p_notify_postinitialize);
 		if (p_with_refcount && object != nullptr && object->is_ref_counted()) {
 			// creation_func creates the object with an (effective) refcount of 1,
 			// so establish the expected refcount=1 now.
@@ -645,11 +652,11 @@ Object *ClassDB::_instantiate_internal(const StringName &p_class, bool p_require
 	}
 }
 
-bool ClassDB::_can_instantiate(ClassInfo *p_class_info, bool p_exposed_only) {
-	if (!p_class_info) {
+bool ClassDB::_can_instantiate(ObjectGDType *p_gdtype, bool p_exposed_only) {
+	if (!p_gdtype) {
 		return false;
 	}
-	ObjectGDExtension *extension = p_class_info->gdtype->get_gdextension();
+	ObjectGDExtension *extension = p_gdtype->get_gdextension();
 
 #ifndef DISABLE_DEPRECATED
 	// Force legacy unexposed classes to skip the exposed check to preserve backcompat.
@@ -658,11 +665,11 @@ bool ClassDB::_can_instantiate(ClassInfo *p_class_info, bool p_exposed_only) {
 	}
 #endif // DISABLE_DEPRECATED
 
-	if (p_exposed_only && !p_class_info->gdtype->is_exposed()) {
+	if (p_exposed_only && !p_gdtype->is_exposed()) {
 		return false;
 	}
 
-	if (p_class_info->gdtype->get_creation_func() == nullptr) {
+	if (p_gdtype->get_creation_func() == nullptr) {
 		return false;
 	}
 
@@ -709,16 +716,18 @@ ObjectGDExtension *ClassDB::get_placeholder_extension(const StringName &p_class)
 		return placeholder_extension;
 	}
 
-	ClassInfo *ti;
+	ObjectGDType *gdtype = nullptr;
 	{
 		Locker::Lock lock(Locker::STATE_READ);
-		ti = classes.getptr(p_class);
-		if (!_can_instantiate(ti)) {
-			if (compat_classes.has(p_class)) {
-				ti = classes.getptr(compat_classes[p_class]);
+		if (classes.has(p_class)) {
+			gdtype = classes.get(p_class);
+		}
+		if (!_can_instantiate(gdtype)) {
+			if (compat_classes.has(p_class) && classes.has(compat_classes[p_class])) {
+				gdtype = classes.get(compat_classes[p_class]);
 			}
 		}
-		ERR_FAIL_NULL_V_MSG(ti, nullptr, vformat("Cannot get class '%s'.", String(p_class)));
+		ERR_FAIL_NULL_V_MSG(gdtype, nullptr, vformat("Cannot get class '%s'.", String(p_class)));
 	}
 
 	// Make a "fake" extension to act as a placeholder.
@@ -728,7 +737,7 @@ ObjectGDExtension *ClassDB::get_placeholder_extension(const StringName &p_class)
 	placeholder_extension->is_runtime = true;
 	placeholder_extension->is_placeholder = true;
 
-	ObjectGDExtension *extension = ti->gdtype->get_gdextension();
+	ObjectGDExtension *extension = gdtype->get_gdextension();
 	if (extension) {
 		placeholder_extension->library = extension->library;
 		placeholder_extension->parent = extension->parent;
@@ -747,13 +756,13 @@ ObjectGDExtension *ClassDB::get_placeholder_extension(const StringName &p_class)
 	} else {
 		placeholder_extension->library = nullptr;
 		placeholder_extension->parent = nullptr;
-		placeholder_extension->parent_class_name = ti->gdtype->get_super_type_name();
-		placeholder_extension->class_name = ti->gdtype->get_name();
-		placeholder_extension->editor_class = ti->gdtype->get_api_type() == APIType::API_EDITOR;
+		placeholder_extension->parent_class_name = gdtype->get_super_type_name();
+		placeholder_extension->class_name = gdtype->get_name();
+		placeholder_extension->editor_class = gdtype->get_api_type() == APIType::API_EDITOR;
 		placeholder_extension->reloadable = false;
-		placeholder_extension->is_virtual = ti->gdtype->is_virtual();
+		placeholder_extension->is_virtual = gdtype->is_virtual();
 		placeholder_extension->is_abstract = false;
-		placeholder_extension->is_exposed = ti->gdtype->is_exposed();
+		placeholder_extension->is_exposed = gdtype->is_exposed();
 	}
 
 	placeholder_extension->set = &PlaceholderExtensionInstance::placeholder_instance_set;
@@ -773,7 +782,7 @@ ObjectGDExtension *ClassDB::get_placeholder_extension(const StringName &p_class)
 	placeholder_extension->unreference = &PlaceholderExtensionInstance::placeholder_instance_unreference;
 	placeholder_extension->get_rid = &PlaceholderExtensionInstance::placeholder_instance_get_rid;
 
-	placeholder_extension->class_userdata = ti;
+	placeholder_extension->class_userdata = gdtype;
 #ifndef DISABLE_DEPRECATED
 	placeholder_extension->create_instance = nullptr;
 	placeholder_extension->create_instance2 = nullptr;
@@ -789,7 +798,7 @@ ObjectGDExtension *ClassDB::get_placeholder_extension(const StringName &p_class)
 	placeholder_extension->call_virtual_with_data = nullptr;
 	placeholder_extension->recreate_instance = &PlaceholderExtensionInstance::placeholder_class_recreate_instance;
 
-	placeholder_extension->gdtype = ti->gdtype;
+	placeholder_extension->gdtype = gdtype;
 
 	return placeholder_extension;
 }
@@ -797,27 +806,28 @@ ObjectGDExtension *ClassDB::get_placeholder_extension(const StringName &p_class)
 
 const ObjectGDType *ClassDB::get_gdtype(const StringName &p_class) {
 	Locker::Lock lock(Locker::STATE_READ);
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NULL_V(type, nullptr);
-	return type->gdtype;
+	ERR_FAIL_NO_CLASS_V(p_class, nullptr);
+	return classes.get(p_class);
 }
 
 void ClassDB::set_object_extension_instance(Object *p_object, const StringName &p_class, GDExtensionClassInstancePtr p_instance) {
 	ERR_FAIL_NULL(p_object);
-	ClassInfo *ti;
+	ObjectGDType *gdtype = nullptr;
 	{
 		Locker::Lock lock(Locker::STATE_READ);
-		ti = classes.getptr(p_class);
-		if (!_can_instantiate(ti)) {
-			if (compat_classes.has(p_class)) {
-				ti = classes.getptr(compat_classes[p_class]);
+		if (classes.has(p_class)) {
+			gdtype = classes.get(p_class);
+		}
+		if (!_can_instantiate(gdtype)) {
+			if (compat_classes.has(p_class) && classes.has(compat_classes[p_class])) {
+				gdtype = classes.get(compat_classes[p_class]);
 			}
 		}
-		ERR_FAIL_NULL_MSG(ti, vformat("Cannot get class '%s'.", String(p_class)));
-		ERR_FAIL_NULL_MSG(ti->gdtype->get_gdextension(), vformat("Class '%s' has no native extension.", String(p_class)));
+		ERR_FAIL_NULL_MSG(gdtype, vformat("Cannot get class '%s'.", String(p_class)));
+		ERR_FAIL_NULL_MSG(gdtype->get_gdextension(), vformat("Class '%s' has no native extension.", String(p_class)));
 	}
 
-	p_object->_extension = ti->gdtype->get_gdextension();
+	p_object->_extension = gdtype->get_gdextension();
 	p_object->_extension_instance = p_instance;
 
 	p_object->_reset_gdtype();
@@ -832,26 +842,26 @@ void ClassDB::set_object_extension_instance(Object *p_object, const StringName &
 bool ClassDB::can_instantiate(const StringName &p_class) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *ti = classes.getptr(p_class);
-	ERR_FAIL_NULL_V_MSG(ti, false, vformat("Cannot get class '%s'.", String(p_class)));
+	ERR_FAIL_NO_CLASS_V(p_class, false);
+	ObjectGDType *gdtype = classes.get(p_class);
 #ifdef TOOLS_ENABLED
-	if ((ti->gdtype->get_api_type() == APIType::API_EDITOR || ti->gdtype->get_api_type() == APIType::API_EDITOR_EXTENSION) && !Engine::get_singleton()->is_editor_hint()) {
+	if ((gdtype->get_api_type() == APIType::API_EDITOR || gdtype->get_api_type() == APIType::API_EDITOR_EXTENSION) && !Engine::get_singleton()->is_editor_hint()) {
 		return false;
 	}
 #endif
-	return _can_instantiate(ti);
+	return _can_instantiate(gdtype);
 }
 
 bool ClassDB::is_abstract(const StringName &p_class) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *ti = classes.getptr(p_class);
-	ERR_FAIL_NULL_V_MSG(ti, false, vformat("Cannot get class '%s'.", String(p_class)));
+	ERR_FAIL_NO_CLASS_V(p_class, false);
+	ObjectGDType *gdtype = classes.get(p_class);
 
-	if (ti->gdtype->get_creation_func() != nullptr) {
+	if (gdtype->get_creation_func() != nullptr) {
 		return false;
 	}
-	ObjectGDExtension *extension = ti->gdtype->get_gdextension();
+	ObjectGDExtension *extension = gdtype->get_gdextension();
 	if (!extension) {
 		return true;
 	}
@@ -865,34 +875,25 @@ bool ClassDB::is_abstract(const StringName &p_class) {
 bool ClassDB::is_virtual(const StringName &p_class) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *ti = classes.getptr(p_class);
-	ERR_FAIL_NULL_V_MSG(ti, false, vformat("Cannot get class '%s'.", String(p_class)));
+	ERR_FAIL_NO_CLASS_V(p_class, false);
+	ObjectGDType *gdtype = classes.get(p_class);
 
 #ifdef TOOLS_ENABLED
-	if ((ti->gdtype->get_api_type() == APIType::API_EDITOR || ti->gdtype->get_api_type() == APIType::API_EDITOR_EXTENSION) && !Engine::get_singleton()->is_editor_hint()) {
+	if ((gdtype->get_api_type() == APIType::API_EDITOR || gdtype->get_api_type() == APIType::API_EDITOR_EXTENSION) && !Engine::get_singleton()->is_editor_hint()) {
 		return false;
 	}
 #endif
-	return (_can_instantiate(ti) && ti->gdtype->is_virtual());
+	return (_can_instantiate(gdtype) && gdtype->is_virtual());
 }
 
-void ClassDB::_add_class(ObjectGDType &p_class, const ObjectGDType *p_inherits) {
+void ClassDB::_add_class(ObjectGDType &p_class) {
 	Locker::Lock lock(Locker::STATE_WRITE);
 
 	const StringName &name = p_class.get_name();
 
 	ERR_FAIL_COND_MSG(classes.has(name), vformat("Class '%s' already exists.", name));
 
-	classes[name] = ClassInfo();
-	ClassInfo &ti = classes[name];
-	ti.gdtype = &p_class;
-
-	if (p_inherits) {
-		ERR_FAIL_COND(!classes.has(ti.gdtype->get_super_type_name())); //it MUST be registered.
-		ti.inherits_ptr = &classes[ti.gdtype->get_super_type_name()];
-	} else {
-		ti.inherits_ptr = nullptr;
-	}
+	classes.insert(name, &p_class);
 }
 
 static MethodInfo info_from_bind(const MethodBind *p_method) {
@@ -919,17 +920,17 @@ static MethodInfo info_from_bind(const MethodBind *p_method) {
 void ClassDB::get_method_list(const StringName &p_class, List<MethodInfo> *p_methods, bool p_no_inheritance) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NULL(type);
+	ERR_FAIL_NO_CLASS(p_class);
+	ObjectGDType *gdtype = classes.get(p_class);
 
-	for (const KeyValue<StringName, GDType::Member> &kv : type->gdtype->members(p_no_inheritance)) {
+	for (const KeyValue<StringName, GDType::Member> &kv : gdtype->members(p_no_inheritance)) {
 		if (kv.value.type == GDType::Member::Type::METHOD) {
 			p_methods->push_back(info_from_bind(kv.value.payload.method));
 		}
 	}
 
 #ifdef DEBUG_ENABLED
-	for (const KeyValue<StringName, MethodInfo> &E : type->gdtype->get_virtual_methods_map(p_no_inheritance)) {
+	for (const KeyValue<StringName, MethodInfo> &E : gdtype->get_virtual_methods_map(p_no_inheritance)) {
 		p_methods->push_back(E.value);
 	}
 #endif
@@ -938,22 +939,22 @@ void ClassDB::get_method_list(const StringName &p_class, List<MethodInfo> *p_met
 void ClassDB::get_method_list_with_compatibility(const StringName &p_class, List<Pair<MethodInfo, uint32_t>> *p_methods, bool p_no_inheritance) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NULL(type);
+	ERR_FAIL_NO_CLASS(p_class);
+	const ObjectGDType *gdtype = classes.get(p_class);
 
-	while (type) {
-		for (const KeyValue<StringName, GDType::Member> &kv : type->gdtype->members(true)) {
+	while (gdtype) {
+		for (const KeyValue<StringName, GDType::Member> &kv : gdtype->members(true)) {
 			if (kv.value.type == GDType::Member::Type::METHOD) {
 				p_methods->push_back(Pair(info_from_bind(kv.value.payload.method), kv.value.payload.method->get_hash()));
 			}
 		}
 #ifdef DEBUG_ENABLED
-		for (const KeyValue<StringName, MethodInfo> &E : type->gdtype->get_virtual_methods_map(true)) {
+		for (const KeyValue<StringName, MethodInfo> &E : gdtype->get_virtual_methods_map(true)) {
 			Pair<MethodInfo, uint32_t> pair(E.value, E.value.get_compatibility_hash());
 			p_methods->push_back(pair);
 		}
 #endif
-		for (const KeyValue<StringName, LocalVector<MethodBind *, unsigned int, false, false>> &E : type->gdtype->get_self_compatibility_method_map()) {
+		for (const KeyValue<StringName, LocalVector<MethodBind *, unsigned int, false, false>> &E : gdtype->get_self_compatibility_method_map()) {
 			LocalVector<MethodBind *> compat(E.value);
 			for (MethodBind *method : compat) {
 				MethodInfo minfo = info_from_bind(method);
@@ -966,31 +967,34 @@ void ClassDB::get_method_list_with_compatibility(const StringName &p_class, List
 			break;
 		}
 
-		type = type->inherits_ptr;
+		gdtype = dynamic_cast<const ObjectGDType *>(gdtype->get_super_type());
 	}
 }
 
 bool ClassDB::get_method_info(const StringName &p_class, const StringName &p_method, MethodInfo *r_info, bool p_no_inheritance) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
+	if (!classes.has(p_class)) {
+		return false;
+	}
+	const ObjectGDType *gdtype = classes.get(p_class);
 
-	while (type) {
+	while (gdtype) {
 #ifdef DEBUG_ENABLED
-		const GDType::Member *member = type->gdtype->members(true).getptr(p_method);
+		const GDType::Member *member = gdtype->members(true).getptr(p_method);
 		if (member && member->type == GDType::Member::Type::METHOD) {
 			if (r_info != nullptr) {
 				*r_info = info_from_bind(member->payload.method);
 			}
 			return true;
-		} else if (type->gdtype->get_virtual_methods_map().has(p_method)) {
+		} else if (gdtype->get_virtual_methods_map().has(p_method)) {
 			if (r_info) {
-				*r_info = type->gdtype->get_virtual_methods_map()[p_method];
+				*r_info = gdtype->get_virtual_methods_map()[p_method];
 			}
 			return true;
 		}
 #else
-		const GDType::Member *member = type->gdtype->members(true).getptr(p_method);
+		const GDType::Member *member = gdtype->members(true).getptr(p_method);
 		if (member && member->type == GDType::Member::Type::METHOD) {
 			if (r_info) {
 				*r_info = info_from_bind(member->payload.method);
@@ -1003,7 +1007,7 @@ bool ClassDB::get_method_info(const StringName &p_class, const StringName &p_met
 			break;
 		}
 
-		type = type->inherits_ptr;
+		gdtype = dynamic_cast<const ObjectGDType *>(gdtype->get_super_type());
 	}
 
 	return false;
@@ -1012,30 +1016,32 @@ bool ClassDB::get_method_info(const StringName &p_class, const StringName &p_met
 const MethodBind *ClassDB::get_method(const StringName &p_class, const StringName &p_name) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
-	if (!type) {
+	if (!classes.has(p_class)) {
 		return nullptr;
 	}
 
-	const GDType::Member *member = type->gdtype->members().getptr(p_name);
+	const GDType::Member *member = classes.get(p_class)->members().getptr(p_name);
 	return member && member->type == GDType::Member::Type::METHOD ? member->payload.method : nullptr;
 }
 
 Vector<uint32_t> ClassDB::get_method_compatibility_hashes(const StringName &p_class, const StringName &p_name) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
+	if (!classes.has(p_class)) {
+		return Vector<uint32_t>();
+	}
+	const ObjectGDType *gdtype = classes.get(p_class);
 
-	while (type) {
-		if (type->gdtype->get_self_compatibility_method_map().has(p_name)) {
-			const LocalVector<MethodBind *> *c = type->gdtype->get_self_compatibility_method_map().getptr(p_name);
+	while (gdtype) {
+		if (gdtype->get_self_compatibility_method_map().has(p_name)) {
+			const LocalVector<MethodBind *> *c = gdtype->get_self_compatibility_method_map().getptr(p_name);
 			Vector<uint32_t> ret;
 			for (uint32_t i = 0; i < c->size(); i++) {
 				ret.push_back((*c)[i]->get_hash());
 			}
 			return ret;
 		}
-		type = type->inherits_ptr;
+		gdtype = dynamic_cast<const ObjectGDType *>(gdtype->get_super_type());
 	}
 	return Vector<uint32_t>();
 }
@@ -1043,10 +1049,13 @@ Vector<uint32_t> ClassDB::get_method_compatibility_hashes(const StringName &p_cl
 const MethodBind *ClassDB::get_method_with_compatibility(const StringName &p_class, const StringName &p_name, uint64_t p_hash, bool *r_method_exists, bool *r_is_deprecated) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
+	if (!classes.has(p_class)) {
+		return nullptr;
+	}
+	const ObjectGDType *gdtype = classes.get(p_class);
 
-	while (type) {
-		const GDType::Member *member = type->gdtype->members(true).getptr(p_name);
+	while (gdtype) {
+		const GDType::Member *member = gdtype->members(true).getptr(p_name);
 		if (member && member->type == GDType::Member::Type::METHOD) {
 			if (r_method_exists) {
 				*r_method_exists = true;
@@ -1056,7 +1065,7 @@ const MethodBind *ClassDB::get_method_with_compatibility(const StringName &p_cla
 			}
 		}
 
-		const LocalVector<MethodBind *> *compat = type->gdtype->get_self_compatibility_method_map().getptr(p_name);
+		const LocalVector<MethodBind *> *compat = gdtype->get_self_compatibility_method_map().getptr(p_name);
 		if (compat) {
 			if (r_method_exists) {
 				*r_method_exists = true;
@@ -1070,7 +1079,7 @@ const MethodBind *ClassDB::get_method_with_compatibility(const StringName &p_cla
 				}
 			}
 		}
-		type = type->inherits_ptr;
+		gdtype = dynamic_cast<const ObjectGDType *>(gdtype->get_super_type());
 	}
 	return nullptr;
 }
@@ -1078,19 +1087,18 @@ const MethodBind *ClassDB::get_method_with_compatibility(const StringName &p_cla
 void ClassDB::bind_integer_constant(const StringName &p_class, const StringName &p_enum, const StringName &p_name, int64_t p_constant, bool p_is_bitfield) {
 	Locker::Lock lock(Locker::STATE_WRITE);
 
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NO_CLASS(type, p_class);
+	ERR_FAIL_NO_CLASS(p_class);
+	ObjectGDType *gdtype = classes.get(p_class);
 
-	type->gdtype->bind_integer_constant(p_enum, p_name, p_constant, p_is_bitfield);
+	gdtype->bind_integer_constant(p_enum, p_name, p_constant, p_is_bitfield);
 }
 
 void ClassDB::get_integer_constant_list(const StringName &p_class, List<String> *p_constants, bool p_no_inheritance) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NO_CLASS(type, p_class);
+	ERR_FAIL_NO_CLASS(p_class);
 
-	for (const KeyValue<StringName, GDType::Member> &kv : type->gdtype->members(p_no_inheritance)) {
+	for (const KeyValue<StringName, GDType::Member> &kv : classes.get(p_class)->members(p_no_inheritance)) {
 		if (kv.value.type == GDType::Member::Type::INTEGER_CONSTANT) {
 			p_constants->push_back(kv.key);
 		}
@@ -1100,15 +1108,19 @@ void ClassDB::get_integer_constant_list(const StringName &p_class, List<String> 
 int64_t ClassDB::get_integer_constant(const StringName &p_class, const StringName &p_name, bool *p_success) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
-	if (type) {
-		const GDType::Member *member = type->gdtype->members().getptr(p_name);
-		if (member && member->type == GDType::Member::Type::INTEGER_CONSTANT) {
-			if (p_success) {
-				*p_success = true;
-			}
-			return member->payload.integer_constant.value;
+	if (!classes.has(p_class)) {
+		if (p_success) {
+			*p_success = false;
 		}
+		return 0;
+	}
+
+	const GDType::Member *member = classes.get(p_class)->members().getptr(p_name);
+	if (member && member->type == GDType::Member::Type::INTEGER_CONSTANT) {
+		if (p_success) {
+			*p_success = true;
+		}
+		return member->payload.integer_constant.value;
 	}
 
 	if (p_success) {
@@ -1120,34 +1132,31 @@ int64_t ClassDB::get_integer_constant(const StringName &p_class, const StringNam
 bool ClassDB::has_integer_constant(const StringName &p_class, const StringName &p_name, bool p_no_inheritance) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NULL_V(type, false);
+	ERR_FAIL_NO_CLASS_V(p_class, false);
 
-	const GDType::Member *member = type->gdtype->members(p_no_inheritance).getptr(p_name);
+	const GDType::Member *member = classes.get(p_class)->members(p_no_inheritance).getptr(p_name);
 	return member && member->type == GDType::Member::Type::INTEGER_CONSTANT;
 }
 
 StringName ClassDB::get_integer_constant_enum(const StringName &p_class, const StringName &p_name, bool p_no_inheritance) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NULL_V(type, StringName());
+	ERR_FAIL_NO_CLASS_V(p_class, StringName());
 
-	const GDType::EnumInfo *enum_info = type->gdtype->get_integer_constant_enum(p_name, p_no_inheritance);
+	const GDType::EnumInfo *enum_info = classes.get(p_class)->get_integer_constant_enum(p_name, p_no_inheritance);
 	return enum_info ? enum_info->name : StringName();
 }
 
 void ClassDB::get_enum_list(const StringName &p_class, List<StringName> *p_enums, bool p_no_inheritance) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
-	if (!type) {
+	if (!classes.has(p_class)) {
 		// TODO This should probably error, but didn't previously.
 		// Making this error leads to a few prints during unit tests.
 		return;
 	}
 
-	for (const KeyValue<StringName, GDType::Member> &kv : type->gdtype->members(p_no_inheritance)) {
+	for (const KeyValue<StringName, GDType::Member> &kv : classes.get(p_class)->members(p_no_inheritance)) {
 		if (kv.value.type == GDType::Member::Type::ENUM) {
 			p_enums->push_back(kv.key);
 		}
@@ -1157,10 +1166,9 @@ void ClassDB::get_enum_list(const StringName &p_class, List<StringName> *p_enums
 void ClassDB::get_enum_constants(const StringName &p_class, const StringName &p_enum, List<StringName> *p_constants, bool p_no_inheritance) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NO_CLASS(type, p_class);
+	ERR_FAIL_NO_CLASS(p_class);
 
-	const GDType::Member *member = type->gdtype->members(p_no_inheritance).getptr(p_enum);
+	const GDType::Member *member = classes.get(p_class)->members(p_no_inheritance).getptr(p_enum);
 	ERR_FAIL_NULL(member);
 	ERR_FAIL_COND(member->type != GDType::Member::Type::ENUM);
 
@@ -1172,20 +1180,18 @@ void ClassDB::get_enum_constants(const StringName &p_class, const StringName &p_
 bool ClassDB::has_enum(const StringName &p_class, const StringName &p_name, bool p_no_inheritance) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NULL_V(type, false);
+	ERR_FAIL_NO_CLASS_V(p_class, false);
 
-	const GDType::Member *member = type->gdtype->members(p_no_inheritance).getptr(p_name);
+	const GDType::Member *member = classes.get(p_class)->members(p_no_inheritance).getptr(p_name);
 	return member && member->type == GDType::Member::Type::ENUM;
 }
 
 bool ClassDB::is_enum_bitfield(const StringName &p_class, const StringName &p_name, bool p_no_inheritance) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NULL_V(type, false);
+	ERR_FAIL_NO_CLASS_V(p_class, false);
 
-	const GDType::Member *member = type->gdtype->members(p_no_inheritance).getptr(p_name);
+	const GDType::Member *member = classes.get(p_class)->members(p_no_inheritance).getptr(p_name);
 	// FIXME This fails unexpectedly often. Keeping legacy behavior to silently fail for now.
 	if (!member || member->type != GDType::Member::Type::ENUM) {
 		return false;
@@ -1197,19 +1203,18 @@ bool ClassDB::is_enum_bitfield(const StringName &p_class, const StringName &p_na
 void ClassDB::add_signal(const StringName &p_class, const MethodInfo &p_signal) {
 	Locker::Lock lock(Locker::STATE_WRITE);
 
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NO_CLASS(type, p_class);
+	ERR_FAIL_NO_CLASS(p_class);
+	ObjectGDType *gdtype = classes.get(p_class);
 
-	type->gdtype->add_signal(p_signal);
+	gdtype->add_signal(p_signal);
 }
 
 void ClassDB::get_signal_list(const StringName &p_class, List<MethodInfo> *p_signals, bool p_no_inheritance) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NO_CLASS(type, p_class);
+	ERR_FAIL_NO_CLASS(p_class);
 
-	for (const KeyValue<StringName, GDType::Member> &kv : type->gdtype->members(p_no_inheritance)) {
+	for (const KeyValue<StringName, GDType::Member> &kv : classes.get(p_class)->members(p_no_inheritance)) {
 		if (kv.value.type == GDType::Member::Type::SIGNAL) {
 			p_signals->push_back(*kv.value.payload.signal);
 		}
@@ -1218,21 +1223,21 @@ void ClassDB::get_signal_list(const StringName &p_class, List<MethodInfo> *p_sig
 
 bool ClassDB::has_signal(const StringName &p_class, const StringName &p_signal, bool p_no_inheritance) {
 	Locker::Lock lock(Locker::STATE_READ);
-	ClassInfo *type = classes.getptr(p_class);
-	if (!type) {
+
+	if (!classes.has(p_class)) {
 		return false;
 	}
-	const GDType::Member *member = type->gdtype->members(p_no_inheritance).getptr(p_signal);
+	const GDType::Member *member = classes.get(p_class)->members(p_no_inheritance).getptr(p_signal);
 	return member && member->type == GDType::Member::Type::SIGNAL;
 }
 
 bool ClassDB::get_signal(const StringName &p_class, const StringName &p_signal, MethodInfo *r_signal) {
 	Locker::Lock lock(Locker::STATE_READ);
-	ClassInfo *type = classes.getptr(p_class);
-	if (!type) {
+
+	if (!classes.has(p_class)) {
 		return false;
 	}
-	const GDType::Member *member = type->gdtype->members().getptr(p_signal);
+	const GDType::Member *member = classes.get(p_class)->members().getptr(p_signal);
 	if (!member || member->type != GDType::Member::Type::SIGNAL) {
 		return false;
 	}
@@ -1242,28 +1247,30 @@ bool ClassDB::get_signal(const StringName &p_class, const StringName &p_signal, 
 
 void ClassDB::add_property_group(const StringName &p_class, const String &p_name, const String &p_prefix, int p_indent_depth) {
 	Locker::Lock lock(Locker::STATE_READ); // Doesn't modify ClassDB stuff.
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NO_CLASS(type, p_class);
+
+	ERR_FAIL_NO_CLASS(p_class);
+	ObjectGDType *gdtype = classes.get(p_class);
 
 	String prefix = p_prefix;
 	if (p_indent_depth > 0) {
 		prefix = vformat("%s,%d", p_prefix, p_indent_depth);
 	}
 
-	type->gdtype->add_to_ordered_properties(PropertyInfo(Variant::NIL, p_name, PROPERTY_HINT_NONE, prefix, PROPERTY_USAGE_GROUP));
+	gdtype->add_to_ordered_properties(PropertyInfo(Variant::NIL, p_name, PROPERTY_HINT_NONE, prefix, PROPERTY_USAGE_GROUP));
 }
 
 void ClassDB::add_property_subgroup(const StringName &p_class, const String &p_name, const String &p_prefix, int p_indent_depth) {
 	Locker::Lock lock(Locker::STATE_READ); // Doesn't modify ClassDB stuff.
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NO_CLASS(type, p_class);
+
+	ERR_FAIL_NO_CLASS(p_class);
+	ObjectGDType *gdtype = classes.get(p_class);
 
 	String prefix = p_prefix;
 	if (p_indent_depth > 0) {
 		prefix = vformat("%s,%d", p_prefix, p_indent_depth);
 	}
 
-	type->gdtype->add_to_ordered_properties(PropertyInfo(Variant::NIL, p_name, PROPERTY_HINT_NONE, prefix, PROPERTY_USAGE_SUBGROUP));
+	gdtype->add_to_ordered_properties(PropertyInfo(Variant::NIL, p_name, PROPERTY_HINT_NONE, prefix, PROPERTY_USAGE_SUBGROUP));
 }
 
 void ClassDB::add_property_array_count(const StringName &p_class, const String &p_label, const StringName &p_count_property, const StringName &p_count_setter, const StringName &p_count_getter, const String &p_array_element_prefix, uint32_t p_count_usage) {
@@ -1272,19 +1279,21 @@ void ClassDB::add_property_array_count(const StringName &p_class, const String &
 
 void ClassDB::add_property_array(const StringName &p_class, const StringName &p_path, const String &p_array_element_prefix) {
 	Locker::Lock lock(Locker::STATE_READ); // Doesn't modify ClassDB stuff.
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NO_CLASS(type, p_class);
 
-	type->gdtype->add_to_ordered_properties(PropertyInfo(Variant::NIL, p_path, PROPERTY_HINT_NONE, "", PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_ARRAY, p_array_element_prefix));
+	ERR_FAIL_NO_CLASS(p_class);
+	ObjectGDType *gdtype = classes.get(p_class);
+
+	gdtype->add_to_ordered_properties(PropertyInfo(Variant::NIL, p_path, PROPERTY_HINT_NONE, "", PROPERTY_USAGE_EDITOR | PROPERTY_USAGE_ARRAY, p_array_element_prefix));
 }
 
 // NOTE: For implementation simplicity reasons, this method doesn't allow setters to have optional arguments at the end.
 void ClassDB::add_property(const StringName &p_class, const PropertyInfo &p_pinfo, const StringName &p_setter, const StringName &p_getter, int p_index) {
 	Locker::Lock lock(Locker::STATE_READ); // Doesn't modify ClassDB stuff.
 
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NO_CLASS(type, p_class);
-	type->gdtype->add_property(p_pinfo, p_setter, p_getter, p_index);
+	ERR_FAIL_NO_CLASS(p_class);
+	ObjectGDType *gdtype = classes.get(p_class);
+
+	gdtype->add_property(p_pinfo, p_setter, p_getter, p_index);
 }
 
 void ClassDB::set_property_default_value(const StringName &p_class, const StringName &p_name, const Variant &p_default) {
@@ -1297,20 +1306,23 @@ void ClassDB::set_property_default_value(const StringName &p_class, const String
 void ClassDB::add_linked_property(const StringName &p_class, const String &p_property, const String &p_linked_property) {
 #ifdef TOOLS_ENABLED
 	Locker::Lock lock(Locker::STATE_READ); // Doesn't modify ClassDB stuff.
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NO_CLASS(type, p_class);
 
-	type->gdtype->link_properties(p_property, p_linked_property);
+	ERR_FAIL_NO_CLASS(p_class);
+	ObjectGDType *gdtype = classes.get(p_class);
+
+	gdtype->link_properties(p_property, p_linked_property);
 #endif
 }
 
 void ClassDB::get_property_list(const StringName &p_class, List<PropertyInfo> *p_list, bool p_no_inheritance, const Object *p_validator) {
 	Locker::Lock lock(Locker::STATE_READ); // Doesn't modify ClassDB stuff.
 
-	ClassInfo *type = classes.getptr(p_class);
-	ClassInfo *check = type;
-	while (check) {
-		for (const PropertyInfo *pi : check->gdtype->get_ordered_self_properties()) {
+	if (!classes.has(p_class)) {
+		return;
+	}
+	const ObjectGDType *gdtype = classes.get(p_class);
+	while (gdtype) {
+		for (const PropertyInfo *pi : gdtype->get_ordered_self_properties()) {
 			p_list->push_back(*pi);
 			if (p_validator) {
 				p_validator->validate_property(p_list->back()->get());
@@ -1320,25 +1332,28 @@ void ClassDB::get_property_list(const StringName &p_class, List<PropertyInfo> *p
 		if (p_no_inheritance) {
 			return;
 		}
-		check = check->inherits_ptr;
+		gdtype = dynamic_cast<const ObjectGDType *>(gdtype->get_super_type());
 	}
 }
 
 void ClassDB::get_linked_properties_info(const StringName &p_class, const StringName &p_property, List<StringName> *r_properties, bool p_no_inheritance) {
 #ifdef TOOLS_ENABLED
-	ClassInfo *check = classes.getptr(p_class);
-	while (check) {
-		if (!check->gdtype->get_self_linked_properties().has(p_property)) {
+	if (!classes.has(p_class)) {
+		return;
+	}
+	const ObjectGDType *gdtype = classes.get(p_class);
+	while (gdtype) {
+		if (!gdtype->get_self_linked_properties().has(p_property)) {
 			return;
 		}
-		for (const StringName &E : check->gdtype->get_self_linked_properties()[p_property]) {
+		for (const StringName &E : gdtype->get_self_linked_properties()[p_property]) {
 			r_properties->push_back(E);
 		}
 
 		if (p_no_inheritance) {
 			break;
 		}
-		check = check->inherits_ptr;
+		gdtype = dynamic_cast<const ObjectGDType *>(gdtype->get_super_type());
 	}
 #endif
 }
@@ -1346,18 +1361,19 @@ void ClassDB::get_linked_properties_info(const StringName &p_class, const String
 bool ClassDB::get_property_info(const StringName &p_class, const StringName &p_property, PropertyInfo *r_info, bool p_no_inheritance, const Object *p_validator) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *class_info = classes.getptr(p_class);
-	if (class_info) {
-		const GDType::Member *member = class_info->gdtype->members(p_no_inheritance).getptr(p_property);
-		if (member && member->type == GDType::Member::Type::PROPERTY) {
-			if (r_info) {
-				*r_info = *member->payload.property.property_info;
-			}
-			if (p_validator) {
-				p_validator->validate_property(*r_info);
-			}
-			return true;
+	if (!classes.has(p_class)) {
+		return false;
+	}
+
+	const GDType::Member *member = classes.get(p_class)->members(p_no_inheritance).getptr(p_property);
+	if (member && member->type == GDType::Member::Type::PROPERTY) {
+		if (r_info) {
+			*r_info = *member->payload.property.property_info;
 		}
+		if (p_validator) {
+			p_validator->validate_property(*r_info);
+		}
+		return true;
 	}
 
 	return false;
@@ -1376,17 +1392,21 @@ bool ClassDB::get_property(Object *p_object, const StringName &p_property, Varia
 }
 
 int ClassDB::get_property_index(const StringName &p_class, const StringName &p_property, bool *r_is_valid) {
-	ClassInfo *class_info = classes.getptr(p_class);
-	if (class_info) {
-		const GDType::Member *member = class_info->gdtype->members().getptr(p_property);
-		if (member && member->type == GDType::Member::Type::PROPERTY) {
-			const GDType::Member::Property &psg = member->payload.property;
-			if (r_is_valid) {
-				*r_is_valid = true;
-			}
-
-			return psg.index;
+	if (!classes.has(p_class)) {
+		if (r_is_valid) {
+			*r_is_valid = false;
 		}
+		return -1;
+	}
+
+	const GDType::Member *member = classes.get(p_class)->members().getptr(p_property);
+	if (member && member->type == GDType::Member::Type::PROPERTY) {
+		const GDType::Member::Property &psg = member->payload.property;
+		if (r_is_valid) {
+			*r_is_valid = true;
+		}
+
+		return psg.index;
 	}
 
 	if (r_is_valid) {
@@ -1397,17 +1417,21 @@ int ClassDB::get_property_index(const StringName &p_class, const StringName &p_p
 }
 
 Variant::Type ClassDB::get_property_type(const StringName &p_class, const StringName &p_property, bool *r_is_valid) {
-	ClassInfo *class_info = classes.getptr(p_class);
-	if (class_info) {
-		const GDType::Member *member = class_info->gdtype->members().getptr(p_property);
-		if (member && member->type == GDType::Member::Type::PROPERTY) {
-			const GDType::Member::Property &psg = member->payload.property;
-			if (r_is_valid) {
-				*r_is_valid = true;
-			}
-
-			return psg.property_info->type;
+	if (!classes.has(p_class)) {
+		if (r_is_valid) {
+			*r_is_valid = false;
 		}
+		return Variant::NIL;
+	}
+
+	const GDType::Member *member = classes.get(p_class)->members().getptr(p_property);
+	if (member && member->type == GDType::Member::Type::PROPERTY) {
+		const GDType::Member::Property &psg = member->payload.property;
+		if (r_is_valid) {
+			*r_is_valid = true;
+		}
+
+		return psg.property_info->type;
 	}
 
 	if (r_is_valid) {
@@ -1418,67 +1442,73 @@ Variant::Type ClassDB::get_property_type(const StringName &p_class, const String
 }
 
 StringName ClassDB::get_property_setter(const StringName &p_class, const StringName &p_property) {
-	ClassInfo *class_info = classes.getptr(p_class);
-	if (class_info) {
-		const GDType::Member *member = class_info->gdtype->members().getptr(p_property);
-		if (member && member->type == GDType::Member::Type::PROPERTY) {
-			return member->payload.property.setter ? member->payload.property.setter->get_name() : StringName();
-		}
+	if (!classes.has(p_class)) {
+		return StringName();
+	}
+
+	const GDType::Member *member = classes.get(p_class)->members().getptr(p_property);
+	if (member && member->type == GDType::Member::Type::PROPERTY) {
+		return member->payload.property.setter ? member->payload.property.setter->get_name() : StringName();
 	}
 
 	return StringName();
 }
 
 StringName ClassDB::get_property_getter(const StringName &p_class, const StringName &p_property) {
-	ClassInfo *class_info = classes.getptr(p_class);
-	if (class_info) {
-		const GDType::Member *member = class_info->gdtype->members().getptr(p_property);
-		if (member && member->type == GDType::Member::Type::PROPERTY) {
-			return member->payload.property.getter ? member->payload.property.getter->get_name() : StringName();
-		}
+	if (!classes.has(p_class)) {
+		return StringName();
+	}
+
+	const GDType::Member *member = classes.get(p_class)->members().getptr(p_property);
+	if (member && member->type == GDType::Member::Type::PROPERTY) {
+		return member->payload.property.getter ? member->payload.property.getter->get_name() : StringName();
 	}
 
 	return StringName();
 }
 
 bool ClassDB::has_property(const StringName &p_class, const StringName &p_property, bool p_no_inheritance) {
-	ClassInfo *class_info = classes.getptr(p_class);
-	if (class_info) {
-		const GDType::Member *member = class_info->gdtype->members(p_no_inheritance).getptr(p_property);
-		return member ? member->type == GDType::Member::Type::PROPERTY : false;
+	if (!classes.has(p_class)) {
+		return false;
 	}
 
-	return false;
+	const GDType::Member *member = classes.get(p_class)->members(p_no_inheritance).getptr(p_property);
+	return member ? member->type == GDType::Member::Type::PROPERTY : false;
 }
 
 void ClassDB::set_method_flags(const StringName &p_class, const StringName &p_method, int p_flags) {
 	Locker::Lock lock(Locker::STATE_WRITE);
-	ClassInfo *type = classes.getptr(p_class);
-	ERR_FAIL_NULL(type);
-	type->gdtype->set_method_flags(p_method, p_flags);
+
+	ERR_FAIL_NO_CLASS(p_class);
+	ObjectGDType *gdtype = classes.get(p_class);
+
+	gdtype->set_method_flags(p_method, p_flags);
 }
 
 bool ClassDB::has_method(const StringName &p_class, const StringName &p_method, bool p_no_inheritance) {
-	ClassInfo *type = classes.getptr(p_class);
-	if (!type) {
+	if (!classes.has(p_class)) {
 		return false;
 	}
-	const GDType::Member *member = type->gdtype->members(p_no_inheritance).getptr(p_method);
+	const GDType::Member *member = classes.get(p_class)->members(p_no_inheritance).getptr(p_method);
 	return member && member->type == GDType::Member::Type::METHOD;
 }
 
 int ClassDB::get_method_argument_count(const StringName &p_class, const StringName &p_method, bool *r_is_valid, bool p_no_inheritance) {
 	Locker::Lock lock(Locker::STATE_READ);
 
-	ClassInfo *type = classes.getptr(p_class);
-	if (type) {
-		const GDType::Member *member = type->gdtype->members(p_no_inheritance).getptr(p_method);
-		if (member && member->type == GDType::Member::Type::METHOD) {
-			if (r_is_valid) {
-				*r_is_valid = true;
-			}
-			return member->payload.method->get_argument_count();
+	if (!classes.has(p_class)) {
+		if (r_is_valid) {
+			*r_is_valid = false;
 		}
+		return 0;
+	}
+
+	const GDType::Member *member = classes.get(p_class)->members(p_no_inheritance).getptr(p_method);
+	if (member && member->type == GDType::Member::Type::METHOD) {
+		if (r_is_valid) {
+			*r_is_valid = true;
+		}
+		return member->payload.method->get_argument_count();
 	}
 
 	if (r_is_valid) {
@@ -1500,16 +1530,16 @@ void ClassDB::_bind_method_custom(const StringName &p_class, MethodBind *p_metho
 
 	StringName method_name = p_method->get_name();
 
-	ClassInfo *type = classes.getptr(p_class);
-	if (!type) {
+	if (!classes.has(p_class)) {
 		memdelete(p_method);
 		ERR_FAIL_MSG(vformat("Couldn't bind custom method '%s' for instance '%s'.", method_name, p_class));
 	}
+	ObjectGDType *gdtype = classes.get(p_class);
 
 	if (p_compatibility) {
-		type->gdtype->bind_compatibility_method(p_method);
+		gdtype->bind_compatibility_method(p_method);
 	} else {
-		type->gdtype->bind_method(p_method, p_take_ownership);
+		gdtype->bind_method(p_method, p_take_ownership);
 	}
 }
 
@@ -1520,16 +1550,16 @@ MethodBind *ClassDB::_bind_vararg_method(MethodBind *p_bind, const StringName &p
 
 	String instance_type = bind->get_instance_class();
 
-	ClassInfo *type = classes.getptr(instance_type);
-	if (!type) {
+	if (!classes.has(instance_type)) {
 		memdelete(bind);
-		ERR_FAIL_NULL_V(type, nullptr);
+		ERR_FAIL_V_MSG(nullptr, vformat("Couldn't bind method '%s' for instance '%s'.", p_name, instance_type));
 	}
+	ObjectGDType *gdtype = classes.get(instance_type);
 
 	if (p_compatibility) {
-		return type->gdtype->bind_compatibility_method(bind) ? bind : nullptr;
+		return gdtype->bind_compatibility_method(bind) ? bind : nullptr;
 	} else {
-		return type->gdtype->bind_method(bind) ? bind : nullptr;
+		return gdtype->bind_method(bind) ? bind : nullptr;
 	}
 }
 
@@ -1552,8 +1582,7 @@ MethodBind *ClassDB::bind_methodfi(uint32_t p_flags, MethodBind *p_bind, bool p_
 	ERR_FAIL_COND_V_MSG(!p_compatibility && has_method(instance_type, mdname), nullptr, vformat("Class '%s' already has a method '%s'.", String(instance_type), String(mdname)));
 #endif // DEBUG_ENABLED
 
-	ClassInfo *type = classes.getptr(instance_type);
-	if (!type) {
+	if (!classes.has(instance_type)) {
 		memdelete(p_bind);
 		ERR_FAIL_V_MSG(nullptr, vformat("Couldn't bind method '%s' for instance '%s'.", mdname, instance_type));
 	}
@@ -1573,12 +1602,13 @@ MethodBind *ClassDB::bind_methodfi(uint32_t p_flags, MethodBind *p_bind, bool p_
 	p_bind->set_argument_names(p_method_name.args);
 #endif // DEBUG_ENABLED
 
+	ObjectGDType *gdtype = classes.get(instance_type);
 	if (p_compatibility) {
-		if (!type->gdtype->bind_compatibility_method(p_bind)) {
+		if (!gdtype->bind_compatibility_method(p_bind)) {
 			return nullptr;
 		}
 	} else {
-		if (!type->gdtype->bind_method(p_bind)) {
+		if (!gdtype->bind_method(p_bind)) {
 			return nullptr;
 		}
 	}
@@ -1596,7 +1626,7 @@ MethodBind *ClassDB::bind_methodfi(uint32_t p_flags, MethodBind *p_bind, bool p_
 }
 
 void ClassDB::add_extension_class_virtual_method(const StringName &p_class, const GDExtensionClassVirtualMethodInfo *p_method_info) {
-	ERR_FAIL_COND_MSG(!classes.has(p_class), vformat("Request for nonexistent class '%s'.", p_class));
+	ERR_FAIL_NO_CLASS(p_class);
 
 #ifdef DEBUG_ENABLED
 	PackedStringArray arg_names;
@@ -1613,8 +1643,8 @@ void ClassDB::add_extension_class_virtual_method(const StringName &p_class, cons
 		arg_names.push_back(arg.name);
 	}
 
-	ClassInfo *type = classes.getptr(p_class);
-	type->gdtype->add_virtual_method(mi, true, arg_names);
+	ObjectGDType *gdtype = classes.get(p_class);
+	gdtype->add_virtual_method(mi, true, arg_names);
 #endif // DEBUG_ENABLED
 }
 
@@ -1748,47 +1778,45 @@ void ClassDB::register_extension_class(ObjectGDExtension *p_extension) {
 	ERR_FAIL_COND_MSG(classes.has(p_extension->class_name), vformat("Class already registered: '%s'.", String(p_extension->class_name)));
 	ERR_FAIL_COND_MSG(!classes.has(p_extension->parent_class_name), vformat("Parent class name for extension class not found: '%s'.", String(p_extension->parent_class_name)));
 
-	ClassInfo *parent = classes.getptr(p_extension->parent_class_name);
+	ObjectGDType *parent = classes.get(p_extension->parent_class_name);
 
 #ifdef TOOLS_ENABLED
 	// @todo This is a limitation of the current implementation, but it should be possible to remove.
-	ERR_FAIL_COND_MSG(p_extension->is_runtime && parent->gdtype->get_gdextension() && !parent->gdtype->is_runtime(), vformat("Extension runtime class '%s' cannot descend from '%s' which isn't also a runtime class.", String(p_extension->class_name), parent->gdtype->get_name()));
+	ERR_FAIL_COND_MSG(p_extension->is_runtime && parent->get_gdextension() && !parent->is_runtime(), vformat("Extension runtime class '%s' cannot descend from '%s' which isn't also a runtime class.", String(p_extension->class_name), parent->get_name()));
 #endif
 
-	ClassInfo c;
-	c.gdtype = memnew(ObjectGDType(parent->gdtype, p_extension->class_name));
-	c.gdtype->initialize();
-	p_extension->gdtype = c.gdtype;
-	c.gdtype->set_api_type(p_extension->editor_class ? APIType::API_EDITOR_EXTENSION : APIType::API_EXTENSION);
-	c.gdtype->set_gdextension(p_extension);
+	ObjectGDType *gdtype = memnew(ObjectGDType(parent, p_extension->class_name));
+	gdtype->initialize();
+	p_extension->gdtype = gdtype;
+	gdtype->set_api_type(p_extension->editor_class ? APIType::API_EDITOR_EXTENSION : APIType::API_EXTENSION);
+	gdtype->set_gdextension(p_extension);
 
-	c.gdtype->set_virtual(p_extension->is_virtual);
+	gdtype->set_virtual(p_extension->is_virtual);
 	if (!p_extension->is_abstract) {
 		// Find the closest ancestor which is either non-abstract or native (or both).
-		ClassInfo *concrete_ancestor = parent;
-		while (concrete_ancestor->gdtype->get_creation_func() != nullptr &&
-				concrete_ancestor->inherits_ptr != nullptr &&
-				concrete_ancestor->gdtype->get_gdextension() != nullptr) {
-			concrete_ancestor = concrete_ancestor->inherits_ptr;
+		ObjectGDType *concrete_ancestor = parent;
+		while (concrete_ancestor->get_super_type_name() != StringName() &&
+				concrete_ancestor->get_creation_func() != nullptr &&
+				concrete_ancestor->get_gdextension() != nullptr) {
+			concrete_ancestor = dynamic_cast<ObjectGDType *>(const_cast<GDType *>(concrete_ancestor->get_super_type()));
 		}
-		ERR_FAIL_NULL_MSG(concrete_ancestor->gdtype->get_creation_func(), vformat("Extension class '%s' cannot extend native abstract class '%s'.", String(p_extension->class_name), String(concrete_ancestor->gdtype->get_name())));
-		c.gdtype->set_creation_func(concrete_ancestor->gdtype->get_creation_func());
+		ERR_FAIL_NULL_MSG(concrete_ancestor->get_creation_func(), vformat("Extension class '%s' cannot extend native abstract class '%s'.", String(p_extension->class_name), String(concrete_ancestor->get_name())));
+		gdtype->set_creation_func(concrete_ancestor->get_creation_func());
 	}
-	c.inherits_ptr = parent;
-	c.gdtype->set_exposed(p_extension->is_exposed);
-	if (c.gdtype->is_exposed()) {
+	if (p_extension->is_exposed) {
+		gdtype->set_exposed(true);
 		// The parent classes should be exposed if it has an exposed child class.
-		while (parent && !parent->gdtype->is_exposed()) {
-			parent->gdtype->set_exposed(true);
-			parent = classes.getptr(parent->gdtype->get_super_type_name());
+		while (parent && !parent->is_exposed()) {
+			parent->set_exposed(true);
+			parent = dynamic_cast<ObjectGDType *>(const_cast<GDType *>(parent->get_super_type()));
 		}
 	}
-	c.gdtype->set_reloadable(p_extension->reloadable);
+	gdtype->set_reloadable(p_extension->reloadable);
 #ifdef TOOLS_ENABLED
-	c.gdtype->set_runtime(p_extension->is_runtime);
+	gdtype->set_runtime(p_extension->is_runtime);
 #endif
 
-	classes[p_extension->class_name] = c;
+	classes.insert(p_extension->class_name, gdtype);
 #ifndef DISABLE_DEPRECATED
 	class_ptrs[p_extension->class_name] = class_ptrs[p_extension->parent_class_name];
 #endif // !DISABLE_DEPRECATED
@@ -1797,14 +1825,14 @@ void ClassDB::register_extension_class(ObjectGDExtension *p_extension) {
 static LocalVector<GDType *> gdtype_leaked_autorelease_pool;
 
 void ClassDB::unregister_extension_class(const StringName &p_class) {
-	ClassInfo *c = classes.getptr(p_class);
-	ERR_FAIL_NULL_MSG(c, vformat("Class '%s' does not exist.", String(p_class)));
+	ERR_FAIL_NO_CLASS(p_class);
+	ObjectGDType *gdtype = classes.get(p_class);
 
 	// Clear the object instances from the GDExtension, so there are no references back
 	// to it.
-	c->gdtype->clear_held_objects();
+	gdtype->clear_held_objects();
 	// Leak the GDType until exit so potential consumers don't have dangling pointers.
-	gdtype_leaked_autorelease_pool.push_back(c->gdtype);
+	gdtype_leaked_autorelease_pool.push_back(gdtype);
 
 	classes.erase(p_class);
 	default_values_cached.erase(p_class);
@@ -1851,10 +1879,10 @@ LocalVector<ObjectGDType **> ClassDB::gdtype_autorelease_pool;
 void ClassDB::cleanup() {
 	//OBJTYPE_LOCK; hah not here
 
-	for (KeyValue<StringName, ClassInfo> &E : classes) {
-		if (E.value.gdtype->get_gdextension()) {
+	for (KeyValue<StringName, ObjectGDType *> &E : classes) {
+		if (E.value->get_gdextension()) {
 			WARN_PRINT(vformat("Extension class '%s' is still registered at exit; its GDExtension did not unregister it.", E.key));
-			gdtype_leaked_autorelease_pool.push_back(E.value.gdtype); // We created it; we need to clear it.
+			gdtype_leaked_autorelease_pool.push_back(E.value); // We created it; we need to clear it.
 		}
 	}
 

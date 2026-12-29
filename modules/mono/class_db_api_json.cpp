@@ -43,22 +43,22 @@ void class_db_api_to_json(const String &p_output_file, ClassDB::APIType p_api) {
 	ClassDB::get_class_list(class_list);
 
 	for (const StringName &class_name : class_list) {
-		ClassDB::ClassInfo *t = ClassDB::classes.getptr(class_name);
-		ERR_FAIL_NULL(t);
-		if (t->gdtype->get_api_type() != p_api || !t->gdtype->is_exposed()) {
+		ERR_FAIL_COND(!ClassDB::classes.has(class_name));
+		const ObjectGDType *gdtype = ClassDB::classes.get(class_name);
+		if (gdtype->get_api_type() != p_api || !gdtype->is_exposed()) {
 			continue;
 		}
 
 		Dictionary class_dict;
-		classes_dict[t->gdtype->get_name()] = class_dict;
+		classes_dict[gdtype->get_name()] = class_dict;
 
-		class_dict["inherits"] = t->gdtype->get_super_type_name();
+		class_dict["inherits"] = gdtype->get_super_type_name();
 
 		{ //methods
 
 			List<StringName> snames;
 
-			for (const KeyValue<StringName, GDType::Member> &F : t->gdtype->members(true)) {
+			for (const KeyValue<StringName, GDType::Member> &F : gdtype->members(true)) {
 				if (F.value.type != GDType::Member::Type::METHOD) {
 					continue;
 				}
@@ -81,7 +81,7 @@ void class_db_api_to_json(const String &p_output_file, ClassDB::APIType p_api) {
 				Dictionary method_dict;
 				methods.push_back(method_dict);
 
-				const MethodBind *mb = t->gdtype->members(true)[F].payload.method;
+				const MethodBind *mb = gdtype->members(true)[F].payload.method;
 				method_dict["name"] = mb->get_name();
 				method_dict["argument_count"] = mb->get_argument_count();
 				method_dict["return_type"] = mb->get_argument_type(-1);
@@ -124,7 +124,7 @@ void class_db_api_to_json(const String &p_output_file, ClassDB::APIType p_api) {
 
 			List<StringName> snames;
 
-			for (const KeyValue<StringName, GDType::Member> &F : t->gdtype->members(true)) {
+			for (const KeyValue<StringName, GDType::Member> &F : gdtype->members(true)) {
 				if (F.value.type != GDType::Member::Type::INTEGER_CONSTANT) {
 					continue;
 				}
@@ -140,7 +140,7 @@ void class_db_api_to_json(const String &p_output_file, ClassDB::APIType p_api) {
 				constants.push_back(constant_dict);
 
 				constant_dict["name"] = F;
-				constant_dict["value"] = t->gdtype->members(true)[F].payload.integer_constant.value;
+				constant_dict["value"] = gdtype->members(true)[F].payload.integer_constant.value;
 			}
 
 			if (!constants.is_empty()) {
@@ -152,7 +152,7 @@ void class_db_api_to_json(const String &p_output_file, ClassDB::APIType p_api) {
 
 			List<StringName> snames;
 
-			for (const KeyValue<StringName, GDType::Member> &F : t->gdtype->members(true)) {
+			for (const KeyValue<StringName, GDType::Member> &F : gdtype->members(true)) {
 				if (F.value.type != GDType::Member::Type::SIGNAL) {
 					continue;
 				}
@@ -167,7 +167,7 @@ void class_db_api_to_json(const String &p_output_file, ClassDB::APIType p_api) {
 				Dictionary signal_dict;
 				signals.push_back(signal_dict);
 
-				const MethodInfo &mi = *t->gdtype->members(true)[F].payload.signal;
+				const MethodInfo &mi = *gdtype->members(true)[F].payload.signal;
 				signal_dict["name"] = F;
 
 				Array arguments;
@@ -188,7 +188,7 @@ void class_db_api_to_json(const String &p_output_file, ClassDB::APIType p_api) {
 
 			List<StringName> snames;
 
-			for (const KeyValue<StringName, GDType::Member> &kv : t->gdtype->members(true)) {
+			for (const KeyValue<StringName, GDType::Member> &kv : gdtype->members(true)) {
 				if (kv.value.type == GDType::Member::Type::PROPERTY) {
 					snames.push_back(kv.key);
 				}
@@ -201,7 +201,7 @@ void class_db_api_to_json(const String &p_output_file, ClassDB::APIType p_api) {
 				Dictionary property_dict;
 				properties.push_back(property_dict);
 
-				const GDType::Member &property = t->gdtype->members(true)[F];
+				const GDType::Member &property = gdtype->members(true)[F];
 				const GDType::Member::Property &psg = property.payload.property;
 
 				property_dict["name"] = F;
@@ -217,7 +217,7 @@ void class_db_api_to_json(const String &p_output_file, ClassDB::APIType p_api) {
 		Array property_list;
 
 		//property list
-		for (const PropertyInfo *F : t->gdtype->get_ordered_self_properties()) {
+		for (const PropertyInfo *F : gdtype->get_ordered_self_properties()) {
 			Dictionary property_dict;
 			property_list.push_back(property_dict);
 

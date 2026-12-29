@@ -441,7 +441,7 @@ void DocTools::generate(BitField<GenerateFlags> p_flags) {
 		// Populate documentation data for each exposed class.
 		for (uint32_t classes_idx = 0; classes_idx < classes.size(); classes_idx++) {
 			const String &name = classes[classes_idx];
-			ObjectGDType *gdtype = ClassDB::classes.getptr(name)->gdtype;
+			const ObjectGDType *gdtype = ClassDB::classes.get(name);
 			if (!(gdtype && gdtype->is_exposed())) {
 				print_verbose(vformat("Class '%s' is not exposed, skipping.", name));
 				continue;

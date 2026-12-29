@@ -304,7 +304,7 @@ public: \
 			return; \
 		} \
 		m_inherits::initialize_class(); \
-		_add_class_to_classdb(get_gdtype_static_mutable(), &super_type::get_gdtype_static()); \
+		_add_class_to_classdb(get_gdtype_static_mutable()); \
 		get_gdtype_static_mutable().initialize(); \
 		if (m_class::_get_bind_methods() != m_inherits::_get_bind_methods()) { \
 			_bind_methods(); \
@@ -589,7 +589,7 @@ protected:
 	friend class ::ClassDB;
 	friend class PlaceholderExtensionInstance;
 
-	static void _add_class_to_classdb(ObjectGDType &p_class, const ObjectGDType *p_inherits);
+	static void _add_class_to_classdb(ObjectGDType &p_class);
 	static void _get_property_list_from_classdb(const StringName &p_class, List<PropertyInfo> *p_list, bool p_no_inheritance, const Object *p_validator);
 
 	bool _disconnect(const StringName &p_signal, const Callable &p_callable, bool p_force = false);

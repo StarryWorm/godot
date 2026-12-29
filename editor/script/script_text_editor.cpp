@@ -39,6 +39,7 @@
 #include "core/object/callable_mp.h"
 #include "core/object/class_db.h"
 #include "core/object/editor_language.h"
+#include "core/object/object_gdtype.h"
 #include "core/os/keyboard.h"
 #include "editor/debugger/editor_debugger_node.h"
 #include "editor/doc/editor_help.h"
@@ -1671,11 +1672,14 @@ void ScriptTextEditor::_update_connected_methods() {
 					}
 				}
 
-				ClassDB::ClassInfo *base_class_ptr = ClassDB::classes.getptr(base_class)->inherits_ptr;
+				if (!ClassDB::classes.has(base_class)) {
+					break;
+				}
+				const GDType *base_class_ptr = ClassDB::classes.get(base_class)->get_super_type();
 				if (base_class_ptr == nullptr) {
 					break;
 				}
-				base_class = base_class_ptr->gdtype->get_name();
+				base_class = base_class_ptr->get_name();
 			}
 		}
 

@@ -33,6 +33,7 @@
 #include "core/object/method_bind.h"
 #include "core/object/method_bind_common.h"
 #include "core/object/object.h"
+#include "core/object/object_gdtype.h"
 #include "core/os/rw_lock.h"
 #include "core/string/print_string.h"
 #include "core/templates/a_hash_map.h"
@@ -100,11 +101,6 @@ public:
 	using APIType = ObjectGDType::APIType;
 
 public:
-	struct ClassInfo {
-		ClassInfo *inherits_ptr = nullptr;
-		ObjectGDType *gdtype = nullptr;
-	};
-
 	template <typename T>
 	static Object *creator(bool p_notify_postinitialize) {
 		// Cannot use memnew here because memnew calls _postinitialize automatically.
@@ -140,7 +136,7 @@ public:
 		};
 	};
 
-	static HashMap<StringName, ClassInfo> classes;
+	static HashMap<StringName, ObjectGDType *> classes;
 #ifndef DISABLE_DEPRECATED
 	static HashMap<StringName, void *> class_ptrs;
 #endif // !DISABLE_DEPRECATED
@@ -160,7 +156,7 @@ public:
 	static APIType current_api;
 	static HashMap<APIType, uint32_t> api_hashes_cache;
 
-	static void _add_class(ObjectGDType &p_class, const ObjectGDType *p_inherits);
+	static void _add_class(ObjectGDType &p_class);
 
 	static HashMap<StringName, HashMap<StringName, Variant>> default_values;
 	static HashSet<StringName> default_values_cached;
@@ -189,7 +185,7 @@ private:
 	static Object *_instantiate_from_gdextension(ObjectGDExtension *p_object_gd_extension, bool p_notify_postinitialize, bool p_with_refcount);
 	static Object *_instantiate_internal(const StringName &p_class, bool p_require_real_class = false, bool p_notify_postinitialize = true, bool p_exposed_only = true, bool p_with_refcount = false);
 
-	static bool _can_instantiate(ClassInfo *p_class_info, bool p_exposed_only = true);
+	static bool _can_instantiate(ObjectGDType *p_gdtype, bool p_exposed_only = true);
 
 	// Read-lock-only variant of class_get_default_property_value.
 	static Variant _class_get_cached_default_property_value(const StringName &p_class, const StringName &p_property, bool *r_valid = nullptr);
@@ -200,17 +196,17 @@ public:
 		Locker::Lock lock(Locker::STATE_WRITE);
 		static_assert(std::is_same_v<typename T::self_type, T>, "Class not declared properly, please use GDCLASS.");
 		T::initialize_class();
-		ClassInfo *t = classes.getptr(T::get_class_static());
-		ERR_FAIL_NULL(t);
-		t->gdtype->set_creation_func(&creator<T>);
-		t->gdtype->set_exposed(true);
-		t->gdtype->set_virtual(p_virtual);
+		ERR_FAIL_COND(!classes.has(T::get_class_static()));
+		ObjectGDType *gdtype = classes.get(T::get_class_static());
+		gdtype->set_creation_func(&creator<T>);
+		gdtype->set_exposed(true);
+		gdtype->set_virtual(p_virtual);
 #ifndef DISABLE_DEPRECATED
 		class_ptrs[T::get_class_static()] = T::get_class_ptr_static();
 #endif // !DISABLE_DEPRECATED
-		t->gdtype->set_api_type(current_api);
+		gdtype->set_api_type(current_api);
 		T::register_custom_data_to_otdb();
-		t->gdtype->finalize();
+		gdtype->finalize();
 	}
 
 	template <typename T>
@@ -218,14 +214,14 @@ public:
 		Locker::Lock lock(Locker::STATE_WRITE);
 		static_assert(std::is_same_v<typename T::self_type, T>, "Class not declared properly, please use GDCLASS.");
 		T::initialize_class();
-		ClassInfo *t = classes.getptr(T::get_class_static());
-		ERR_FAIL_NULL(t);
-		t->gdtype->set_exposed(true);
+		ERR_FAIL_COND(!classes.has(T::get_class_static()));
+		ObjectGDType *gdtype = classes.get(T::get_class_static());
+		gdtype->set_exposed(true);
 #ifndef DISABLE_DEPRECATED
 		class_ptrs[T::get_class_static()] = T::get_class_ptr_static();
 #endif // !DISABLE_DEPRECATED
-		t->gdtype->set_api_type(current_api);
-		t->gdtype->finalize();
+		gdtype->set_api_type(current_api);
+		gdtype->finalize();
 	}
 
 	template <typename T>
@@ -233,15 +229,15 @@ public:
 		Locker::Lock lock(Locker::STATE_WRITE);
 		static_assert(std::is_same_v<typename T::self_type, T>, "Class not declared properly, please use GDCLASS.");
 		T::initialize_class();
-		ClassInfo *t = classes.getptr(T::get_class_static());
-		ERR_FAIL_NULL(t);
-		t->gdtype->set_exposed(false);
+		ERR_FAIL_COND(!classes.has(T::get_class_static()));
+		ObjectGDType *gdtype = classes.get(T::get_class_static());
+		gdtype->set_exposed(false);
 #ifndef DISABLE_DEPRECATED
 		class_ptrs[T::get_class_static()] = T::get_class_ptr_static();
 #endif // !DISABLE_DEPRECATED
-		t->gdtype->set_api_type(current_api);
+		gdtype->set_api_type(current_api);
 		T::register_custom_data_to_otdb();
-		t->gdtype->finalize();
+		gdtype->finalize();
 	}
 
 	template <typename T>
@@ -249,18 +245,19 @@ public:
 		Locker::Lock lock(Locker::STATE_WRITE);
 		static_assert(std::is_same_v<typename T::self_type, T>, "Class not declared properly, please use GDCLASS.");
 		T::initialize_class();
-		ClassInfo *t = classes.getptr(T::get_class_static());
-		ERR_FAIL_NULL(t);
-		ERR_FAIL_COND_MSG(t->inherits_ptr && t->inherits_ptr->gdtype->get_creation_func() == nullptr, vformat("Cannot register runtime class '%s' that descends from an abstract parent class.", T::get_class_static()));
-		t->gdtype->set_creation_func(&creator<T>);
-		t->gdtype->set_exposed(true);
-		t->gdtype->set_runtime(true);
+		ERR_FAIL_COND(!classes.has(T::get_class_static()));
+		ObjectGDType *gdtype = classes.get(T::get_class_static());
+		const ObjectGDType *super = dynamic_cast<const ObjectGDType *>(gdtype->get_super_type());
+		ERR_FAIL_COND_MSG(super && super->get_creation_func() == nullptr, vformat("Cannot register runtime class '%s' that descends from an abstract parent class.", T::get_class_static()));
+		gdtype->set_creation_func(&creator<T>);
+		gdtype->set_exposed(true);
+		gdtype->set_runtime(true);
 #ifndef DISABLE_DEPRECATED
 		class_ptrs[T::get_class_static()] = T::get_class_ptr_static();
 #endif // !DISABLE_DEPRECATED
-		t->gdtype->set_api_type(current_api);
+		gdtype->set_api_type(current_api);
 		T::register_custom_data_to_otdb();
-		t->gdtype->finalize();
+		gdtype->finalize();
 	}
 
 	static void register_extension_class(ObjectGDExtension *p_extension);
@@ -276,16 +273,16 @@ public:
 		Locker::Lock lock(Locker::STATE_WRITE);
 		static_assert(std::is_same_v<typename T::self_type, T>, "Class not declared properly, please use GDCLASS.");
 		T::initialize_class();
-		ClassInfo *t = classes.getptr(T::get_class_static());
-		ERR_FAIL_NULL(t);
-		t->gdtype->set_creation_func(&_create_ptr_func<T>);
-		t->gdtype->set_exposed(true);
+		ERR_FAIL_COND(!classes.has(T::get_class_static()));
+		ObjectGDType *gdtype = classes.get(T::get_class_static());
+		gdtype->set_creation_func(&_create_ptr_func<T>);
+		gdtype->set_exposed(true);
 #ifndef DISABLE_DEPRECATED
 		class_ptrs[T::get_class_static()] = T::get_class_ptr_static();
 #endif // !DISABLE_DEPRECATED
-		t->gdtype->set_api_type(current_api);
+		gdtype->set_api_type(current_api);
 		T::register_custom_data_to_otdb();
-		t->gdtype->finalize();
+		gdtype->finalize();
 	}
 
 	static void get_class_list(LocalVector<StringName> &p_classes);

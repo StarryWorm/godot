@@ -76,11 +76,10 @@ const MethodBind *godotsharp_method_bind_get_method_with_compatibility(const Str
 }
 
 godotsharp_class_creation_func godotsharp_get_class_constructor(const StringName *p_classname) {
-	ClassDB::ClassInfo *class_info = ClassDB::classes.getptr(*p_classname);
-	if (class_info) {
-		return class_info->gdtype->get_creation_func();
+	if (!ClassDB::classes.has(*p_classname)) {
+		return nullptr;
 	}
-	return nullptr;
+	return ClassDB::classes.get(*p_classname)->get_creation_func();
 }
 
 Object *godotsharp_engine_get_singleton(const String *p_name) {

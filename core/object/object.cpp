@@ -1789,7 +1789,7 @@ void Object::initialize_class() {
 		// Initialized on another thread while we were waiting.
 		return;
 	}
-	_add_class_to_classdb(get_gdtype_static_mutable(), nullptr);
+	_add_class_to_classdb(get_gdtype_static_mutable());
 	get_gdtype_static_mutable().initialize();
 	_bind_methods();
 	_bind_compatibility_methods();
@@ -1866,8 +1866,8 @@ void Object::_clear_internal_resource_paths(const Variant &p_var) {
 	}
 }
 
-void Object::_add_class_to_classdb(ObjectGDType &p_type, const ObjectGDType *p_inherits) {
-	ClassDB::_add_class(p_type, p_inherits);
+void Object::_add_class_to_classdb(ObjectGDType &p_type) {
+	ClassDB::_add_class(p_type);
 }
 
 void Object::_get_property_list_from_classdb(const StringName &p_class, List<PropertyInfo> *p_list, bool p_no_inheritance, const Object *p_validator) {

@@ -38,6 +38,8 @@
 #include "utils/naming_utils.h"
 #include "utils/string_utils.h"
 
+#include "core/object/object_gdtype.h"
+
 #ifdef GD_MONO_HOT_RELOAD
 #include "managed_callable.h"
 #include "utils/path_utils.h"
@@ -975,20 +977,18 @@ bool CSharpLanguage::setup_csharp_script_binding(CSharpScriptBinding &r_script_b
 	}
 #endif // DEBUG_ENABLED
 
-	StringName type_name = p_object->get_class_name();
-
-	const ClassDB::ClassInfo *classinfo = ClassDB::classes.getptr(type_name);
+	const ObjectGDType *gdtype = &p_object->get_gdtype();
 
 	// This skipping of GDExtension classes, as well as whatever classes are in this list of ignored types, is a
 	// workaround to allow GDExtension classes to be used from C# so long as they're only used through base classes that
 	// are registered from the engine. This will likely need to be removed whenever proper support for GDExtension
 	// classes is added to C#. See #75955 for more details.
-	while (classinfo && (!classinfo->gdtype->is_exposed() || classinfo->gdtype->get_gdextension() != nullptr || ignored_types.has(classinfo->gdtype->get_name()))) {
-		classinfo = classinfo->inherits_ptr;
+	while (gdtype && (!gdtype->is_exposed() || gdtype->get_gdextension() != nullptr || ignored_types.has(gdtype->get_name()))) {
+		gdtype = dynamic_cast<const ObjectGDType *>(gdtype->get_super_type());
 	}
 
-	ERR_FAIL_NULL_V(classinfo, false);
-	type_name = classinfo->gdtype->get_name();
+	ERR_FAIL_NULL_V(gdtype, false);
+	StringName type_name = gdtype->get_name();
 
 	bool parent_is_object_class = p_object->is_class(type_name);
 	ERR_FAIL_COND_V_MSG(!parent_is_object_class, false,

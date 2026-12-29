@@ -530,14 +530,13 @@ void add_exposed_classes(Context &r_context) {
 			continue;
 		}
 
-		ClassDB::ClassInfo *class_info = ClassDB::classes.getptr(class_name);
-		ObjectGDType *gdtype = class_info->gdtype;
+		const ObjectGDType *gdtype = ClassDB::get_gdtype(class_name);
 
 		ExposedClass exposed_class;
 		exposed_class.name = class_name;
 		exposed_class.api_type = api_type;
 		exposed_class.is_singleton = Engine::get_singleton()->has_singleton(class_name);
-		exposed_class.is_instantiable = class_info->gdtype->get_creation_func() && !exposed_class.is_singleton;
+		exposed_class.is_instantiable = gdtype->get_creation_func() && !exposed_class.is_singleton;
 		exposed_class.is_ref_counted = ClassDB::is_parent_class(class_name, "RefCounted");
 		exposed_class.base = ClassDB::get_parent_class(class_name);
 
@@ -711,7 +710,7 @@ void add_exposed_classes(Context &r_context) {
 
 		// Add signals
 
-		const AHashMap<StringName, GDType::Member> &property_map = class_info->gdtype->members(true);
+		const AHashMap<StringName, GDType::Member> &property_map = gdtype->members(true);
 
 		for (const KeyValue<StringName, GDType::Member> &K : property_map) {
 			if (K.value.type != GDType::Member::Type::SIGNAL) {

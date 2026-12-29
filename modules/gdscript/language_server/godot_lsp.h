@@ -31,7 +31,8 @@
 #pragma once
 
 #include "core/doc_data.h"
-#include "core/object/class_db.h"
+#include "core/object/object_gdtype.h"
+#include "core/templates/hash_set.h"
 #include "core/templates/list.h"
 
 // Enable additional LSP related logging.
@@ -1831,7 +1832,7 @@ struct InitializeResult {
 struct GodotNativeClassInfo {
 	String name;
 	const DocData::ClassDoc *class_doc = nullptr;
-	const ClassDB::ClassInfo *class_info = nullptr;
+	const ObjectGDType *gdtype = nullptr;
 
 	Dictionary to_json() const {
 		Dictionary dict;

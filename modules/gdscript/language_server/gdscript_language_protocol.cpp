@@ -266,8 +266,8 @@ void GDScriptLanguageProtocol::initialized(const Variant &p_params) {
 		LSP::GodotNativeClassInfo gdclass;
 		gdclass.name = E.value.name;
 		gdclass.class_doc = &(E.value);
-		if (ClassDB::ClassInfo *ptr = ClassDB::classes.getptr(StringName(E.value.name))) {
-			gdclass.class_info = ptr;
+		if (ClassDB::classes.has(E.value.name)) {
+			gdclass.gdtype = ClassDB::classes.get(E.value.name);
 		}
 		capabilities.native_classes.push_back(gdclass);
 	}
