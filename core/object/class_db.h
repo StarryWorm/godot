@@ -220,6 +220,7 @@ public:
 		t->class_ptr = T::get_class_ptr_static();
 		t->api = current_api;
 		T::register_custom_data_to_otdb();
+		t->gdtype->finalize();
 	}
 
 	template <typename T>
@@ -232,7 +233,7 @@ public:
 		t->exposed = true;
 		t->class_ptr = T::get_class_ptr_static();
 		t->api = current_api;
-		//nothing
+		t->gdtype->finalize();
 	}
 
 	template <typename T>
@@ -246,6 +247,7 @@ public:
 		t->class_ptr = T::get_class_ptr_static();
 		t->api = current_api;
 		T::register_custom_data_to_otdb();
+		t->gdtype->finalize();
 	}
 
 	template <typename T>
@@ -263,6 +265,7 @@ public:
 		t->class_ptr = T::get_class_ptr_static();
 		t->api = current_api;
 		T::register_custom_data_to_otdb();
+		t->gdtype->finalize();
 	}
 
 	static void register_extension_class(ObjectGDExtension *p_extension);
@@ -285,6 +288,7 @@ public:
 		t->class_ptr = T::get_class_ptr_static();
 		t->api = current_api;
 		T::register_custom_data_to_otdb();
+		t->gdtype->finalize();
 	}
 
 	static void get_class_list(LocalVector<StringName> &p_classes);
