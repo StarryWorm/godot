@@ -71,7 +71,9 @@ void increment_property_action(UndoRedo *undo_redo, const String &name, _TestUnd
 }
 
 TEST_CASE("[UndoRedo] Simple Property UndoRedo") {
-	GDREGISTER_CLASS(_TestUndoRedoObject);
+	if (_TestUndoRedoObject::get_gdtype_static().get_init_state() != GDType::InitState::FINALIZED) {
+		GDREGISTER_CLASS(_TestUndoRedoObject);
+	}
 	UndoRedo *undo_redo = memnew(UndoRedo());
 
 	_TestUndoRedoObject *test_object = memnew(_TestUndoRedoObject());
@@ -121,7 +123,9 @@ TEST_CASE("[UndoRedo] Simple Property UndoRedo") {
 }
 
 TEST_CASE("[UndoRedo] Merge Property UndoRedo") {
-	GDREGISTER_CLASS(_TestUndoRedoObject);
+	if (_TestUndoRedoObject::get_gdtype_static().get_init_state() != GDType::InitState::FINALIZED) {
+		GDREGISTER_CLASS(_TestUndoRedoObject);
+	}
 	UndoRedo *undo_redo = memnew(UndoRedo());
 
 	_TestUndoRedoObject *test_object = memnew(_TestUndoRedoObject());
@@ -153,7 +157,9 @@ TEST_CASE("[UndoRedo] Merge Property UndoRedo") {
 }
 
 TEST_CASE("[UndoRedo] Merge Method UndoRedo") {
-	GDREGISTER_CLASS(_TestUndoRedoObject);
+	if (_TestUndoRedoObject::get_gdtype_static().get_init_state() != GDType::InitState::FINALIZED) {
+		GDREGISTER_CLASS(_TestUndoRedoObject);
+	}
 	UndoRedo *undo_redo = memnew(UndoRedo());
 
 	_TestUndoRedoObject *test_object = memnew(_TestUndoRedoObject());

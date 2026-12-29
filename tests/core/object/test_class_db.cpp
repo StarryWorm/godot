@@ -326,8 +326,9 @@ void validate_property(const Context &p_context, const ExposedClass &p_class, co
 	// Search it in base classes too
 	const ExposedClass *top = &p_class;
 	while (!setter && top->base != StringName()) {
-		top = p_context.find_exposed_class(top->base);
-		TEST_FAIL_COND(!top, "Class not found '", top->base, "'. Inherited by '", top->name, "'.");
+		const ExposedClass *base = p_context.find_exposed_class(top->base);
+		TEST_FAIL_COND(!base, "Class not found '", top->base, "'. Inherited by '", top->name, "'.");
+		top = base;
 		setter = top->find_method_by_name(p_prop.setter);
 	}
 
@@ -336,8 +337,9 @@ void validate_property(const Context &p_context, const ExposedClass &p_class, co
 	// Search it in base classes too
 	top = &p_class;
 	while (!getter && top->base != StringName()) {
-		top = p_context.find_exposed_class(top->base);
-		TEST_FAIL_COND(!top, "Class not found '", top->base, "'. Inherited by '", top->name, "'.");
+		const ExposedClass *base = p_context.find_exposed_class(top->base);
+		TEST_FAIL_COND(!base, "Class not found '", top->base, "'. Inherited by '", top->name, "'.");
+		top = base;
 		getter = top->find_method_by_name(p_prop.getter);
 	}
 

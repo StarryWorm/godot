@@ -715,12 +715,6 @@ Error Main::test_setup() {
 	translation_server = memnew(TranslationServer);
 	tsman = memnew(TextServerManager);
 
-	if (tsman) {
-		Ref<TextServerDummy> ts;
-		ts.instantiate();
-		tsman->add_interface(ts);
-	}
-
 #ifndef PHYSICS_3D_DISABLED
 	PhysicsServer3DManager::initialize_server_manager();
 #endif // PHYSICS_3D_DISABLED
@@ -755,6 +749,13 @@ Error Main::test_setup() {
 
 	/** INITIALIZE SERVERS **/
 	register_server_types();
+
+	if (tsman) {
+		Ref<TextServerDummy> ts;
+		ts.instantiate();
+		tsman->add_interface(ts);
+	}
+
 #ifndef XR_DISABLED
 	XRServer::set_xr_mode(XRServer::XRMODE_OFF); // Skip in tests.
 #endif // XR_DISABLED
@@ -3299,11 +3300,6 @@ Error Main::setup2(bool p_show_boot_logo) {
 	OS::get_singleton()->benchmark_begin_measure("Startup", "Servers");
 
 	tsman = memnew(TextServerManager);
-	if (tsman) {
-		Ref<TextServerDummy> ts;
-		ts.instantiate();
-		tsman->add_interface(ts);
-	}
 
 #ifndef PHYSICS_3D_DISABLED
 	PhysicsServer3DManager::initialize_server_manager();
@@ -3320,6 +3316,13 @@ Error Main::setup2(bool p_show_boot_logo) {
 #endif // NAVIGATION_3D_DISABLED
 
 	register_server_types();
+
+	if (tsman) {
+		Ref<TextServerDummy> ts;
+		ts.instantiate();
+		tsman->add_interface(ts);
+	}
+
 	{
 		OS::get_singleton()->benchmark_begin_measure("Servers", "Modules and Extensions");
 

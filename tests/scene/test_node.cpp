@@ -517,7 +517,9 @@ TEST_CASE("[SceneTree][Node] Testing node operations with a more complex simple 
 }
 
 TEST_CASE("[SceneTree][Node] Duplicating node with internal children") {
-	GDREGISTER_CLASS(TestNode);
+	if (TestNode::get_gdtype_static().get_init_state() != GDType::InitState::FINALIZED) {
+		GDREGISTER_CLASS(TestNode);
+	}
 
 	TestNode *node = memnew(TestNode);
 	Node *child = memnew(Node);
@@ -535,6 +537,10 @@ TEST_CASE("[SceneTree][Node] Duplicating node with internal children") {
 }
 
 TEST_CASE("[SceneTree][Node]Exported node checks") {
+	if (TestNode::get_gdtype_static().get_init_state() != GDType::InitState::FINALIZED) {
+		GDREGISTER_CLASS(TestNode);
+	}
+
 	TestNode *node = memnew(TestNode);
 	SceneTree::get_singleton()->get_root()->add_child(node);
 
@@ -555,8 +561,6 @@ TEST_CASE("[SceneTree][Node]Exported node checks") {
 	node->set("exported_nodes", children);
 
 	SUBCASE("Property of duplicated node should point to duplicated child") {
-		GDREGISTER_CLASS(TestNode);
-
 		TestNode *dup = Object::cast_to<TestNode>(node->duplicate());
 		Node *new_exported = Object::cast_to<Node>(dup->get("exported_node"));
 		CHECK(new_exported == dup->get_child(0, false));

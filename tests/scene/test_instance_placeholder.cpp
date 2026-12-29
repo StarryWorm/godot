@@ -103,7 +103,9 @@ public:
 };
 
 TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with no overrides") {
-	GDREGISTER_CLASS(_TestInstancePlaceholderNode);
+	if (_TestInstancePlaceholderNode::get_gdtype_static().get_init_state() != GDType::InitState::FINALIZED) {
+		GDREGISTER_CLASS(_TestInstancePlaceholderNode);
+	}
 
 	SUBCASE("with non-node values") {
 		InstancePlaceholder *ip = memnew(InstancePlaceholder);
@@ -211,7 +213,9 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with no
 }
 
 TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with overrides") {
-	GDREGISTER_CLASS(_TestInstancePlaceholderNode);
+	if (_TestInstancePlaceholderNode::get_gdtype_static().get_init_state() != GDType::InitState::FINALIZED) {
+		GDREGISTER_CLASS(_TestInstancePlaceholderNode);
+	}
 
 	SUBCASE("with non-node values") {
 		InstancePlaceholder *ip = memnew(InstancePlaceholder);
@@ -341,7 +345,9 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instantiate from placeholder with ov
 
 #ifdef TOOLS_ENABLED
 TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an InstancePlaceholder with no overrides") {
-	GDREGISTER_CLASS(_TestInstancePlaceholderNode);
+	if (_TestInstancePlaceholderNode::get_gdtype_static().get_init_state() != GDType::InitState::FINALIZED) {
+		GDREGISTER_CLASS(_TestInstancePlaceholderNode);
+	}
 
 	// Create the internal scene.
 	_TestInstancePlaceholderNode *internal = memnew(_TestInstancePlaceholderNode);
@@ -416,7 +422,9 @@ TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an
 }
 
 TEST_CASE("[SceneTree][InstancePlaceholder] Instance a PackedScene containing an InstancePlaceholder with overrides") {
-	GDREGISTER_CLASS(_TestInstancePlaceholderNode);
+	if (_TestInstancePlaceholderNode::get_gdtype_static().get_init_state() != GDType::InitState::FINALIZED) {
+		GDREGISTER_CLASS(_TestInstancePlaceholderNode);
+	}
 
 	// Create the internal scene.
 	_TestInstancePlaceholderNode *internal = memnew(_TestInstancePlaceholderNode);

@@ -23,7 +23,7 @@ modules_enabled = env.CommandNoCache(
 
 register_module_types = env.CommandNoCache(
     "register_module_types.gen.cpp",
-    [env.Value(env.modules_detected), modules_enabled],
+    [env.Value(env.module_list), modules_enabled],
     env.Run(modules_builders.register_module_types_builder),
 )
 

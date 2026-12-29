@@ -67,13 +67,16 @@ void initialize_websocket_module(ModuleInitializationLevel p_level) {
 		WSLPeer::initialize();
 #endif
 
-		GDREGISTER_CLASS(WebSocketMultiplayerPeer);
 		ClassDB::register_custom_instance_class<WebSocketPeer>();
 
 #ifdef DEBUG_ENABLED
 		EngineDebugger::register_uri_handler("ws://", RemoteDebuggerPeerWebSocket::create);
 		EngineDebugger::register_uri_handler("wss://", RemoteDebuggerPeerWebSocket::create);
 #endif
+	}
+
+	if (p_level == MODULE_INITIALIZATION_LEVEL_SCENE) {
+		GDREGISTER_CLASS(WebSocketMultiplayerPeer);
 	}
 
 #ifdef TOOLS_ENABLED
