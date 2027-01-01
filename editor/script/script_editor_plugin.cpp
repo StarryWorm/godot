@@ -235,7 +235,7 @@ Variant DocumentList::get_drag_data_fw(const Point2 &p_point, Control *p_from) {
 }
 
 bool DocumentList::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	const String type = d.get("type", "");
 
 	if (type == "script_list_element") {
@@ -272,7 +272,7 @@ void DocumentList::drop_data_fw(const Point2 &p_point, const Variant &p_data, Co
 		return;
 	}
 
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	const String type = d.get("type", "");
 
 	if (type == "script_list_element") {
@@ -989,7 +989,7 @@ void DocumentEditorContainer::_set_breakpoint(Ref<RefCounted> p_script, int p_li
 		}
 
 		// Handle closed.
-		Dictionary state = script_editor_cache->get_value(scr->get_path(), "state");
+		Dictionary state = script_editor_cache->get_value(scr->get_path(), "state").to<Dictionary>();
 		Array breakpoints;
 		if (state.has("breakpoints")) {
 			breakpoints = state["breakpoints"].to<Array>();
@@ -1024,7 +1024,7 @@ void DocumentEditorContainer::_clear_breakpoints() {
 		}
 
 		if (breakpoints.size() > 0) {
-			Dictionary state = script_editor_cache->get_value(E, "state");
+			Dictionary state = script_editor_cache->get_value(E, "state").to<Dictionary>();
 			state["breakpoints"] = Array();
 			script_editor_cache->set_value(E, "state", state);
 		}
@@ -1036,7 +1036,7 @@ Array DocumentEditorContainer::_get_cached_breakpoints_for_script(const String &
 		return Array();
 	}
 
-	Dictionary state = script_editor_cache->get_value(p_path, "state");
+	Dictionary state = script_editor_cache->get_value(p_path, "state").to<Dictionary>();
 	if (!state.has("breakpoints")) {
 		return Array();
 	}
@@ -3021,7 +3021,7 @@ void DocumentEditorContainer::_reload_scripts(bool p_refresh_only) {
 		}
 
 		if (TextEditorBase *teb = Object::cast_to<TextEditorBase>(seb)) {
-			Dictionary state = teb->get_edit_state();
+			Dictionary state = teb->get_edit_state().to<Dictionary>();
 			teb->reload_text();
 			teb->set_edit_state(state);
 		}
@@ -3574,7 +3574,7 @@ void DocumentEditorContainer::set_window_layout(Ref<ConfigFile> p_layout) {
 	for (const Variant &v : scripts) {
 		String path = v;
 
-		Dictionary script_info = v;
+		Dictionary script_info = v.to<Dictionary>();
 		if (!script_info.is_empty()) {
 			path = script_info["path"];
 		}

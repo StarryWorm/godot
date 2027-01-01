@@ -39,7 +39,7 @@ bool Animation::_set(const StringName &p_name, const Variant &p_value) {
 
 	if (p_name == SNAME("_compression")) {
 		ERR_FAIL_COND_V(tracks.size() > 0, false); //can only set compression if no tracks exist
-		Dictionary comp = p_value;
+		Dictionary comp = p_value.to<Dictionary>();
 		ERR_FAIL_COND_V(!comp.has("fps"), false);
 		ERR_FAIL_COND_V(!comp.has("bounds"), false);
 		ERR_FAIL_COND_V(!comp.has("pages"), false);
@@ -55,7 +55,7 @@ bool Animation::_set(const StringName &p_name, const Variant &p_value) {
 		Array pages = comp["pages"].to<Array>();
 		compression.pages.resize(pages.size());
 		for (int i = 0; i < pages.size(); i++) {
-			Dictionary page = pages[i];
+			Dictionary page = pages[i].to<Dictionary>();
 			ERR_FAIL_COND_V(!page.has("data"), false);
 			ERR_FAIL_COND_V(!page.has("time_offset"), false);
 			compression.pages[i].data = page["data"].to<Vector<uint8_t>>();
@@ -65,7 +65,8 @@ bool Animation::_set(const StringName &p_name, const Variant &p_value) {
 		return true;
 	} else if (prop_name == SNAME("markers")) {
 		Array markers = p_value.to<Array>();
-		for (const Dictionary marker : markers) {
+		for (const Variant &marker_v : markers) {
+			Dictionary marker = marker_v.to<Dictionary>();
 			ERR_FAIL_COND_V(!marker.has("name"), false);
 			ERR_FAIL_COND_V(!marker.has("time"), false);
 			StringName marker_name = marker["name"];
@@ -246,7 +247,7 @@ bool Animation::_set(const StringName &p_name, const Variant &p_value) {
 
 			} else if (track_get_type(track) == TYPE_VALUE) {
 				ValueTrack *vt = static_cast<ValueTrack *>(tracks[track]);
-				Dictionary d = p_value;
+				Dictionary d = p_value.to<Dictionary>();
 				ERR_FAIL_COND_V(!d.has("times"), false);
 				ERR_FAIL_COND_V(!d.has("values"), false);
 				if (d.has("cont")) {
@@ -301,7 +302,7 @@ bool Animation::_set(const StringName &p_name, const Variant &p_value) {
 					track_remove_key(track, 0); //well shouldn't be set anyway
 				}
 
-				Dictionary d = p_value;
+				Dictionary d = p_value.to<Dictionary>();
 				ERR_FAIL_COND_V(!d.has("times"), false);
 				ERR_FAIL_COND_V(!d.has("values"), false);
 
@@ -332,7 +333,7 @@ bool Animation::_set(const StringName &p_name, const Variant &p_value) {
 				}
 			} else if (track_get_type(track) == TYPE_BEZIER) {
 				BezierTrack *bt = static_cast<BezierTrack *>(tracks[track]);
-				Dictionary d = p_value;
+				Dictionary d = p_value.to<Dictionary>();
 				ERR_FAIL_COND_V(!d.has("times"), false);
 				ERR_FAIL_COND_V(!d.has("points"), false);
 				Vector<real_t> times = d["times"].to<Vector<real_t>>();
@@ -376,7 +377,7 @@ bool Animation::_set(const StringName &p_name, const Variant &p_value) {
 				return true;
 			} else if (track_get_type(track) == TYPE_AUDIO) {
 				AudioTrack *ad = static_cast<AudioTrack *>(tracks[track]);
-				Dictionary d = p_value;
+				Dictionary d = p_value.to<Dictionary>();
 				ERR_FAIL_COND_V(!d.has("times"), false);
 				ERR_FAIL_COND_V(!d.has("clips"), false);
 
@@ -393,7 +394,7 @@ bool Animation::_set(const StringName &p_name, const Variant &p_value) {
 					ad->values.clear();
 
 					for (int i = 0; i < valcount; i++) {
-						Dictionary d2 = clips[i];
+						Dictionary d2 = clips[i].to<Dictionary>();
 						if (!d2.has("start_offset")) {
 							continue;
 						}
@@ -417,7 +418,7 @@ bool Animation::_set(const StringName &p_name, const Variant &p_value) {
 				return true;
 			} else if (track_get_type(track) == TYPE_ANIMATION) {
 				AnimationTrack *an = static_cast<AnimationTrack *>(tracks[track]);
-				Dictionary d = p_value;
+				Dictionary d = p_value.to<Dictionary>();
 				ERR_FAIL_COND_V(!d.has("times"), false);
 				ERR_FAIL_COND_V(!d.has("clips"), false);
 
@@ -1762,7 +1763,7 @@ int Animation::track_insert_key(int p_track, double p_time, const Variant &p_key
 
 			ERR_FAIL_COND_V(p_key.get_type() != Variant::DICTIONARY, -1);
 
-			Dictionary d = p_key;
+			Dictionary d = p_key.to<Dictionary>();
 			ERR_FAIL_COND_V(!d.has("method") || !d["method"].is_string(), -1);
 			ERR_FAIL_COND_V(!d.has("args") || !d["args"].is_array(), -1);
 
@@ -1803,7 +1804,7 @@ int Animation::track_insert_key(int p_track, double p_time, const Variant &p_key
 		case TYPE_AUDIO: {
 			AudioTrack *at = static_cast<AudioTrack *>(t);
 
-			Dictionary k = p_key;
+			Dictionary k = p_key.to<Dictionary>();
 			ERR_FAIL_COND_V(!k.has("start_offset"), -1);
 			ERR_FAIL_COND_V(!k.has("end_offset"), -1);
 			ERR_FAIL_COND_V(!k.has("stream"), -1);
@@ -2294,7 +2295,7 @@ void Animation::track_set_key_value(int p_track, int p_key_idx, const Variant &p
 			MethodTrack *mt = static_cast<MethodTrack *>(t);
 			ERR_FAIL_UNSIGNED_INDEX((uint32_t)p_key_idx, mt->methods.size());
 
-			Dictionary d = p_value;
+			Dictionary d = p_value.to<Dictionary>();
 
 			if (d.has("method")) {
 				mt->methods[p_key_idx].method = d["method"];
@@ -2322,7 +2323,7 @@ void Animation::track_set_key_value(int p_track, int p_key_idx, const Variant &p
 			AudioTrack *at = static_cast<AudioTrack *>(t);
 			ERR_FAIL_UNSIGNED_INDEX((uint32_t)p_key_idx, at->values.size());
 
-			Dictionary k = p_value;
+			Dictionary k = p_value.to<Dictionary>();
 			ERR_FAIL_COND(!k.has("start_offset"));
 			ERR_FAIL_COND(!k.has("end_offset"));
 			ERR_FAIL_COND(!k.has("stream"));

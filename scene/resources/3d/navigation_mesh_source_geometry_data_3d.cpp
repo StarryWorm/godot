@@ -277,7 +277,7 @@ void NavigationMeshSourceGeometryData3D::set_projected_obstructions(const Array 
 	clear_projected_obstructions();
 
 	for (int i = 0; i < p_array.size(); i++) {
-		Dictionary data = p_array[i];
+		Dictionary data = p_array[i].to<Dictionary>();
 		ERR_FAIL_COND(!data.has("version"));
 
 		uint32_t po_version = data["version"];

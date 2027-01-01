@@ -109,7 +109,7 @@ void EditorImportPlugin::get_import_options(const String &p_path, List<ResourceI
 	TypedArray<Dictionary> options;
 	GDVIRTUAL_CALL(_get_import_options, p_path, p_preset, options);
 	for (int i = 0; i < options.size(); i++) {
-		Dictionary d = options[i];
+		Dictionary d = options[i].to<Dictionary>();
 		ERR_FAIL_COND(!d.has_all(needed));
 		String name = d["name"];
 		Variant default_value = d["default_value"];

@@ -1083,7 +1083,7 @@ Variant ColorPicker::_get_drag_data_fw(const Point2 &p_point, Control *p_from_co
 }
 
 bool ColorPicker::_can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from_control) const {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (!d.has("type") || String(d["type"]) != "color_preset") {
 		return false;
 	}
@@ -1091,7 +1091,7 @@ bool ColorPicker::_can_drop_data_fw(const Point2 &p_point, const Variant &p_data
 }
 
 void ColorPicker::_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from_control) {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (!d.has("type")) {
 		return;
 	}

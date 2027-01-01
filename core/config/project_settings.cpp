@@ -1460,7 +1460,7 @@ void ProjectSettings::refresh_global_class_list() {
 
 	Array mounted_global_class_list = cf->get_value("", "list", Array()).to<Array>();
 	for (const Variant &new_entry_variant : mounted_global_class_list) {
-		Dictionary new_entry = new_entry_variant;
+		Dictionary new_entry = new_entry_variant.to<Dictionary>();
 		if (!new_entry.has("class") || !new_entry.has("language") || !new_entry.has("path") || !new_entry.has("base") || !new_entry.has("is_abstract") || !new_entry.has("is_tool")) {
 			continue;
 		}
@@ -1469,7 +1469,7 @@ void ProjectSettings::refresh_global_class_list() {
 
 		bool found = false;
 		for (Variant &v : global_class_list) {
-			Dictionary existing_entry = v;
+			Dictionary existing_entry = v.to<Dictionary>();
 			if (existing_entry["class"].to<StringName>() == new_class_name) {
 				if (existing_entry["path"] != new_class_path) {
 					WARN_PRINT(vformat("A mounted resource pack moved global class '%s' from path '%s' to '%s'. This is not supported and might lead to issues.", new_entry["class"], existing_entry["path"], new_class_path));

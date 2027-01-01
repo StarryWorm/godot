@@ -59,11 +59,11 @@ Error GLTFDocumentExtensionTextureWebP::parse_texture_json(Ref<GLTFState> p_stat
 	if (!p_texture_json.has("extensions")) {
 		return OK;
 	}
-	const Dictionary &extensions = p_texture_json["extensions"];
+	const Dictionary &extensions = p_texture_json["extensions"].to<Dictionary>();
 	if (!extensions.has("EXT_texture_webp")) {
 		return OK;
 	}
-	const Dictionary &texture_webp = extensions["EXT_texture_webp"];
+	const Dictionary &texture_webp = extensions["EXT_texture_webp"].to<Dictionary>();
 	ERR_FAIL_COND_V(!texture_webp.has("source"), ERR_PARSE_ERROR);
 	r_gltf_texture->set_src_image(texture_webp["source"]);
 	return OK;

@@ -287,7 +287,7 @@ Ref<GLTFPhysicsShape> GLTFPhysicsShape::from_dictionary(const Dictionary &p_dict
 	}
 	Dictionary properties;
 	if (p_dictionary.has(declared_shape_type)) {
-		properties = p_dictionary[declared_shape_type];
+		properties = p_dictionary[declared_shape_type].to<Dictionary>();
 	} else {
 		properties = p_dictionary;
 	}

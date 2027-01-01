@@ -336,8 +336,8 @@ void DynamicFontImportSettingsDialog::_change_text_opts() {
 	Ref<FontVariation> font_main_text;
 	font_main_text.instantiate();
 	font_main_text->set_base_font(font_main);
-	font_main_text->set_opentype_features(text_settings_data->get("opentype_features"));
-	font_main_text->set_variation_opentype(import_variation_data->get("variation_opentype"));
+	font_main_text->set_opentype_features(text_settings_data->get("opentype_features").to<Dictionary>());
+	font_main_text->set_variation_opentype(import_variation_data->get("variation_opentype").to<Dictionary>());
 	font_main_text->set_variation_embolden(import_variation_data->get("variation_embolden"));
 	font_main_text->set_variation_face_index(import_variation_data->get("variation_face_index"));
 	font_main_text->set_variation_transform(import_variation_data->get("variation_transform"));
@@ -394,7 +394,7 @@ void DynamicFontImportSettingsDialog::_glyph_text_selected() {
 	}
 	RID text_rid = TS->create_shaped_text();
 	if (text_rid.is_valid()) {
-		TS->shaped_text_add_string(text_rid, text_edit->get_text(), font_main->get_rids(), 16, text_settings_data->get("opentype_features"), text_settings_data->get("language"));
+		TS->shaped_text_add_string(text_rid, text_edit->get_text(), font_main->get_rids(), 16, text_settings_data->get("opentype_features").to<Dictionary>(), text_settings_data->get("language"));
 		TS->shaped_text_shape(text_rid);
 		const Glyph *gl = TS->shaped_text_get_glyphs(text_rid);
 		const int gl_size = TS->shaped_text_get_glyph_count(text_rid);
@@ -880,9 +880,9 @@ void DynamicFontImportSettingsDialog::open_settings(const String &p_path) {
 			if (key == "preload") {
 				Array preload_configurations = config->get_value("params", key).to<Array>();
 				for (int i = 0; i < preload_configurations.size(); i++) {
-					Dictionary preload_config = preload_configurations[i];
+					Dictionary preload_config = preload_configurations[i].to<Dictionary>();
 
-					Dictionary variation = preload_config.has("variation_opentype") ? preload_config["variation_opentype"].operator Dictionary() : Dictionary();
+					Dictionary variation = preload_config.has("variation_opentype") ? preload_config["variation_opentype"].to<Dictionary>() : Dictionary();
 					double embolden = preload_config.has("variation_embolden") ? preload_config["variation_embolden"].operator double() : 0;
 					int face_index = preload_config.has("variation_face_index") ? preload_config["variation_face_index"].operator int() : 0;
 					Transform2D transform = preload_config.has("variation_transform") ? preload_config["variation_transform"].operator Transform2D() : Transform2D();

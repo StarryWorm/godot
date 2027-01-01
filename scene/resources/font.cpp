@@ -1205,7 +1205,7 @@ bool FontFile::_set(const StringName &p_name, const Variant &p_value) {
 	} else if (tokens.size() >= 3 && tokens[0] == "cache") {
 		int cache_index = tokens[1].to_int();
 		if (tokens.size() == 3 && tokens[2] == "variation_coordinates") {
-			set_variation_coordinates(cache_index, p_value);
+			set_variation_coordinates(cache_index, p_value.to<Dictionary>());
 			return true;
 		} else if (tokens.size() == 3 && tokens[2] == "embolden") {
 			set_embolden(cache_index, p_value);

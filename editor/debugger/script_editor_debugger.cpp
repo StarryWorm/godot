@@ -1263,7 +1263,7 @@ void ScriptEditorDebugger::_clear_execution() {
 		return;
 	}
 
-	Dictionary d = ti->get_metadata(0);
+	Dictionary d = ti->get_metadata(0).to<Dictionary>();
 
 	stack_script = ResourceLoader::load(d["file"]);
 	emit_signal(SNAME("clear_execution"), stack_script);
@@ -1597,7 +1597,7 @@ String ScriptEditorDebugger::get_stack_script_file() const {
 	if (!ti) {
 		return "";
 	}
-	Dictionary d = ti->get_metadata(0);
+	Dictionary d = ti->get_metadata(0).to<Dictionary>();
 	return d["file"];
 }
 
@@ -1606,7 +1606,7 @@ int ScriptEditorDebugger::get_stack_script_line() const {
 	if (!ti) {
 		return -1;
 	}
-	Dictionary d = ti->get_metadata(0);
+	Dictionary d = ti->get_metadata(0).to<Dictionary>();
 	return d["line"];
 }
 
@@ -1615,7 +1615,7 @@ int ScriptEditorDebugger::get_stack_script_frame() const {
 	if (!ti) {
 		return -1;
 	}
-	Dictionary d = ti->get_metadata(0);
+	Dictionary d = ti->get_metadata(0).to<Dictionary>();
 	return d["frame"];
 }
 

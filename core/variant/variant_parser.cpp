@@ -2050,7 +2050,7 @@ Error VariantWriter::write(const Variant &p_variant, StoreStringFunc p_store_str
 		} break;
 
 		case Variant::DICTIONARY: {
-			Dictionary dict = p_variant;
+			Dictionary dict = p_variant.to<Dictionary>();
 
 			if (dict.is_typed()) {
 				p_store_string_func(p_store_string_ud, "Dictionary[");

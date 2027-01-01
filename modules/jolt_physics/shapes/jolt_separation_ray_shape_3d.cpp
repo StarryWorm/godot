@@ -53,7 +53,7 @@ Variant JoltSeparationRayShape3D::get_data() const {
 void JoltSeparationRayShape3D::set_data(const Variant &p_data) {
 	ERR_FAIL_COND(p_data.get_type() != Variant::DICTIONARY);
 
-	const Dictionary data = p_data;
+	const Dictionary data = p_data.to<Dictionary>();
 
 	const Variant maybe_length = data.get("length", Variant());
 	ERR_FAIL_COND(maybe_length.get_type() != Variant::FLOAT);

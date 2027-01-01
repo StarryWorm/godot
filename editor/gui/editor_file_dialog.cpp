@@ -54,7 +54,7 @@ void EditorFileDialog::_item_menu_id_pressed(int p_option) {
 			add_child(dependency_remove_dialog);
 		}
 
-		const Dictionary meta = get_file_item_list()->get_item_metadata(selected[0]);
+		const Dictionary meta = get_file_item_list()->get_item_metadata(selected[0]).to<Dictionary>();
 		const String delete_path = dir_access->get_current_dir().path_join(meta["name"]);
 
 		if (meta["dir"]) {

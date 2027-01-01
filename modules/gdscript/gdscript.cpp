@@ -1738,7 +1738,7 @@ void GDScriptInstance::validate_property(PropertyInfo &p_property) const {
 				Callable::CallError err;
 				E->value->call(const_cast<GDScriptInstance *>(this), args, 1, err);
 				if (err.error == Callable::CallError::CALL_OK) {
-					p_property = PropertyInfo::from_dict(property);
+					p_property = PropertyInfo::from_dict(property.to<Dictionary>());
 					return;
 				}
 			}
@@ -1823,7 +1823,7 @@ void GDScriptInstance::get_property_list(List<PropertyInfo> *r_properties) const
 #endif // DISABLE_DEPRECATED
 
 					for (int i = 0; i < arr.size(); i++) {
-						Dictionary d = arr[i];
+						Dictionary d = arr[i].to<Dictionary>();
 						ERR_CONTINUE(!d.has("name"));
 						ERR_CONTINUE(!d.has("type"));
 

@@ -2227,7 +2227,7 @@ bool SceneTreeDock::_check_node_path_recursive(Node *p_root_node, Variant &r_var
 		} break;
 
 		case Variant::DICTIONARY: {
-			Dictionary d = r_variant;
+			Dictionary d = r_variant.to<Dictionary>();
 			bool updated = false;
 			for (int i = 0; i < d.size(); i++) {
 				Variant value = d.get_value_at_index(i);

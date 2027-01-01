@@ -256,7 +256,7 @@ Ref<GLTFPhysicsBody> GLTFPhysicsBody::from_dictionary(const Dictionary &p_dictio
 	physics_body.instantiate();
 	Dictionary motion;
 	if (p_dictionary.has("motion")) {
-		motion = p_dictionary["motion"];
+		motion = p_dictionary["motion"].to<Dictionary>();
 #ifndef DISABLE_DEPRECATED
 	} else {
 		motion = p_dictionary;

@@ -335,7 +335,7 @@ void InputMap::load_from_project_settings() {
 
 		String name = pi.name.substr(pi.name.find_char('/') + 1);
 
-		Dictionary action = GLOBAL_GET(pi.name);
+		Dictionary action = GLOBAL_GET(pi.name).to<Dictionary>();
 
 		if (!action.has("events")) {
 			continue;

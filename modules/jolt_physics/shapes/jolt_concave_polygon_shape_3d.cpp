@@ -104,7 +104,7 @@ Variant JoltConcavePolygonShape3D::get_data() const {
 void JoltConcavePolygonShape3D::set_data(const Variant &p_data) {
 	ERR_FAIL_COND(p_data.get_type() != Variant::DICTIONARY);
 
-	const Dictionary data = p_data;
+	const Dictionary data = p_data.to<Dictionary>();
 
 	const Variant maybe_faces = data.get("faces", Variant());
 	ERR_FAIL_COND(maybe_faces.get_type() != Variant::PACKED_VECTOR3_ARRAY);

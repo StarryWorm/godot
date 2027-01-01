@@ -418,7 +418,7 @@ void EditorResourcePreview::_read_preview_cache(Ref<FileAccess> p_file, int *r_t
 	*r_has_small_texture = p_file->get_line().to_int();
 	*r_modified_time = p_file->get_line().to_int();
 	*r_hash = p_file->get_line();
-	*r_metadata = VariantUtilityFunctions::str_to_var(p_file->get_line());
+	*r_metadata = VariantUtilityFunctions::str_to_var(p_file->get_line()).to<Dictionary>();
 	*r_outdated = p_file->get_line().to_int() < CURRENT_METADATA_VERSION;
 }
 

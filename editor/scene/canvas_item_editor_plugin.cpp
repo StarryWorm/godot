@@ -4942,7 +4942,7 @@ bool CanvasItemEditorViewport::can_drop_data(const Point2 &p_point, const Varian
 		tooltip_panel->hide();
 		return false;
 	}
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (!d.has("type") || (String(d["type"]) != "files")) {
 		tooltip_panel->hide();
 		return false;
@@ -5100,7 +5100,7 @@ void CanvasItemEditorViewport::drop_data(const Point2 &p_point, const Variant &p
 	bool is_alt = Input::get_singleton()->is_key_pressed(Key::ALT);
 
 	selected_files.clear();
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (d.has("type") && String(d["type"]) == "files") {
 		selected_files = d["files"].to<Vector<String>>();
 	}

@@ -46,7 +46,7 @@ constexpr char GENERIC_PREFIX[] = "Unknown OpenXR Runtime";
 void OpenXRSelectRuntime::_update_items() {
 	Ref<DirAccess> da = DirAccess::create(DirAccess::ACCESS_FILESYSTEM);
 	OS *os = OS::get_singleton();
-	Dictionary runtimes = EDITOR_GET("xr/openxr/runtime_paths");
+	Dictionary runtimes = EDITOR_GET("xr/openxr/runtime_paths").to<Dictionary>();
 
 	int current_runtime = 0;
 	int index = 0;
@@ -118,11 +118,11 @@ String OpenXRSelectRuntime::_try_and_get_runtime_name(const String &p_config_fil
 
 	// Attempt to get a valid runtime name from the json file
 	String file_contents = FileAccess::get_file_as_string(p_config_file);
-	Dictionary root_node = JSON::parse_string(file_contents);
+	Dictionary root_node = JSON::parse_string(file_contents).to<Dictionary>();
 	if (!root_node.has("runtime")) {
 		return "";
 	}
-	Dictionary api_layer = root_node["runtime"];
+	Dictionary api_layer = root_node["runtime"].to<Dictionary>();
 	if (!api_layer.has("name") || api_layer["name"].get_type() != Variant::STRING) {
 		return "";
 	}

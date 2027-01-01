@@ -77,15 +77,15 @@ void SceneRPCInterface::_parse_rpc_config(const Variant &p_config, bool p_for_no
 		return;
 	}
 	ERR_FAIL_COND(p_config.get_type() != Variant::DICTIONARY);
-	const Dictionary config = p_config;
+	const Dictionary config = p_config.to<Dictionary>();
 	Array names = config.keys();
 	names.sort_custom(callable_mp_static(&StringLikeVariantOrder::compare)); // Ensure ID order
 	for (int i = 0; i < names.size(); i++) {
 		ERR_CONTINUE(!names[i].is_string());
 		String name = names[i].operator String();
 		ERR_CONTINUE(config[name].get_type() != Variant::DICTIONARY);
-		ERR_CONTINUE(!config[name].operator Dictionary().has("rpc_mode"));
-		Dictionary dict = config[name];
+		ERR_CONTINUE(!config[name].to<Dictionary>().has("rpc_mode"));
+		Dictionary dict = config[name].to<Dictionary>();
 		// Default values should match GDScript `@rpc` annotation registration and `rpc_annotation()`.
 		RPCConfig cfg;
 		cfg.name = name;

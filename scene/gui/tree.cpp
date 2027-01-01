@@ -5317,7 +5317,7 @@ void Tree::_notification(int p_what) {
 		case NOTIFICATION_DRAG_BEGIN: {
 			single_select_defer = nullptr;
 			if (theme_cache.scroll_speed > 0) {
-				const Dictionary drag_data = get_viewport()->gui_get_drag_data();
+				const Dictionary drag_data = get_viewport()->gui_get_drag_data().to<Dictionary>();
 				// Enable scrolling, unless dragging a tab.
 				if (drag_data.get("type", "").operator String() != "tab") {
 					scrolling = true;

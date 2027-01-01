@@ -83,7 +83,7 @@ bool EditorAssetInstaller::_fix_conflicted_indeterminate_state(TreeItem *p_item,
 	TreeItem *child_item = p_item->get_first_child();
 	while (child_item) {
 		has_conflict_child |= _fix_conflicted_indeterminate_state(child_item, p_column);
-		Dictionary child_meta = child_item->get_metadata(p_column);
+		Dictionary child_meta = child_item->get_metadata(p_column).to<Dictionary>();
 		bool child_conflict = child_meta.get("is_conflict", false);
 		if (child_conflict) {
 			child_item->set_checked(p_column, false);
@@ -256,7 +256,7 @@ void EditorAssetInstaller::_update_source_tree() {
 
 	for (const KeyValue<String, TreeItem *> &E : file_item_map) {
 		TreeItem *ti = E.value;
-		Dictionary item_meta = ti->get_metadata(0);
+		Dictionary item_meta = ti->get_metadata(0).to<Dictionary>();
 		if ((bool)item_meta.get("is_dir", false)) {
 			continue;
 		}
@@ -548,7 +548,7 @@ void EditorAssetInstaller::_install_asset() {
 
 		String target_path = target_dir_path.path_join(E->value);
 
-		Dictionary asset_meta = file_item_map[source_name]->get_metadata(0);
+		Dictionary asset_meta = file_item_map[source_name]->get_metadata(0).to<Dictionary>();
 		bool is_dir = asset_meta.get("is_dir", false);
 		if (is_dir) {
 			if (target_path.ends_with("/")) {

@@ -205,8 +205,8 @@ public:
 					_verify_deep_copied_variants(arr_a[i], arr_b[i]);
 				}
 			} else if (p_a.get_type() == Variant::DICTIONARY) {
-				const Dictionary &dict_a = p_a;
-				const Dictionary &dict_b = p_b;
+				const Dictionary &dict_a = p_a.to<Dictionary>();
+				const Dictionary &dict_b = p_b.to<Dictionary>();
 				CHECK(!dict_a.is_same_instance(dict_b));
 				CHECK(dict_a.size() == dict_b.size());
 				for (int i = 0; i < dict_a.size(); i++) {
@@ -522,8 +522,8 @@ TEST_CASE("[Resource] Duplication") {
 		}
 
 		// Ensure all the usages are of the same resource.
-		CHECK(((Dictionary)dupe_a[1]).get_key_at_index(0) == dupe_res);
-		CHECK(((Dictionary)dupe_a[1]).get_value_at_index(0) == dupe_res);
+		CHECK(dupe_a[1].to<Dictionary>().get_key_at_index(0) == dupe_res);
+		CHECK(dupe_a[1].to<Dictionary>().get_value_at_index(0) == dupe_res);
 	}
 }
 

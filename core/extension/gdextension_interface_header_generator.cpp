@@ -78,7 +78,7 @@ void GDExtensionInterfaceHeaderGenerator::generate_gdextension_interface_header(
 	Error err = json->parse(json_string);
 	ERR_FAIL_COND(err);
 
-	Dictionary data = json->get_data();
+	Dictionary data = json->get_data().to<Dictionary>();
 	ERR_FAIL_COND(data.is_empty());
 
 	fa->store_string(FILE_HEADER);
@@ -91,7 +91,8 @@ void GDExtensionInterfaceHeaderGenerator::generate_gdextension_interface_header(
 	fa->store_string(INTRO);
 
 	Array types = data["types"].to<Array>();
-	for (Dictionary type_dict : types) {
+	for (Variant type_variant : types) {
+		Dictionary type_dict = type_variant.to<Dictionary>();
 		if (type_dict.has("description")) {
 			write_doc(fa, type_dict["description"].to<Array>());
 		}
@@ -112,7 +113,7 @@ void GDExtensionInterfaceHeaderGenerator::generate_gdextension_interface_header(
 
 	Array interfaces = data["interface"].to<Array>();
 	for (const Variant &interface : interfaces) {
-		write_interface(fa, interface);
+		write_interface(fa, interface.to<Dictionary>());
 	}
 
 	fa->store_string(OUTRO);
@@ -151,7 +152,8 @@ void GDExtensionInterfaceHeaderGenerator::write_simple_type(const Ref<FileAccess
 void GDExtensionInterfaceHeaderGenerator::write_enum_type(const Ref<FileAccess> &p_fa, const Dictionary &p_enum) {
 	p_fa->store_string("typedef enum {\n");
 	Array values = p_enum["values"].to<Array>();
-	for (Dictionary value_dict : values) {
+	for (Variant value_variant : values) {
+		Dictionary value_dict = value_variant.to<Dictionary>();
 		if (value_dict.has("description")) {
 			write_doc(p_fa, value_dict["description"].to<Array>(), "\t");
 		}
@@ -165,7 +167,7 @@ void GDExtensionInterfaceHeaderGenerator::write_function_type(const Ref<FileAcce
 	String name_and_args = vformat("(*%s)(%s)", p_func["name"], args_text);
 	String return_type;
 	if (p_func.has("return_value")) {
-		Dictionary ret = p_func["return_value"];
+		Dictionary ret = p_func["return_value"].to<Dictionary>();
 		return_type = ret["type"];
 	} else {
 		return_type = "void";
@@ -176,7 +178,8 @@ void GDExtensionInterfaceHeaderGenerator::write_function_type(const Ref<FileAcce
 void GDExtensionInterfaceHeaderGenerator::write_struct_type(const Ref<FileAccess> &p_fa, const Dictionary &p_struct) {
 	p_fa->store_string("typedef struct {\n");
 	Array members = p_struct["members"].to<Array>();
-	for (Dictionary member_dict : members) {
+	for (Variant member_variant : members) {
+		Dictionary member_dict = member_variant.to<Dictionary>();
 		if (member_dict.has("description")) {
 			write_doc(p_fa, member_dict["description"].to<Array>(), "\t");
 		}
@@ -218,12 +221,13 @@ String GDExtensionInterfaceHeaderGenerator::make_deprecated_comment_for_type(con
 	if (!p_type.has("deprecated")) {
 		return "";
 	}
-	return vformat(" /* %s */", make_deprecated_message(p_type["deprecated"]));
+	return vformat(" /* %s */", make_deprecated_message(p_type["deprecated"].to<Dictionary>()));
 }
 
 String GDExtensionInterfaceHeaderGenerator::make_args_text(const Array &p_args) {
 	Vector<String> combined;
-	for (Dictionary arg_dict : p_args) {
+	for (Variant arg_variant : p_args) {
+		Dictionary arg_dict = arg_variant.to<Dictionary>();
 		combined.push_back(format_type_and_name(arg_dict["type"], arg_dict.get("name", String())));
 	}
 	return String(", ").join(combined);
@@ -236,7 +240,7 @@ void GDExtensionInterfaceHeaderGenerator::write_interface(const Ref<FileAccess> 
 	doc.push_back(String("@since ") + (String)p_interface["since"]);
 
 	if (p_interface.has("deprecated")) {
-		doc.push_back(String("@deprecated ") + make_deprecated_message(p_interface["deprecated"]));
+		doc.push_back(String("@deprecated ") + make_deprecated_message(p_interface["deprecated"].to<Dictionary>()));
 	}
 
 	Array orig_doc = p_interface["description"].to<Array>();
@@ -252,7 +256,8 @@ void GDExtensionInterfaceHeaderGenerator::write_interface(const Ref<FileAccess> 
 		Array args = p_interface["arguments"].to<Array>();
 		if (args.size() > 0) {
 			doc.push_back("");
-			for (Dictionary arg_dict : args) {
+			for (Variant arg_variant : args) {
+				Dictionary arg_dict = arg_variant.to<Dictionary>();
 				String arg_string = String("@param ") + (String)arg_dict["name"];
 				if (arg_dict.has("description")) {
 					Array arg_doc = arg_dict["description"].to<Array>();
@@ -266,7 +271,7 @@ void GDExtensionInterfaceHeaderGenerator::write_interface(const Ref<FileAccess> 
 	}
 
 	if (p_interface.has("return_value")) {
-		Dictionary ret = p_interface["return_value"];
+		Dictionary ret = p_interface["return_value"].to<Dictionary>();
 		String ret_string = String("@return");
 		if (ret.has("description")) {
 			Array arg_doc = ret["description"].to<Array>();

@@ -144,7 +144,7 @@ void ActionMapEditor::_action_edited() {
 	} else if (action_tree->get_selected_column() == 1) {
 		// Deadzone Edited
 		String name = ti->get_meta("__name");
-		Dictionary old_action = ti->get_meta("__action");
+		Dictionary old_action = ti->get_meta("__action").to<Dictionary>();
 		Dictionary new_action = old_action.duplicate();
 		new_action["deadzone"] = ti->get_range(1);
 
@@ -167,7 +167,7 @@ void ActionMapEditor::_tree_button_pressed(Object *p_item, int p_column, int p_i
 
 	switch (option) {
 		case ActionMapEditor::BUTTON_ADD_EVENT: {
-			current_action = item->get_meta("__action");
+			current_action = item->get_meta("__action").to<Dictionary>();
 			current_action_name = item->get_meta("__name");
 			current_action_event_index = -1;
 
@@ -175,7 +175,7 @@ void ActionMapEditor::_tree_button_pressed(Object *p_item, int p_column, int p_i
 		} break;
 		case ActionMapEditor::BUTTON_EDIT_EVENT: {
 			// Action and Action name is located on the parent of the event.
-			current_action = item->get_parent()->get_meta("__action");
+			current_action = item->get_parent()->get_meta("__action").to<Dictionary>();
 			current_action_name = item->get_parent()->get_meta("__name");
 
 			current_action_event_index = item->get_meta("__index");
@@ -196,7 +196,7 @@ void ActionMapEditor::_tree_button_pressed(Object *p_item, int p_column, int p_i
 		} break;
 		case ActionMapEditor::BUTTON_REMOVE_EVENT: {
 			// Remove event and send updated action
-			Dictionary action = item->get_parent()->get_meta("__action").duplicate();
+			Dictionary action = item->get_parent()->get_meta("__action").duplicate().to<Dictionary>();
 			String action_name = item->get_parent()->get_meta("__name");
 
 			int event_index = item->get_meta("__index");
@@ -210,7 +210,7 @@ void ActionMapEditor::_tree_button_pressed(Object *p_item, int p_column, int p_i
 		case ActionMapEditor::BUTTON_REVERT_ACTION: {
 			ERR_FAIL_COND_MSG(!item->has_meta("__action_initial"), "Tree Item for action which can be reverted is expected to have meta value with initial value of action.");
 
-			Dictionary action = item->get_meta("__action_initial").duplicate();
+			Dictionary action = item->get_meta("__action_initial").duplicate().to<Dictionary>();
 			String action_name = item->get_meta("__name");
 
 			emit_signal(SNAME("action_edited"), action_name, action);
@@ -286,7 +286,7 @@ Variant ActionMapEditor::get_drag_data_fw(const Point2 &p_point, Control *p_from
 }
 
 bool ActionMapEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (!d.has("input_type")) {
 		return false;
 	}
@@ -325,7 +325,7 @@ void ActionMapEditor::drop_data_fw(const Point2 &p_point, const Variant &p_data,
 
 	bool drop_above = ((p_point == Vector2(Math::INF, Math::INF)) ? action_tree->get_drop_section_at_position(action_tree->get_item_rect(target).position) : action_tree->get_drop_section_at_position(p_point)) == -1;
 
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (d["input_type"] == "action") {
 		// Change action order.
 		String relative_to = target->get_meta("__name");
@@ -338,7 +338,7 @@ void ActionMapEditor::drop_data_fw(const Point2 &p_point, const Variant &p_data,
 		int target_index = target->get_meta("__index");
 
 		// Construct new events array.
-		Dictionary new_action = selected->get_parent()->get_meta("__action");
+		Dictionary new_action = selected->get_parent()->get_meta("__action").to<Dictionary>();
 
 		Array events = new_action["events"].to<Array>();
 		Array new_events;

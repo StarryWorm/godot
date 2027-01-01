@@ -294,7 +294,7 @@ struct GDScriptUtilityFunctionsDefinitions {
 		DEBUG_VALIDATE_ARG_COUNT(1, 1);
 		DEBUG_VALIDATE_ARG_TYPE(0, Variant::DICTIONARY);
 
-		Dictionary d = *p_args[0];
+		Dictionary d = (*p_args[0]).to<Dictionary>();
 
 		VALIDATE_ARG_CUSTOM(0, Variant::DICTIONARY, !d.has("@path"), "Invalid instance dictionary format (missing @path).");
 
@@ -396,7 +396,7 @@ struct GDScriptUtilityFunctionsDefinitions {
 				*r_ret = d.length();
 			} break;
 			case Variant::DICTIONARY: {
-				Dictionary d = *p_args[0];
+				Dictionary d = (*p_args[0]).to<Dictionary>();
 				*r_ret = d.size();
 			} break;
 			case Variant::ARRAY: {

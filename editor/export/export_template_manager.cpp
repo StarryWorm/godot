@@ -121,11 +121,11 @@ void ExportTemplateManager::_mirrors_request_completed(int p_result, int p_respo
 
 	bool mirrors_available = false;
 
-	Dictionary mirror_data = json.get_data();
+	Dictionary mirror_data = json.get_data().to<Dictionary>();
 	if (mirror_data.has("mirrors")) {
 		Array mirrors = mirror_data["mirrors"].to<Array>();
 		for (const Variant &mirror : mirrors) {
-			Dictionary m = mirror;
+			Dictionary m = mirror.to<Dictionary>();
 			ERR_CONTINUE(!m.has("url") || !m.has("name"));
 
 			mirrors_list->add_item(m["name"]);

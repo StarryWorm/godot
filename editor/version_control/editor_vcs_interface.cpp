@@ -71,7 +71,7 @@ List<EditorVCSInterface::StatusFile> EditorVCSInterface::get_modified_files_data
 
 	List<EditorVCSInterface::StatusFile> status_files;
 	for (int i = 0; i < result.size(); i++) {
-		status_files.push_back(_convert_status_file(result[i]));
+		status_files.push_back(_convert_status_file(result[i].to<Dictionary>()));
 	}
 	return status_files;
 }
@@ -116,7 +116,7 @@ List<EditorVCSInterface::DiffFile> EditorVCSInterface::get_diff(const String &p_
 
 	List<DiffFile> diff_files;
 	for (int i = 0; i < result.size(); i++) {
-		diff_files.push_back(_convert_diff_file(result[i]));
+		diff_files.push_back(_convert_diff_file(result[i].to<Dictionary>()));
 	}
 	return diff_files;
 }
@@ -129,7 +129,7 @@ List<EditorVCSInterface::Commit> EditorVCSInterface::get_previous_commits(int p_
 
 	List<EditorVCSInterface::Commit> commits;
 	for (int i = 0; i < result.size(); i++) {
-		commits.push_back(_convert_commit(result[i]));
+		commits.push_back(_convert_commit(result[i].to<Dictionary>()));
 	}
 	return commits;
 }
@@ -195,7 +195,7 @@ List<EditorVCSInterface::DiffHunk> EditorVCSInterface::get_line_diff(const Strin
 
 	List<DiffHunk> diff_hunks;
 	for (int i = 0; i < result.size(); i++) {
-		diff_hunks.push_back(_convert_diff_hunk(result[i]));
+		diff_hunks.push_back(_convert_diff_hunk(result[i].to<Dictionary>()));
 	}
 	return diff_hunks;
 }
@@ -285,7 +285,7 @@ EditorVCSInterface::DiffHunk EditorVCSInterface::_convert_diff_hunk(const Dictio
 	dh.old_start = p_diff_hunk["old_start"];
 	TypedArray<Dictionary> diff_lines = p_diff_hunk["diff_lines"];
 	for (int i = 0; i < diff_lines.size(); i++) {
-		DiffLine dl = _convert_diff_line(diff_lines[i]);
+		DiffLine dl = _convert_diff_line(diff_lines[i].to<Dictionary>());
 		dh.diff_lines.push_back(dl);
 	}
 	return dh;
@@ -297,7 +297,7 @@ EditorVCSInterface::DiffFile EditorVCSInterface::_convert_diff_file(const Dictio
 	df.old_file = p_diff_file["old_file"];
 	TypedArray<Dictionary> diff_hunks = p_diff_file["diff_hunks"];
 	for (int i = 0; i < diff_hunks.size(); i++) {
-		DiffHunk dh = _convert_diff_hunk(diff_hunks[i]);
+		DiffHunk dh = _convert_diff_hunk(diff_hunks[i].to<Dictionary>());
 		df.diff_hunks.push_back(dh);
 	}
 	return df;

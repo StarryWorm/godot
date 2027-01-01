@@ -405,7 +405,7 @@ EditorDebuggerRemoteObjects *EditorDebuggerInspector::set_objects(const Array &p
 }
 
 void EditorDebuggerInspector::add_undo_redo_action(const Array &p_array) {
-	Dictionary states = p_array[1];
+	Dictionary states = p_array[1].to<Dictionary>();
 	ERR_FAIL_COND(states.is_empty());
 
 	Object *obj = InspectorDock::get_inspector_singleton()->get_edited_object();
@@ -422,11 +422,11 @@ void EditorDebuggerInspector::add_undo_redo_action(const Array &p_array) {
 
 	Dictionary undo_state;
 	for (const KeyValue<Variant, Variant> &kv : states) {
-		undo_state[kv.key] = Dictionary(kv.value)["undo"];
+		undo_state[kv.key] = kv.value.to<Dictionary>()["undo"];
 	}
 	Dictionary redo_state;
 	for (const KeyValue<Variant, Variant> &kv : states) {
-		redo_state[kv.key] = Dictionary(kv.value)["redo"];
+		redo_state[kv.key] = kv.value.to<Dictionary>()["redo"];
 	}
 
 	EditorUndoRedoManager *ur = EditorUndoRedoManager::get_singleton();

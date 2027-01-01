@@ -101,7 +101,7 @@
 		if (ce.error != Callable::CallError::CALL_OK) {
 			ERR_PRINT(vformat(RTR("Failed to execute help search callback: %s."), Variant::get_callable_error_text(cb, args, 2, ce)));
 		}
-		Dictionary results = ret;
+		Dictionary results = ret.to<Dictionary>();
 		for (const Variant *E = results.next(); E; E = results.next(E)) {
 			const String &key = *E;
 			const String &value = results[*E];

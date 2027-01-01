@@ -1359,7 +1359,7 @@ Error encode_variant(const Variant &p_variant, uint8_t *p_buffer, int &r_len, bo
 			}
 		} break;
 		case Variant::DICTIONARY: {
-			const Dictionary dict = p_variant;
+			const Dictionary dict = p_variant.to<Dictionary>();
 			_encode_container_type_header(dict.get_key_type(), header, HEADER_DATA_FIELD_TYPED_DICTIONARY_KEY_SHIFT, p_full_objects);
 			_encode_container_type_header(dict.get_value_type(), header, HEADER_DATA_FIELD_TYPED_DICTIONARY_VALUE_SHIFT, p_full_objects);
 		} break;
@@ -1793,7 +1793,7 @@ Error encode_variant(const Variant &p_variant, uint8_t *p_buffer, int &r_len, bo
 			r_len += 8;
 		} break;
 		case Variant::DICTIONARY: {
-			const Dictionary dict = p_variant;
+			const Dictionary dict = p_variant.to<Dictionary>();
 
 			{
 				RETURN_IF_ERROR(_encode_container_type(dict.get_key_type(), buf, r_len, p_full_objects));

@@ -473,7 +473,7 @@ Dictionary ResourceImporterTexture::_load_editor_meta(const String &p_path) cons
 	Ref<FileAccess> f = FileAccess::open(p_path, FileAccess::READ);
 	ERR_FAIL_COND_V_MSG(f.is_null(), Dictionary(), vformat("Missing required editor-specific import metadata for a texture (please reimport it using the 'Import' tab): '%s'", p_path));
 
-	return f->get_var();
+	return f->get_var().to<Dictionary>();
 }
 
 void ResourceImporterTexture::_remap_channels(Ref<Image> &r_image, ChannelRemap p_options[4]) {

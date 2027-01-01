@@ -1060,7 +1060,7 @@ void ImporterMesh::_set_data(const Dictionary &p_data) {
 	if (p_data.has("surfaces")) {
 		Array surface_arr = p_data["surfaces"].to<Array>();
 		for (int i = 0; i < surface_arr.size(); i++) {
-			Dictionary s = surface_arr[i];
+			Dictionary s = surface_arr[i].to<Dictionary>();
 			ERR_CONTINUE(!s.has("primitive"));
 			ERR_CONTINUE(!s.has("arrays"));
 			Mesh::PrimitiveType prim = Mesh::PrimitiveType(int(s["primitive"]));
@@ -1072,7 +1072,7 @@ void ImporterMesh::_set_data(const Dictionary &p_data) {
 				surf_name = s["name"];
 			}
 			if (s.has("lods")) {
-				lods = s["lods"];
+				lods = s["lods"].to<Dictionary>();
 			}
 			Array b_shapes;
 			if (s.has("b_shapes")) {

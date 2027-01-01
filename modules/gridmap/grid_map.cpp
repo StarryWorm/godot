@@ -66,7 +66,7 @@ bool GridMap::_set(const StringName &p_name, const Variant &p_value) {
 	String name = p_name;
 
 	if (name == "data") {
-		Dictionary d = p_value;
+		Dictionary d = p_value.to<Dictionary>();
 
 		if (d.has("cells")) {
 			Vector<int> cells = d["cells"].to<Vector<int>>();
@@ -2003,7 +2003,7 @@ void GridMap::navmesh_parse_source_geometry(const Ref<NavigationMesh> &p_navigat
 					p_source_geometry_data->add_mesh_array(arr, shapes[i]);
 				} break;
 				case PS3DE::SHAPE_CAPSULE: {
-					Dictionary dict = data;
+					Dictionary dict = data.to<Dictionary>();
 					real_t radius = dict["radius"];
 					real_t height = dict["height"];
 					Array arr;
@@ -2012,7 +2012,7 @@ void GridMap::navmesh_parse_source_geometry(const Ref<NavigationMesh> &p_navigat
 					p_source_geometry_data->add_mesh_array(arr, shapes[i]);
 				} break;
 				case PS3DE::SHAPE_CYLINDER: {
-					Dictionary dict = data;
+					Dictionary dict = data.to<Dictionary>();
 					real_t radius = dict["radius"];
 					real_t height = dict["height"];
 					Array arr;
@@ -2041,12 +2041,12 @@ void GridMap::navmesh_parse_source_geometry(const Ref<NavigationMesh> &p_navigat
 					}
 				} break;
 				case PS3DE::SHAPE_CONCAVE_POLYGON: {
-					Dictionary dict = data;
+					Dictionary dict = data.to<Dictionary>();
 					PackedVector3Array faces = Variant(dict["faces"]).to<PackedVector3Array>();
 					p_source_geometry_data->add_faces(faces, shapes[i]);
 				} break;
 				case PS3DE::SHAPE_HEIGHTMAP: {
-					Dictionary dict = data;
+					Dictionary dict = data.to<Dictionary>();
 					///< dict( int:"width", int:"depth",float:"cell_size", float_array:"heights"
 					int heightmap_depth = dict["depth"];
 					int heightmap_width = dict["width"];

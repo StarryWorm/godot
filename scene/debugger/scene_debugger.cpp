@@ -240,10 +240,10 @@ Error SceneDebugger::_msg_inspect_objects(const Array &p_args) {
 
 Error SceneDebugger::_msg_change_canvas_item_states(const Array &p_args) {
 	ERR_FAIL_COND_V(p_args.size() != 1, ERR_INVALID_DATA);
-	for (KeyValue kv : (Dictionary)p_args[0]) {
+	for (KeyValue kv : p_args[0].to<Dictionary>()) {
 		CanvasItem *ci = ObjectDB::get_instance<CanvasItem>(kv.key);
 		if (ci) {
-			ci->_edit_set_state(kv.value);
+			ci->_edit_set_state(kv.value.to<Dictionary>());
 		}
 	}
 	return OK;
@@ -386,7 +386,7 @@ Error SceneDebugger::_msg_reload_cached_files(const Array &p_args) {
 
 Error SceneDebugger::_msg_setup_embedded_shortcuts(const Array &p_args) {
 	ERR_FAIL_COND_V(p_args.is_empty() || p_args[0].get_type() != Variant::DICTIONARY, ERR_INVALID_DATA);
-	Dictionary dict = p_args[0];
+	Dictionary dict = p_args[0].to<Dictionary>();
 	LocalVector<Variant> keys = dict.get_key_list();
 
 	for (const Variant &key : keys) {
@@ -519,7 +519,7 @@ Error SceneDebugger::_msg_live_reparent_node(const Array &p_args) {
 
 Error SceneDebugger::_msg_runtime_node_select_setup(const Array &p_args) {
 	ERR_FAIL_COND_V(p_args.is_empty() || p_args[0].get_type() != Variant::DICTIONARY, ERR_INVALID_DATA);
-	RuntimeNodeSelect::get_singleton()->_setup(p_args[0]);
+	RuntimeNodeSelect::get_singleton()->_setup(p_args[0].to<Dictionary>());
 	return OK;
 }
 

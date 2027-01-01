@@ -686,7 +686,7 @@ void DisplayServerWindows::_thread_fd_monitor(void *p_ud) {
 		hr = pfd->QueryInterface(IID_PPV_ARGS(&pfdc));
 
 		for (int i = 0; i < fd->options.size(); i++) {
-			const Dictionary &item = fd->options[i];
+			const Dictionary &item = fd->options[i].to<Dictionary>();
 			if (!item.has("name") || !item.has("values") || !item.has("default")) {
 				continue;
 			}
@@ -8511,7 +8511,7 @@ DisplayServerWindows::DisplayServerWindows(const String &p_rendering_driver, Dis
 		Vector2i device_id = Vector2i(-1, -1);
 		Array device_list = GLOBAL_GET("rendering/gl_compatibility/force_angle_on_devices").to<Array>();
 		for (int i = 0; i < device_list.size(); i++) {
-			const Dictionary &device = device_list[i];
+			const Dictionary &device = device_list[i].to<Dictionary>();
 			if (device.has("vendor") && device.has("name")) {
 				const String &vendor = device["vendor"];
 				const String &name = device["name"];

@@ -6185,7 +6185,7 @@ bool Node3DEditorViewport::can_drop_data_fw(const Point2 &p_point, const Variant
 	}
 	preview_node_viewport_pos = p_point;
 
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (!d.has("type") || String(d["type"]) != "files") {
 		tooltip_panel->hide();
 		return false;
@@ -6376,7 +6376,7 @@ void Node3DEditorViewport::drop_data_fw(const Point2 &p_point, const Variant &p_
 	bool is_alt = Input::get_singleton()->is_key_pressed(Key::ALT);
 
 	selected_files.clear();
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (d.has("type") && String(d["type"]) == "files") {
 		selected_files = d["files"].to<Vector<String>>();
 	}

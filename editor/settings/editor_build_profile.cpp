@@ -579,7 +579,7 @@ Error EditorBuildProfile::load_from_file(const String &p_path) {
 		return ERR_PARSE_ERROR;
 	}
 
-	Dictionary data = json.get_data();
+	Dictionary data = json.get_data().to<Dictionary>();
 
 	if (!data.has("type") || String(data["type"]) != "build_profile") {
 		ERR_PRINT("Error parsing '" + p_path + "', it's not a build profile.");
@@ -600,7 +600,7 @@ Error EditorBuildProfile::load_from_file(const String &p_path) {
 	}
 
 	if (data.has("disabled_build_options")) {
-		Dictionary disabled_build_options_arr = data["disabled_build_options"];
+		Dictionary disabled_build_options_arr = data["disabled_build_options"].to<Dictionary>();
 
 		for (const KeyValue<Variant, Variant> &kv : disabled_build_options_arr) {
 			String key = kv.key;

@@ -66,21 +66,21 @@ void GDScriptTextDocument::_bind_methods() {
 }
 
 void GDScriptTextDocument::didOpen(const Variant &p_param) {
-	GDScriptLanguageProtocol::get_singleton()->lsp_did_open(p_param);
+	GDScriptLanguageProtocol::get_singleton()->lsp_did_open(p_param.to<Dictionary>());
 }
 
 void GDScriptTextDocument::didChange(const Variant &p_param) {
-	GDScriptLanguageProtocol::get_singleton()->lsp_did_change(p_param);
+	GDScriptLanguageProtocol::get_singleton()->lsp_did_change(p_param.to<Dictionary>());
 }
 
 void GDScriptTextDocument::didClose(const Variant &p_param) {
-	GDScriptLanguageProtocol::get_singleton()->lsp_did_close(p_param);
+	GDScriptLanguageProtocol::get_singleton()->lsp_did_close(p_param.to<Dictionary>());
 }
 
 void GDScriptTextDocument::willSaveWaitUntil(const Variant &p_param) {
-	Dictionary dict = p_param;
+	Dictionary dict = p_param.to<Dictionary>();
 	LSP::TextDocumentIdentifier doc;
-	doc.load(dict["textDocument"]);
+	doc.load(dict["textDocument"].to<Dictionary>());
 
 	String path = GDScriptLanguageProtocol::get_singleton()->get_workspace()->get_file_path(doc.uri);
 	Ref<Script> scr = ResourceLoader::load(path);
@@ -90,9 +90,9 @@ void GDScriptTextDocument::willSaveWaitUntil(const Variant &p_param) {
 }
 
 void GDScriptTextDocument::didSave(const Variant &p_param) {
-	Dictionary dict = p_param;
+	Dictionary dict = p_param.to<Dictionary>();
 	LSP::TextDocumentIdentifier doc;
-	doc.load(dict["textDocument"]);
+	doc.load(dict["textDocument"].to<Dictionary>());
 
 	String path = GDScriptLanguageProtocol::get_singleton()->get_workspace()->get_file_path(doc.uri);
 	Ref<GDScript> scr = ResourceLoader::load(path);
@@ -139,7 +139,7 @@ Variant GDScriptTextDocument::nativeSymbol(const Dictionary &p_params) {
 }
 
 Array GDScriptTextDocument::documentSymbol(const Dictionary &p_params) {
-	Dictionary params = p_params["textDocument"];
+	Dictionary params = p_params["textDocument"].to<Dictionary>();
 	String uri = params["uri"];
 	String path = GDScriptLanguageProtocol::get_singleton()->get_workspace()->get_file_path(uri);
 	Array arr;
@@ -235,7 +235,7 @@ Dictionary GDScriptTextDocument::resolve(const Dictionary &p_params) {
 	const LSP::DocumentSymbol *symbol = nullptr;
 
 	if (data.get_type() == Variant::DICTIONARY) {
-		params.load(p_params["data"]);
+		params.load(p_params["data"].to<Dictionary>());
 		symbol = GDScriptLanguageProtocol::get_singleton()->get_workspace()->resolve_symbol(params, item.label, item.kind == LSP::CompletionItemKind::Method || item.kind == LSP::CompletionItemKind::Function);
 	}
 

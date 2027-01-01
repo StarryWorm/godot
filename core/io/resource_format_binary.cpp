@@ -792,11 +792,11 @@ Error ResourceLoaderBinary::load() {
 			}
 
 			if (value.get_type() == Variant::DICTIONARY) {
-				Dictionary set_dict = value;
+				Dictionary set_dict = value.to<Dictionary>();
 				bool is_get_valid = false;
 				Variant get_value = res->get(name, &is_get_valid);
 				if (is_get_valid && get_value.get_type() == Variant::DICTIONARY) {
-					Dictionary get_dict = get_value;
+					Dictionary get_dict = get_value.to<Dictionary>();
 					if (!set_dict.is_same_typed(get_dict)) {
 						value = Dictionary(set_dict, get_dict.get_key_type(), get_dict.get_value_type());
 					}
@@ -1824,7 +1824,7 @@ void ResourceFormatSaverBinaryInstance::write_variant(Ref<FileAccess> r_file, co
 
 		case Variant::DICTIONARY: {
 			r_file->store_32(VARIANT_DICTIONARY);
-			Dictionary d = p_property;
+			Dictionary d = p_property.to<Dictionary>();
 			r_file->store_32(uint32_t(d.size()));
 
 			for (const KeyValue<Variant, Variant> &kv : d) {
@@ -2031,7 +2031,7 @@ void ResourceFormatSaverBinaryInstance::_find_resources(const Variant &p_variant
 		} break;
 
 		case Variant::DICTIONARY: {
-			Dictionary d = p_variant;
+			Dictionary d = p_variant.to<Dictionary>();
 			_find_resources(d.get_typed_key_script());
 			_find_resources(d.get_typed_value_script());
 			for (const KeyValue<Variant, Variant> &kv : d) {
@@ -2174,7 +2174,7 @@ Error ResourceFormatSaverBinaryInstance::save(const String &p_path, const Ref<Re
 
 	{
 		for (const Ref<Resource> &E : saved_resources) {
-			Dictionary missing_resource_properties = E->get_meta(META_MISSING_RESOURCES, Dictionary());
+			Dictionary missing_resource_properties = E->get_meta(META_MISSING_RESOURCES, Dictionary()).to<Dictionary>();
 
 			ResourceData &rd = resources.push_back(ResourceData())->get();
 			rd.type = _resource_get_class(E);

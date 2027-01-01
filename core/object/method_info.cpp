@@ -63,7 +63,7 @@ MethodInfo MethodInfo::from_dict(const Dictionary &p_dict) {
 	}
 
 	for (const Variant &arg : args) {
-		Dictionary d = arg;
+		Dictionary d = arg.to<Dictionary>();
 		mi.arguments.push_back(PropertyInfo::from_dict(d));
 	}
 	Array defargs;
@@ -75,7 +75,7 @@ MethodInfo MethodInfo::from_dict(const Dictionary &p_dict) {
 	}
 
 	if (p_dict.has("return")) {
-		mi.return_val = PropertyInfo::from_dict(p_dict["return"]);
+		mi.return_val = PropertyInfo::from_dict(p_dict["return"].to<Dictionary>());
 	}
 
 	if (p_dict.has("flags")) {

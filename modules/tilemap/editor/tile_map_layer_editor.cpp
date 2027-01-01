@@ -2476,7 +2476,7 @@ void TileMapLayerEditorTerrainsPlugin::_restore_terrain_selection() {
 
 	// Attempt to select a cached terrain.
 	for (TreeItem *item = terrains_tree->get_root()->get_first_child(); item; item = item->get_next_in_tree()) {
-		Dictionary metadata_dict = item->get_metadata(0);
+		Dictionary metadata_dict = item->get_metadata(0).to<Dictionary>();
 		if (metadata_dict.has("terrain_set") && metadata_dict.has("terrain_id")) {
 			int terrain_set = metadata_dict["terrain_set"];
 			int terrain_id = metadata_dict["terrain_id"];
@@ -2841,7 +2841,7 @@ void TileMapLayerEditorTerrainsPlugin::_stop_dragging() {
 				TreeItem *tree_item = terrains_tree->get_selected();
 				int new_terrain_set = -1;
 				if (tree_item) {
-					Dictionary metadata_dict = tree_item->get_metadata(0);
+					Dictionary metadata_dict = tree_item->get_metadata(0).to<Dictionary>();
 					if (metadata_dict.has("terrain_set") && metadata_dict.has("terrain_id")) {
 						int terrain_set = metadata_dict["terrain_set"];
 						int terrain_id = metadata_dict["terrain_id"];
@@ -2854,7 +2854,7 @@ void TileMapLayerEditorTerrainsPlugin::_stop_dragging() {
 
 				if (need_tree_item_switch) {
 					for (tree_item = terrains_tree->get_root()->get_first_child(); tree_item; tree_item = tree_item->get_next_visible()) {
-						Dictionary metadata_dict = tree_item->get_metadata(0);
+						Dictionary metadata_dict = tree_item->get_metadata(0).to<Dictionary>();
 						if (metadata_dict.has("terrain_set") && metadata_dict.has("terrain_id")) {
 							int terrain_set = metadata_dict["terrain_set"];
 							int terrain_id = metadata_dict["terrain_id"];
@@ -2872,7 +2872,7 @@ void TileMapLayerEditorTerrainsPlugin::_stop_dragging() {
 				// Find the list item for the given tile.
 				if (tree_item) {
 					for (int i = 0; i < terrains_tile_list->get_item_count(); i++) {
-						Dictionary metadata_dict = terrains_tile_list->get_item_metadata(i);
+						Dictionary metadata_dict = terrains_tile_list->get_item_metadata(i).to<Dictionary>();
 						if (int(metadata_dict["type"]) == SELECTED_TYPE_PATTERN) {
 							TileSet::TerrainsPattern in_meta_terrains_pattern(*tile_set, new_terrain_set);
 							in_meta_terrains_pattern.from_array(metadata_dict["terrains_pattern"].to<Array>());
@@ -2957,7 +2957,7 @@ void TileMapLayerEditorTerrainsPlugin::_update_selection() {
 
 	TreeItem *selected_tree_item = terrains_tree->get_selected();
 	if (selected_tree_item && selected_tree_item->get_metadata(0)) {
-		Dictionary metadata_dict = selected_tree_item->get_metadata(0);
+		Dictionary metadata_dict = selected_tree_item->get_metadata(0).to<Dictionary>();
 		// Selected terrain
 		selected_terrain_set = metadata_dict["terrain_set"];
 		selected_terrain = metadata_dict["terrain_id"];
@@ -2967,7 +2967,7 @@ void TileMapLayerEditorTerrainsPlugin::_update_selection() {
 			selected_type = SELECTED_TYPE_PATTERN;
 			selected_terrains_pattern = TileSet::TerrainsPattern(*tile_set, selected_terrain_set);
 		} else if (terrains_tile_list->is_anything_selected()) {
-			metadata_dict = terrains_tile_list->get_item_metadata(terrains_tile_list->get_selected_items()[0]);
+			metadata_dict = terrains_tile_list->get_item_metadata(terrains_tile_list->get_selected_items()[0]).to<Dictionary>();
 			if (int(metadata_dict["type"]) == SELECTED_TYPE_CONNECT) {
 				selected_type = SELECTED_TYPE_CONNECT;
 			} else if (int(metadata_dict["type"]) == SELECTED_TYPE_PATH) {
@@ -3378,7 +3378,7 @@ void TileMapLayerEditorTerrainsPlugin::_update_tiles_list() {
 
 	TreeItem *selected_tree_item = terrains_tree->get_selected();
 	if (selected_tree_item && selected_tree_item->get_metadata(0)) {
-		Dictionary metadata_dict = selected_tree_item->get_metadata(0);
+		Dictionary metadata_dict = selected_tree_item->get_metadata(0).to<Dictionary>();
 		int sel_terrain_set = metadata_dict["terrain_set"];
 		int sel_terrain_id = metadata_dict["terrain_id"];
 		last_selected_terrain_by_layer[edited_tile_map_layer_id] = Vector2i(sel_terrain_set, sel_terrain_id);

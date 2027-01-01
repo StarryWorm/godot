@@ -1712,13 +1712,13 @@ void TileDataCollisionEditor::_set_value(TileSetAtlasSource *p_tile_set_atlas_so
 	TileData *tile_data = p_tile_set_atlas_source->get_tile_data(p_coords, p_alternative_tile);
 	ERR_FAIL_NULL(tile_data);
 
-	Dictionary dict = p_value;
+	Dictionary dict = p_value.to<Dictionary>();
 	tile_data->set_constant_linear_velocity(physics_layer, dict["linear_velocity"]);
 	tile_data->set_constant_angular_velocity(physics_layer, dict["angular_velocity"]);
 	Array array = dict["polygons"].to<Array>();
 	tile_data->set_collision_polygons_count(physics_layer, array.size());
 	for (int i = 0; i < array.size(); i++) {
-		Dictionary polygon_dict = array[i];
+		Dictionary polygon_dict = array[i].to<Dictionary>();
 		tile_data->set_collision_polygon_points(physics_layer, i, polygon_dict["points"].to<Vector<Vector2>>());
 		tile_data->set_collision_polygon_one_way(physics_layer, i, polygon_dict["one_way"]);
 		tile_data->set_collision_polygon_one_way_margin(physics_layer, i, polygon_dict["one_way_margin"]);
@@ -1747,18 +1747,18 @@ Variant TileDataCollisionEditor::_get_value(TileSetAtlasSource *p_tile_set_atlas
 }
 
 void TileDataCollisionEditor::_setup_undo_redo_action(TileSetAtlasSource *p_tile_set_atlas_source, const HashMap<TileMapCell, Variant, TileMapCell> &p_previous_values, const Variant &p_new_value) {
-	Dictionary new_dict = p_new_value;
+	Dictionary new_dict = p_new_value.to<Dictionary>();
 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
 	for (const KeyValue<TileMapCell, Variant> &E : p_previous_values) {
 		Vector2i coords = E.key.get_atlas_coords();
 
-		Dictionary old_dict = E.value;
+		Dictionary old_dict = E.value.to<Dictionary>();
 		undo_redo->add_undo_property(p_tile_set_atlas_source, vformat("%d:%d/%d/physics_layer_%d/linear_velocity", coords.x, coords.y, E.key.alternative_tile, physics_layer), old_dict["linear_velocity"]);
 		undo_redo->add_undo_property(p_tile_set_atlas_source, vformat("%d:%d/%d/physics_layer_%d/angular_velocity", coords.x, coords.y, E.key.alternative_tile, physics_layer), old_dict["angular_velocity"]);
 		Array old_polygon_array = old_dict["polygons"].to<Array>();
 		undo_redo->add_undo_property(p_tile_set_atlas_source, vformat("%d:%d/%d/physics_layer_%d/polygons_count", coords.x, coords.y, E.key.alternative_tile, physics_layer), old_polygon_array.size());
 		for (int i = 0; i < old_polygon_array.size(); i++) {
-			Dictionary polygon_dict = old_polygon_array[i];
+			Dictionary polygon_dict = old_polygon_array[i].to<Dictionary>();
 			undo_redo->add_undo_property(p_tile_set_atlas_source, vformat("%d:%d/%d/physics_layer_%d/polygon_%d/points", coords.x, coords.y, E.key.alternative_tile, physics_layer, i), polygon_dict["points"]);
 			undo_redo->add_undo_property(p_tile_set_atlas_source, vformat("%d:%d/%d/physics_layer_%d/polygon_%d/one_way", coords.x, coords.y, E.key.alternative_tile, physics_layer, i), polygon_dict["one_way"]);
 			undo_redo->add_undo_property(p_tile_set_atlas_source, vformat("%d:%d/%d/physics_layer_%d/polygon_%d/one_way_margin", coords.x, coords.y, E.key.alternative_tile, physics_layer, i), polygon_dict["one_way_margin"]);
@@ -1769,7 +1769,7 @@ void TileDataCollisionEditor::_setup_undo_redo_action(TileSetAtlasSource *p_tile
 		Array new_polygon_array = new_dict["polygons"].to<Array>();
 		undo_redo->add_do_property(p_tile_set_atlas_source, vformat("%d:%d/%d/physics_layer_%d/polygons_count", coords.x, coords.y, E.key.alternative_tile, physics_layer), new_polygon_array.size());
 		for (int i = 0; i < new_polygon_array.size(); i++) {
-			Dictionary polygon_dict = new_polygon_array[i];
+			Dictionary polygon_dict = new_polygon_array[i].to<Dictionary>();
 			undo_redo->add_do_property(p_tile_set_atlas_source, vformat("%d:%d/%d/physics_layer_%d/polygon_%d/points", coords.x, coords.y, E.key.alternative_tile, physics_layer, i), polygon_dict["points"]);
 			undo_redo->add_do_property(p_tile_set_atlas_source, vformat("%d:%d/%d/physics_layer_%d/polygon_%d/one_way", coords.x, coords.y, E.key.alternative_tile, physics_layer, i), polygon_dict["one_way"]);
 			undo_redo->add_do_property(p_tile_set_atlas_source, vformat("%d:%d/%d/physics_layer_%d/polygon_%d/one_way_margin", coords.x, coords.y, E.key.alternative_tile, physics_layer, i), polygon_dict["one_way_margin"]);
@@ -2068,7 +2068,7 @@ void TileDataTerrainsEditor::forward_draw_over_atlas(TileAtlasView *p_tile_atlas
 		p_canvas_item->draw_set_transform_matrix(Transform2D());
 	} else if (drag_type == DRAG_TYPE_PAINT_TERRAIN_BITS_RECT) {
 		// Highlight selected peering bits.
-		Dictionary painted = Dictionary(drag_painted_value);
+		Dictionary painted = drag_painted_value.to<Dictionary>();
 		int terrain_set = int(painted["terrain_set"]);
 
 		Rect2i rect;
@@ -2262,8 +2262,8 @@ void TileDataTerrainsEditor::forward_painting_atlas_gui_input(TileAtlasView *p_t
 			drag_last_pos = mm->get_position();
 			accept_event();
 		} else if (drag_type == DRAG_TYPE_PAINT_TERRAIN_BITS) {
-			int terrain_set = Dictionary(drag_painted_value)["terrain_set"];
-			int terrain = Dictionary(drag_painted_value)["terrain"];
+			int terrain_set = drag_painted_value.to<Dictionary>()["terrain_set"];
+			int terrain = drag_painted_value.to<Dictionary>()["terrain"];
 			Vector<Vector2i> line = Geometry2D::bresenham_line(p_tile_atlas_view->get_atlas_tile_coords_at_pos(drag_last_pos, true), p_tile_atlas_view->get_atlas_tile_coords_at_pos(mm->get_position(), true));
 			for (int i = 0; i < line.size(); i++) {
 				Vector2i coords = p_tile_set_atlas_source->get_tile_at_coords(line[i]);
@@ -2505,7 +2505,7 @@ void TileDataTerrainsEditor::forward_painting_atlas_gui_input(TileAtlasView *p_t
 				} else if (drag_type == DRAG_TYPE_PAINT_TERRAIN_SET) {
 					undo_redo->create_action(TTR("Painting Terrain Set"));
 					for (KeyValue<TileMapCell, Variant> &E : drag_modified) {
-						Dictionary dict = E.value;
+						Dictionary dict = E.value.to<Dictionary>();
 						Vector2i coords = E.key.get_atlas_coords();
 						undo_redo->add_do_property(p_tile_set_atlas_source, vformat("%d:%d/%d/terrain_set", coords.x, coords.y, E.key.alternative_tile), drag_painted_value);
 						undo_redo->add_undo_property(p_tile_set_atlas_source, vformat("%d:%d/%d/terrain_set", coords.x, coords.y, E.key.alternative_tile), dict["terrain_set"]);
@@ -2524,12 +2524,12 @@ void TileDataTerrainsEditor::forward_painting_atlas_gui_input(TileAtlasView *p_t
 					drag_type = DRAG_TYPE_NONE;
 					accept_event();
 				} else if (drag_type == DRAG_TYPE_PAINT_TERRAIN_BITS) {
-					Dictionary painted = Dictionary(drag_painted_value);
+					Dictionary painted = drag_painted_value.to<Dictionary>();
 					int terrain_set = int(painted["terrain_set"]);
 					int terrain = int(painted["terrain"]);
 					undo_redo->create_action(TTR("Painting Terrain"));
 					for (KeyValue<TileMapCell, Variant> &E : drag_modified) {
-						Dictionary dict = E.value;
+						Dictionary dict = E.value.to<Dictionary>();
 						Vector2i coords = E.key.get_atlas_coords();
 						undo_redo->add_do_property(p_tile_set_atlas_source, vformat("%d:%d/%d/terrain", coords.x, coords.y, E.key.alternative_tile), terrain);
 						undo_redo->add_undo_property(p_tile_set_atlas_source, vformat("%d:%d/%d/terrain", coords.x, coords.y, E.key.alternative_tile), dict["terrain"]);
@@ -2548,7 +2548,7 @@ void TileDataTerrainsEditor::forward_painting_atlas_gui_input(TileAtlasView *p_t
 					drag_type = DRAG_TYPE_NONE;
 					accept_event();
 				} else if (drag_type == DRAG_TYPE_PAINT_TERRAIN_BITS_RECT) {
-					Dictionary painted = Dictionary(drag_painted_value);
+					Dictionary painted = drag_painted_value.to<Dictionary>();
 					int terrain_set = int(painted["terrain_set"]);
 					int terrain = int(painted["terrain"]);
 
@@ -2654,7 +2654,7 @@ void TileDataTerrainsEditor::forward_painting_alternatives_gui_input(TileAtlasVi
 			drag_last_pos = mm->get_position();
 			accept_event();
 		} else if (drag_type == DRAG_TYPE_PAINT_TERRAIN_BITS) {
-			Dictionary painted = Dictionary(drag_painted_value);
+			Dictionary painted = drag_painted_value.to<Dictionary>();
 			int terrain_set = int(painted["terrain_set"]);
 			int terrain = int(painted["terrain"]);
 
@@ -2838,7 +2838,7 @@ void TileDataTerrainsEditor::forward_painting_alternatives_gui_input(TileAtlasVi
 				if (drag_type == DRAG_TYPE_PAINT_TERRAIN_SET) {
 					undo_redo->create_action(TTR("Painting Tiles Property"));
 					for (KeyValue<TileMapCell, Variant> &E : drag_modified) {
-						Dictionary dict = E.value;
+						Dictionary dict = E.value.to<Dictionary>();
 						Vector2i coords = E.key.get_atlas_coords();
 						undo_redo->add_do_property(p_tile_set_atlas_source, vformat("%d:%d/%d/terrain_set", coords.x, coords.y, E.key.alternative_tile), drag_painted_value);
 						undo_redo->add_undo_property(p_tile_set_atlas_source, vformat("%d:%d/%d/terrain_set", coords.x, coords.y, E.key.alternative_tile), dict["terrain_set"]);
@@ -2854,12 +2854,12 @@ void TileDataTerrainsEditor::forward_painting_alternatives_gui_input(TileAtlasVi
 					drag_type = DRAG_TYPE_NONE;
 					accept_event();
 				} else if (drag_type == DRAG_TYPE_PAINT_TERRAIN_BITS) {
-					Dictionary painted = Dictionary(drag_painted_value);
+					Dictionary painted = drag_painted_value.to<Dictionary>();
 					int terrain_set = int(painted["terrain_set"]);
 					int terrain = int(painted["terrain"]);
 					undo_redo->create_action(TTR("Painting Terrain"));
 					for (KeyValue<TileMapCell, Variant> &E : drag_modified) {
-						Dictionary dict = E.value;
+						Dictionary dict = E.value.to<Dictionary>();
 						Vector2i coords = E.key.get_atlas_coords();
 						undo_redo->add_do_property(p_tile_set_atlas_source, vformat("%d:%d/%d/terrain", coords.x, coords.y, E.key.alternative_tile), terrain);
 						undo_redo->add_undo_property(p_tile_set_atlas_source, vformat("%d:%d/%d/terrain", coords.x, coords.y, E.key.alternative_tile), dict["terrain"]);

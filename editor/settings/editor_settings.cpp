@@ -101,7 +101,7 @@ bool EditorSettings::_set_only(const StringName &p_name, const Variant &p_value)
 	if (p_name == "shortcuts") {
 		Array arr = p_value.to<Array>();
 		for (int i = 0; i < arr.size(); i++) {
-			Dictionary dict = arr[i];
+			Dictionary dict = arr[i].to<Dictionary>();
 			String shortcut_name = dict["name"];
 
 			Array shortcut_events = dict["shortcuts"].to<Array>();
@@ -116,7 +116,7 @@ bool EditorSettings::_set_only(const StringName &p_name, const Variant &p_value)
 	} else if (p_name == "builtin_action_overrides") {
 		Array actions_arr = p_value.to<Array>();
 		for (int i = 0; i < actions_arr.size(); i++) {
-			Dictionary action_dict = actions_arr[i];
+			Dictionary action_dict = actions_arr[i].to<Dictionary>();
 
 			String action_name = action_dict["name"];
 			Array events = action_dict["events"].to<Array>();

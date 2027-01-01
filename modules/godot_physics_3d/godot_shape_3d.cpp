@@ -230,7 +230,7 @@ void GodotSeparationRayShape3D::_setup(real_t p_length, bool p_slide_on_slope) {
 }
 
 void GodotSeparationRayShape3D::set_data(const Variant &p_data) {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	_setup(d["length"], d["slide_on_slope"]);
 }
 
@@ -637,7 +637,7 @@ void GodotCapsuleShape3D::_setup(real_t p_height, real_t p_radius) {
 }
 
 void GodotCapsuleShape3D::set_data(const Variant &p_data) {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	ERR_FAIL_COND(!d.has("radius"));
 	ERR_FAIL_COND(!d.has("height"));
 	_setup(d["height"], d["radius"]);
@@ -790,7 +790,7 @@ void GodotCylinderShape3D::_setup(real_t p_height, real_t p_radius) {
 }
 
 void GodotCylinderShape3D::set_data(const Variant &p_data) {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	ERR_FAIL_COND(!d.has("radius"));
 	ERR_FAIL_COND(!d.has("height"));
 	_setup(d["height"], d["radius"]);
@@ -1655,7 +1655,7 @@ void GodotConcavePolygonShape3D::_setup(const Vector<Vector3> &p_faces, bool p_b
 }
 
 void GodotConcavePolygonShape3D::set_data(const Variant &p_data) {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	ERR_FAIL_COND(!d.has("faces"));
 
 	_setup(d["faces"].to<Vector<Vector3>>(), d["backface_collision"]);
@@ -2167,7 +2167,7 @@ void GodotHeightMapShape3D::_setup(const Vector<real_t> &p_heights, int p_width,
 void GodotHeightMapShape3D::set_data(const Variant &p_data) {
 	ERR_FAIL_COND(p_data.get_type() != Variant::DICTIONARY);
 
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	ERR_FAIL_COND(!d.has("width"));
 	ERR_FAIL_COND(!d.has("depth"));
 	ERR_FAIL_COND(!d.has("heights"));

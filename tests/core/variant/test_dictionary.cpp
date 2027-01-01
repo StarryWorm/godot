@@ -87,7 +87,7 @@ TEST_CASE("[Dictionary] List init") {
 	CHECK(dict.size() == 4);
 	CHECK(dict[0] == "int");
 	CHECK(dict["packed_string_array"].to<PackedStringArray>()[2] == "values");
-	CHECK(Dictionary(dict["key"])["nested"] == Variant(200));
+	CHECK(dict["key"].to<Dictionary>()["nested"] == Variant(200));
 	CHECK(dict[Vector2()] == "v2");
 
 	TypedDictionary<double, double> tdict{
@@ -250,7 +250,7 @@ TEST_CASE("[Dictionary] Duplicate dictionary") {
 	// Deep copy
 	Dictionary deep_d = d.duplicate(true);
 	CHECK_MESSAGE(deep_d.id() != d.id(), "Should create a new dictionary");
-	CHECK_MESSAGE(Dictionary(deep_d[1]).id() != Dictionary(d[1]).id(), "Should clone nested dictionary");
+	CHECK_MESSAGE(deep_d[1].to<Dictionary>().id() != d[1].to<Dictionary>().id(), "Should clone nested dictionary");
 	CHECK_MESSAGE(deep_d[k2].to<Array>().id() != d[k2].to<Array>().id(), "Should clone nested array");
 	CHECK_EQ(deep_d, d);
 
@@ -261,9 +261,9 @@ TEST_CASE("[Dictionary] Duplicate dictionary") {
 	deep_d[0] = 0;
 	CHECK_NE(deep_d, d);
 	deep_d.erase(0);
-	Dictionary(deep_d[1]).operator[](0) = 0;
+	deep_d[1].to<Dictionary>().operator[](0) = 0;
 	CHECK_NE(deep_d, d);
-	Dictionary(deep_d[1]).erase(0);
+	deep_d[1].to<Dictionary>().erase(0);
 	CHECK_EQ(deep_d, d);
 	// Keys should also be copied
 	k2[0] = 0;
@@ -278,7 +278,7 @@ TEST_CASE("[Dictionary] Duplicate dictionary") {
 	// Shallow copy
 	Dictionary shallow_d = d.duplicate(false);
 	CHECK_MESSAGE(shallow_d.id() != d.id(), "Should create a new array");
-	CHECK_MESSAGE(Dictionary(shallow_d[1]).id() == Dictionary(d[1]).id(), "Should keep nested dictionary");
+	CHECK_MESSAGE(shallow_d[1].to<Dictionary>().id() == d[1].to<Dictionary>().id(), "Should keep nested dictionary");
 	CHECK_MESSAGE(shallow_d[k2].to<Array>().id() == d[k2].to<Array>().id(), "Should keep nested array");
 	CHECK_EQ(shallow_d, d);
 	shallow_d[0] = 0;
@@ -384,9 +384,9 @@ TEST_CASE("[Dictionary] Hash dictionary") {
 	CHECK_EQ(d.hash(), original_hash);
 
 	// Modify nested item change the hash
-	Dictionary(d[1]).operator[](0) = 0;
+	d[1].to<Dictionary>().operator[](0) = 0;
 	CHECK_NE(d.hash(), original_hash);
-	Dictionary(d[1]).erase(0);
+	d[1].to<Dictionary>().erase(0);
 	d[k2].to<Array>().push_back(0);
 	CHECK_NE(d.hash(), original_hash);
 	d[k2].to<Array>().pop_back();

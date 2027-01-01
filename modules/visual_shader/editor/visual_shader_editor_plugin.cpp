@@ -2887,7 +2887,7 @@ void VisualShaderEditor::_update_available_nodes() {
 	keys.sort_custom<StringLikeVariantOrder>();
 
 	for (const Variant &key : keys) {
-		const Dictionary &value = (Dictionary)added[key];
+		const Dictionary &value = added[key].to<Dictionary>();
 
 		add_custom_type(value["name"], value["type"], value["script"], value["description"], value["return_icon_type"], value["category"], value["highend"]);
 	}
@@ -6217,7 +6217,7 @@ void VisualShaderEditor::_notification(int p_what) {
 		} break;
 
 		case NOTIFICATION_DRAG_BEGIN: {
-			Dictionary dd = get_viewport()->gui_get_drag_data();
+			Dictionary dd = get_viewport()->gui_get_drag_data().to<Dictionary>();
 			if (members->is_visible_in_tree() && dd.has("id")) {
 				members->set_drop_mode_flags(Tree::DROP_MODE_ON_ITEM);
 			}
@@ -7560,7 +7560,7 @@ bool VisualShaderEditor::can_drop_data_fw(const Point2 &p_point, const Variant &
 	}
 
 	if (p_from == graph) {
-		Dictionary d = p_data;
+		Dictionary d = p_data.to<Dictionary>();
 
 		if (d.has("id")) {
 			return true;
@@ -7579,7 +7579,7 @@ void VisualShaderEditor::drop_data_fw(const Point2 &p_point, const Variant &p_da
 	}
 
 	if (p_from == graph) {
-		Dictionary d = p_data;
+		Dictionary d = p_data.to<Dictionary>();
 
 		if (d.has("id")) {
 			int idx = d["id"];

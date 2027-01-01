@@ -203,7 +203,7 @@ Error GLTFSkin::from_dictionary(const Dictionary &dict) {
 	skeleton = dict["skeleton"];
 
 	ERR_FAIL_COND_V(!dict.has("joint_i_to_bone_i"), ERR_INVALID_DATA);
-	Dictionary joint_i_to_bone_i_dict = dict["joint_i_to_bone_i"];
+	Dictionary joint_i_to_bone_i_dict = dict["joint_i_to_bone_i"].to<Dictionary>();
 	joint_i_to_bone_i.clear();
 	for (const KeyValue<Variant, Variant> &kv : joint_i_to_bone_i_dict) {
 		int key = kv.key;
@@ -212,7 +212,7 @@ Error GLTFSkin::from_dictionary(const Dictionary &dict) {
 	}
 
 	ERR_FAIL_COND_V(!dict.has("joint_i_to_name"), ERR_INVALID_DATA);
-	Dictionary joint_i_to_name_dict = dict["joint_i_to_name"];
+	Dictionary joint_i_to_name_dict = dict["joint_i_to_name"].to<Dictionary>();
 	joint_i_to_name.clear();
 	for (const KeyValue<Variant, Variant> &kv : joint_i_to_name_dict) {
 		int key = kv.key;

@@ -1219,7 +1219,7 @@ void EditorAssetLibrary::_notification(int p_what) {
 }
 
 void EditorAssetLibrary::_update_repository_options() {
-	Dictionary available_urls = EDITOR_GET("asset_store/available_urls");
+	Dictionary available_urls = EDITOR_GET("asset_store/available_urls").to<Dictionary>();
 	repository->clear();
 	int i = 0;
 	for (const KeyValue<Variant, Variant> &kv : available_urls) {
@@ -1851,7 +1851,7 @@ void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const
 
 			Array arr = dt.to<Array>();
 			for (int i = arr.size() - 1; i >= 0; i--) {
-				Dictionary d = arr[i];
+				Dictionary d = arr[i].to<Dictionary>();
 				if (!d.has("display_name") || !d.has("slug")) {
 					continue;
 				}
@@ -1876,7 +1876,7 @@ void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const
 			Array arr = dt.to<Array>();
 			PopupMenu *popup = licenses->get_popup();
 			for (int i = 0; i < arr.size(); i++) {
-				Dictionary d = arr[i];
+				Dictionary d = arr[i].to<Dictionary>();
 				if (d.has("type")) {
 					popup->add_check_item(d["type"]);
 					popup->set_item_checked(-1, true);
@@ -1907,7 +1907,7 @@ void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const
 				asset_bottom_page = nullptr;
 			}
 
-			Dictionary d = dt;
+			Dictionary d = dt.to<Dictionary>();
 			if (!d.has("count") || !d.has("hits")) {
 				_set_library_message_with_action(TTRC("Repository returned with invalid data."), TTRC("Retry"), callable_mp(this, &EditorAssetLibrary::_request_current_config));
 				error_hb->show();
@@ -1955,8 +1955,8 @@ void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const
 			}
 
 			for (int i = 0; i < result.size(); i++) {
-				ERR_CONTINUE(!Dictionary(result[i]).has("asset"));
-				Dictionary r = result[i].get("asset");
+				ERR_CONTINUE(!result[i].to<Dictionary>().has("asset"));
+				Dictionary r = result[i].get("asset").to<Dictionary>();
 
 				ERR_CONTINUE(!r.has("name"));
 				ERR_CONTINUE(!r.has("slug"));
@@ -1966,7 +1966,7 @@ void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const
 				ERR_CONTINUE(!r.has("reviews_score"));
 
 				ERR_CONTINUE(!r.has("publisher"));
-				Dictionary p = r["publisher"];
+				Dictionary p = r["publisher"].to<Dictionary>();
 				ERR_CONTINUE(!p.has("name"));
 
 				String author_id;
@@ -1992,7 +1992,7 @@ void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const
 		} break;
 
 		case REQUESTING_ASSET: {
-			Dictionary d = dt;
+			Dictionary d = dt.to<Dictionary>();
 
 			ERR_FAIL_COND(!d.has("name"));
 			ERR_FAIL_COND(!d.has("slug"));
@@ -2006,7 +2006,7 @@ void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const
 			ERR_FAIL_COND(!d.has("uses_ai_reason"));
 
 			ERR_FAIL_COND(!d.has("publisher"));
-			Dictionary p = d["publisher"];
+			Dictionary p = d["publisher"].to<Dictionary>();
 			ERR_FAIL_COND(!p.has("name"));
 			ERR_FAIL_COND(!p.has("slug"));
 			ERR_FAIL_COND(!p.has("verified"));
@@ -2015,7 +2015,7 @@ void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const
 			if (d.has("tags")) {
 				Array t = d["tags"].to<Array>();
 				for (const Variant &V : t) {
-					const Dictionary tag = V;
+					const Dictionary tag = V.to<Dictionary>();
 					ERR_FAIL_COND(!tag.has("display_name"));
 					ERR_FAIL_COND(!tag.has("slug"));
 
@@ -2082,7 +2082,8 @@ void EditorAssetLibrary::_http_request_completed(int p_status, int p_code, const
 
 			bool show_incompat_assets = EDITOR_GET("asset_store/show_incompatible_assets");
 			LocalVector<int> engine_version = { GODOT_VERSION_MAJOR, GODOT_VERSION_MINOR, GODOT_VERSION_PATCH };
-			for (const Dictionary d : dt.to<Array>()) {
+			for (const Variant &dv : dt.to<Array>()) {
+				Dictionary d = dv.to<Dictionary>();
 				ERR_FAIL_COND(!d.has("download_url"));
 				ERR_FAIL_COND(!d.has("version"));
 				ERR_FAIL_COND(!d.has("stable"));

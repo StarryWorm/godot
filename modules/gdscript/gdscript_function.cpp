@@ -69,7 +69,7 @@ bool GDScriptDataType::is_type(const Variant &p_variant, bool p_allow_implicit_c
 					valid = false;
 				}
 			} else if (valid && builtin_type == Variant::DICTIONARY && has_container_element_types()) {
-				Dictionary dictionary = p_variant;
+				Dictionary dictionary = p_variant.to<Dictionary>();
 				if (dictionary.is_typed()) {
 					if (dictionary.is_typed_key()) {
 						GDScriptDataType key = get_container_element_type_or_variant(0);

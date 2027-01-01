@@ -195,16 +195,16 @@ Variant get_deep(Variant p_dict, Variant p_default, T p_key) {
 	if (p_dict.get_type() != Variant::DICTIONARY) {
 		return p_default;
 	}
-	return p_dict.operator Dictionary().get(p_key, p_default);
+	return p_dict.to<Dictionary>().get(p_key, p_default);
 }
 
 template <typename T1, typename... T2>
 Variant get_deep(Variant p_dict, Variant p_default, T1 p_key1, T2... p_key2) {
-	if (p_dict.get_type() != Variant::DICTIONARY || !p_dict.operator Dictionary().has(p_key1)) {
+	if (p_dict.get_type() != Variant::DICTIONARY || !p_dict.to<Dictionary>().has(p_key1)) {
 		return p_default;
 	}
 
-	return get_deep(p_dict.operator Dictionary()[p_key1], p_default, p_key2...);
+	return get_deep(p_dict.to<Dictionary>()[p_key1], p_default, p_key2...);
 }
 
 Variant GDScriptLanguageProtocol::initialize(const Dictionary &p_params) {
@@ -244,7 +244,7 @@ Variant GDScriptLanguageProtocol::initialize(const Dictionary &p_params) {
 	}
 
 	// Handle client capabilities.
-	Dictionary capabilities = p_params["capabilities"];
+	Dictionary capabilities = p_params["capabilities"].to<Dictionary>();
 	client->behavior.use_snippets_for_brace_completion = get_deep(capabilities, false,
 			"textDocument", "completion", "completionItem", "snippetSupport");
 
@@ -456,7 +456,7 @@ void GDScriptLanguageProtocol::lsp_did_open(const Dictionary &p_params) {
 	LSP_CLIENT;
 
 	LSP::TextDocumentItem document;
-	document.load(p_params["textDocument"]);
+	document.load(p_params["textDocument"].to<Dictionary>());
 
 	// We keep track of non GDScript files that the client owns, but we are not interested in the content.
 	if (document.languageId != LSP::LanguageId::GDSCRIPT) {
@@ -478,7 +478,7 @@ void GDScriptLanguageProtocol::lsp_did_change(const Dictionary &p_params) {
 	LSP_CLIENT;
 
 	LSP::TextDocumentIdentifier identifier;
-	identifier.load(p_params["textDocument"]);
+	identifier.load(p_params["textDocument"].to<Dictionary>());
 
 	String path = get_workspace()->get_file_path(identifier.uri);
 	LSP::TextDocumentItem *document = client->managed_files.getptr(path);
@@ -498,7 +498,7 @@ void GDScriptLanguageProtocol::lsp_did_change(const Dictionary &p_params) {
 
 	// We only support TextDocumentSyncKind::Full. So only the last full text is relevant.
 	LSP::TextDocumentContentChangeEvent event;
-	event.load(contentChanges.back());
+	event.load(contentChanges.back().to<Dictionary>());
 	document->text = event.text;
 
 	client->parse_script(path);
@@ -508,7 +508,7 @@ void GDScriptLanguageProtocol::lsp_did_close(const Dictionary &p_params) {
 	LSP_CLIENT;
 
 	LSP::TextDocumentIdentifier identifier;
-	identifier.load(p_params["textDocument"]);
+	identifier.load(p_params["textDocument"].to<Dictionary>());
 
 	String path = get_workspace()->get_file_path(identifier.uri);
 	bool was_opened = client->managed_files.erase(path);
@@ -604,7 +604,7 @@ Array GDScriptLanguageProtocol::lsp_completion(const Dictionary &p_params) {
 }
 
 Array GDScriptLanguageProtocol::lsp_document_color(const Dictionary &p_params) {
-	Dictionary textDocument = p_params["textDocument"];
+	Dictionary textDocument = p_params["textDocument"].to<Dictionary>();
 	String uri = textDocument["uri"];
 	String path = GDScriptLanguageProtocol::get_singleton()->get_workspace()->get_file_path(uri);
 

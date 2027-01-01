@@ -1074,7 +1074,7 @@ void EditorExportPlatformAndroid::_fix_themes_xml(const Ref<EditorExportPreset> 
 	reserved_splash_keys.append("postSplashScreenTheme");
 	reserved_splash_keys.append("android:windowIsTranslucent");
 
-	Dictionary custom_theme_attributes = p_preset->get("gradle_build/custom_theme_attributes");
+	Dictionary custom_theme_attributes = p_preset->get("gradle_build/custom_theme_attributes").to<Dictionary>();
 
 	// Does not override default/reserved theme attributes; skips any duplicates from custom_theme_attributes.
 	for (const Variant &k : custom_theme_attributes.keys()) {
@@ -1764,7 +1764,7 @@ void EditorExportPlatformAndroid::_fix_resources(const Ref<EditorExportPreset> &
 	Vector<String> string_table;
 
 	const String project_name = get_project_name(p_preset, p_preset->get("package/name"));
-	const Dictionary appnames = get_project_setting(p_preset, "application/config/name_localized");
+	const Dictionary appnames = get_project_setting(p_preset, "application/config/name_localized").to<Dictionary>();
 	const StringName domain_name = "godot.project_name_localization";
 	Ref<TranslationDomain> domain = TranslationServer::get_singleton()->get_or_add_domain(domain_name);
 	TranslationServer::get_singleton()->load_project_translations(domain);
@@ -3607,7 +3607,7 @@ Error EditorExportPlatformAndroid::export_project_helper(const Ref<EditorExportP
 
 		// TODO: should we use "package/name" or "application/config/name"?
 		String project_name = get_project_name(p_preset, p_preset->get("package/name"));
-		err = _create_project_name_strings_files(p_preset, project_name, export_src_dir, get_project_setting(p_preset, "application/config/name_localized")); //project name localization.
+		err = _create_project_name_strings_files(p_preset, project_name, export_src_dir, get_project_setting(p_preset, "application/config/name_localized").to<Dictionary>()); //project name localization.
 		if (err != OK) {
 			add_message(EXPORT_MESSAGE_ERROR, TTR("Export"), TTR("Unable to overwrite res/*.xml files with project name."));
 		}

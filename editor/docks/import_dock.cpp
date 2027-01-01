@@ -458,7 +458,7 @@ void ImportDock::_preset_selected(int p_idx) {
 			// editor. For Scene, the dictionary is the same for FBX, GLTF, and Blender, but each
 			// file type has some different settings.
 			if (ProjectSettings::get_singleton()->has_setting(setting_name)) {
-				import_settings = GLOBAL_GET(setting_name);
+				import_settings = GLOBAL_GET(setting_name).to<Dictionary>();
 			}
 
 			for (const PropertyInfo &E : params->properties) {
@@ -472,7 +472,7 @@ void ImportDock::_preset_selected(int p_idx) {
 		case ITEM_LOAD_DEFAULT: {
 			ERR_FAIL_COND(!ProjectSettings::get_singleton()->has_setting(setting_name));
 
-			Dictionary import_settings = GLOBAL_GET(setting_name);
+			Dictionary import_settings = GLOBAL_GET(setting_name).to<Dictionary>();
 
 			if (params->checking) {
 				params->checked.clear();

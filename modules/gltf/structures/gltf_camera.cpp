@@ -109,7 +109,7 @@ Ref<GLTFCamera> GLTFCamera::from_dictionary(const Dictionary &p_dictionary) {
 	if (type == "perspective") {
 		camera->set_perspective(true);
 		if (p_dictionary.has("perspective")) {
-			const Dictionary &persp = p_dictionary["perspective"];
+			const Dictionary &persp = p_dictionary["perspective"].to<Dictionary>();
 			camera->set_fov(persp["yfov"]);
 			if (persp.has("zfar")) {
 				camera->set_depth_far(persp["zfar"]);
@@ -119,7 +119,7 @@ Ref<GLTFCamera> GLTFCamera::from_dictionary(const Dictionary &p_dictionary) {
 	} else if (type == "orthographic") {
 		camera->set_perspective(false);
 		if (p_dictionary.has("orthographic")) {
-			const Dictionary &ortho = p_dictionary["orthographic"];
+			const Dictionary &ortho = p_dictionary["orthographic"].to<Dictionary>();
 			camera->set_size_mag(ortho["ymag"]);
 			camera->set_depth_far(ortho["zfar"]);
 			camera->set_depth_near(ortho["znear"]);

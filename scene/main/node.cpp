@@ -805,7 +805,7 @@ void Node::rpc_config(const StringName &p_method, const Variant &p_config) {
 	if (data.rpc_config.get_type() != Variant::DICTIONARY) {
 		data.rpc_config = Dictionary();
 	}
-	Dictionary node_config = data.rpc_config;
+	Dictionary node_config = data.rpc_config.to<Dictionary>();
 	if (p_config.get_type() == Variant::NIL) {
 		node_config.erase(p_method);
 	} else {

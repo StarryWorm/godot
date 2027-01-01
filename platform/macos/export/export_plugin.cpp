@@ -1600,7 +1600,7 @@ Error EditorExportPlatformMacOS::_copy_and_sign_files(Ref<DirAccess> &dir_access
 		if (root_node.is_null()) {
 			plist_missing = true;
 		} else {
-			Dictionary root = root_node->get_value();
+			Dictionary root = root_node->get_value().to<Dictionary>();
 			if (!root.has("CFBundleExecutable") || !root.has("CFBundleIdentifier") || !root.has("CFBundlePackageType") || !root.has("CFBundleInfoDictionaryVersion") || !root.has("CFBundleName") || !root.has("CFBundleSupportedPlatforms")) {
 				plist_missing = true;
 			}
@@ -2158,21 +2158,21 @@ Error EditorExportPlatformMacOS::export_project(const Ref<EditorExportPreset> &p
 		}
 	}
 
-	Dictionary microphone_usage_descriptions = p_preset->get("privacy/microphone_usage_description_localized");
-	Dictionary camera_usage_descriptions = p_preset->get("privacy/camera_usage_description_localized");
-	Dictionary location_usage_descriptions = p_preset->get("privacy/location_usage_description_localized");
-	Dictionary address_book_usage_descriptions = p_preset->get("privacy/address_book_usage_description_localized");
-	Dictionary calendar_usage_descriptions = p_preset->get("privacy/calendar_usage_description_localized");
-	Dictionary photos_library_usage_descriptions = p_preset->get("privacy/photos_library_usage_description_localized");
-	Dictionary desktop_folder_usage_descriptions = p_preset->get("privacy/desktop_folder_usage_description_localized");
-	Dictionary documents_folder_usage_descriptions = p_preset->get("privacy/documents_folder_usage_description_localized");
-	Dictionary downloads_folder_usage_descriptions = p_preset->get("privacy/downloads_folder_usage_description_localized");
-	Dictionary network_volumes_usage_descriptions = p_preset->get("privacy/network_volumes_usage_description_localized");
-	Dictionary removable_volumes_usage_descriptions = p_preset->get("privacy/removable_volumes_usage_description_localized");
-	Dictionary copyrights = p_preset->get("application/copyright_localized");
+	Dictionary microphone_usage_descriptions = p_preset->get("privacy/microphone_usage_description_localized").to<Dictionary>();
+	Dictionary camera_usage_descriptions = p_preset->get("privacy/camera_usage_description_localized").to<Dictionary>();
+	Dictionary location_usage_descriptions = p_preset->get("privacy/location_usage_description_localized").to<Dictionary>();
+	Dictionary address_book_usage_descriptions = p_preset->get("privacy/address_book_usage_description_localized").to<Dictionary>();
+	Dictionary calendar_usage_descriptions = p_preset->get("privacy/calendar_usage_description_localized").to<Dictionary>();
+	Dictionary photos_library_usage_descriptions = p_preset->get("privacy/photos_library_usage_description_localized").to<Dictionary>();
+	Dictionary desktop_folder_usage_descriptions = p_preset->get("privacy/desktop_folder_usage_description_localized").to<Dictionary>();
+	Dictionary documents_folder_usage_descriptions = p_preset->get("privacy/documents_folder_usage_description_localized").to<Dictionary>();
+	Dictionary downloads_folder_usage_descriptions = p_preset->get("privacy/downloads_folder_usage_description_localized").to<Dictionary>();
+	Dictionary network_volumes_usage_descriptions = p_preset->get("privacy/network_volumes_usage_description_localized").to<Dictionary>();
+	Dictionary removable_volumes_usage_descriptions = p_preset->get("privacy/removable_volumes_usage_description_localized").to<Dictionary>();
+	Dictionary copyrights = p_preset->get("application/copyright_localized").to<Dictionary>();
 
 	const String project_name = get_project_setting(p_preset, "application/config/name");
-	const Dictionary appnames = get_project_setting(p_preset, "application/config/name_localized");
+	const Dictionary appnames = get_project_setting(p_preset, "application/config/name_localized").to<Dictionary>();
 	const StringName domain_name = "godot.project_name_localization";
 	Ref<TranslationDomain> domain = TranslationServer::get_singleton()->get_or_add_domain(domain_name);
 	TranslationServer::get_singleton()->load_project_translations(domain);

@@ -3798,7 +3798,7 @@ bool TileSet::_set(const StringName &p_name, const Variant &p_value) {
 			Array p = p_value.to<Array>();
 			for (int i = 0; i < p.size(); i++) {
 				CompatibilityShapeData csd;
-				Dictionary d = p[i];
+				Dictionary d = p[i].to<Dictionary>();
 				for (const KeyValue<Variant, Variant> &kv : d) {
 					String key = kv.key;
 					if (key == "autotile_coord") {

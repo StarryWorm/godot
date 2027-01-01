@@ -221,7 +221,7 @@ Ref<GLTFLight> GLTFLight::from_dictionary(const Dictionary &p_dictionary) {
 	}
 	if (type == "spot") {
 		if (p_dictionary.has("spot")) {
-			const Dictionary &spot = p_dictionary["spot"];
+			const Dictionary &spot = p_dictionary["spot"].to<Dictionary>();
 			if (spot.has("innerConeAngle")) {
 				light->inner_cone_angle = spot["innerConeAngle"];
 			}

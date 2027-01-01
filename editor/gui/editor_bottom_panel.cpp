@@ -170,7 +170,7 @@ void EditorBottomPanel::save_layout_to_config(Ref<ConfigFile> p_config_file, con
 }
 
 void EditorBottomPanel::load_layout_from_config(Ref<ConfigFile> p_config_file, const String &p_section) {
-	const Dictionary offsets = p_config_file->get_value(p_section, "bottom_panel_offsets", Dictionary());
+	const Dictionary offsets = p_config_file->get_value(p_section, "bottom_panel_offsets", Dictionary()).to<Dictionary>();
 	const LocalVector<Variant> offset_list = offsets.get_key_list();
 
 	for (const Variant &v : offset_list) {

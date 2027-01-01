@@ -560,14 +560,14 @@ void TextEditorBase::_saved_update() {
 }
 
 void TextEditorBase::_emit_request_save_new_history() {
-	Dictionary state = get_navigation_state();
+	Dictionary state = get_navigation_state().to<Dictionary>();
 	state["ensure_caret_visible"] = true;
 	previous_history_line = state["row"];
 	emit_signal(SNAME("_request_save_new_history"), state);
 }
 
 void TextEditorBase::_emit_request_save_previous_state() {
-	Dictionary state = get_navigation_state();
+	Dictionary state = get_navigation_state().to<Dictionary>();
 	state["ensure_caret_visible"] = true;
 	previous_history_line = state["row"];
 	emit_signal(SNAME("_request_save_previous_state"), state);
@@ -688,9 +688,9 @@ void TextEditorBase::set_tooltip_request_func(const Callable &p_toolip_callback)
 }
 
 void TextEditorBase::set_edit_state(const Variant &p_state, bool p_grab_focus) {
-	code_editor->set_edit_state(p_state);
+	code_editor->set_edit_state(p_state.to<Dictionary>());
 
-	Dictionary state = p_state;
+	Dictionary state = p_state.to<Dictionary>();
 	if (state.has("row")) {
 		previous_history_line = state["row"];
 	}

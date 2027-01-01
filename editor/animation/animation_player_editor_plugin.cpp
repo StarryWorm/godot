@@ -960,7 +960,7 @@ void AnimationPlayerEditor::set_state(const Dictionary &p_state) {
 	}
 
 	if (p_state.has("track_editor_state")) {
-		track_editor->set_state(p_state["track_editor_state"]);
+		track_editor->set_state(p_state["track_editor_state"].to<Dictionary>());
 	}
 }
 
@@ -1804,7 +1804,7 @@ void AnimationPlayerEditor::_prepare_onion_layers_2_prolog() {
 		Array vp;
 		vp.resize(4);
 		for (int i = 0; i < vp.size(); i++) {
-			Dictionary d = ((Dictionary)orig_vp[i]).duplicate();
+			Dictionary d = orig_vp[i].to<Dictionary>().duplicate();
 			d["use_environment"] = false;
 			d["doppler"] = false;
 			d["listener"] = false;

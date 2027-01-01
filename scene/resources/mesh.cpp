@@ -1384,7 +1384,7 @@ bool ArrayMesh::_set(const StringName &p_name, const Variant &p_value) {
 	int idx = sname.get_slicec('/', 1).to_int();
 	if (idx == surfaces.size()) {
 		//create
-		Dictionary d = p_value;
+		Dictionary d = p_value.to<Dictionary>();
 		ERR_FAIL_COND_V(!d.has("primitive"), false);
 
 		if (d.has("arrays")) {
@@ -1621,7 +1621,7 @@ void ArrayMesh::_set_surfaces(const Array &p_surfaces) {
 
 	for (int i = 0; i < p_surfaces.size(); i++) {
 		RenderingServerTypes::SurfaceData surface;
-		Dictionary d = p_surfaces[i];
+		Dictionary d = p_surfaces[i].to<Dictionary>();
 		ERR_FAIL_COND(!d.has("format"));
 		ERR_FAIL_COND(!d.has("primitive"));
 		ERR_FAIL_COND(!d.has("vertex_data"));

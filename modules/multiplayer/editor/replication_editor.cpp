@@ -304,7 +304,7 @@ void ReplicationEditor::_bind_methods() {
 }
 
 bool ReplicationEditor::_can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (!d.has("type")) {
 		return false;
 	}
@@ -335,7 +335,7 @@ void ReplicationEditor::_drop_data_fw(const Point2 &p_point, const Variant &p_da
 		return;
 	}
 
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (!d.has("type")) {
 		return;
 	}

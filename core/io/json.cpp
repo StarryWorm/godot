@@ -149,7 +149,7 @@ void JSON::_stringify(String &r_result, const Variant &p_var, const String &p_in
 			return;
 		}
 		case Variant::DICTIONARY: {
-			Dictionary d = p_var;
+			Dictionary d = p_var.to<Dictionary>();
 			if (p_markers.has(d.id())) {
 				r_result += "\"{...}\"";
 				ERR_FAIL_MSG("Converting circular structure to JSON.");
@@ -820,7 +820,7 @@ Variant JSON::_from_native(const Variant &p_variant, bool p_full_objects, int p_
 		} break;
 
 		case Variant::DICTIONARY: {
-			const Dictionary dict = p_variant;
+			const Dictionary dict = p_variant.to<Dictionary>();
 
 			Array args;
 
@@ -1066,7 +1066,7 @@ Variant JSON::_to_native(const Variant &p_json, bool p_allow_objects, int p_dept
 		} break;
 
 		case Variant::DICTIONARY: {
-			const Dictionary dict = p_json;
+			const Dictionary dict = p_json.to<Dictionary>();
 
 			ERR_FAIL_COND_V(!dict.has(TYPE), Variant());
 

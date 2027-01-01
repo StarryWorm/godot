@@ -67,7 +67,7 @@ TranslationTemplateGenerator::MessageMap TranslationTemplateGenerator::parse(con
 		}
 	}
 
-	if (p_add_title && GLOBAL_GET("application/config/name_localized").operator Dictionary().is_empty()) {
+	if (p_add_title && GLOBAL_GET("application/config/name_localized").to<Dictionary>().is_empty()) {
 		const String &project_name = GLOBAL_GET("application/config/name");
 		if (!project_name.is_empty()) {
 			raw.push_back({ project_name, String(), String(), String(), String() });

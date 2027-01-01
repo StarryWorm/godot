@@ -86,7 +86,7 @@ static bool _has_sub_resources(const Ref<Resource> &p_res) {
 				}
 			}
 		} else if (p.type == Variant::DICTIONARY) {
-			Dictionary dict = value;
+			Dictionary dict = value.to<Dictionary>();
 			for (const KeyValue<Variant, Variant> &kv : dict) {
 				Ref<Resource> resk = kv.key;
 				Ref<Resource> resv = kv.value;
@@ -987,7 +987,7 @@ bool EditorResourcePicker::_is_custom_type_script() const {
 }
 
 Ref<Resource> EditorResourcePicker::_get_dropped_resource(const Variant &p_data) const {
-	Dictionary drag_data = p_data;
+	Dictionary drag_data = p_data.to<Dictionary>();
 	const String type = drag_data.get("type", "");
 	if (type.is_empty()) {
 		return Ref<Resource>();
@@ -1027,7 +1027,7 @@ Variant EditorResourcePicker::get_drag_data_fw(const Point2 &p_point, Control *p
 }
 
 bool EditorResourcePicker::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
-	return editable && _is_drop_valid(p_data);
+	return editable && _is_drop_valid(p_data.to<Dictionary>());
 }
 
 void EditorResourcePicker::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
@@ -1152,7 +1152,7 @@ void EditorResourcePicker::_notification(int p_what) {
 		} break;
 
 		case NOTIFICATION_DRAG_BEGIN: {
-			if (editable && _is_drop_valid(get_viewport()->gui_get_drag_data())) {
+			if (editable && _is_drop_valid(get_viewport()->gui_get_drag_data().to<Dictionary>())) {
 				dropping = true;
 				assign_button->queue_redraw();
 			}
@@ -1384,7 +1384,7 @@ void EditorResourcePicker::_gather_resources_to_duplicate(const Ref<Resource> p_
 			}
 			continue;
 		} else if (E.type == Variant::DICTIONARY) {
-			Dictionary dict = value;
+			Dictionary dict = value.to<Dictionary>();
 			for (const KeyValue<Variant, Variant> &kv : dict) {
 				Ref<Resource> key_res = kv.key;
 				Ref<Resource> value_res = kv.value;
@@ -1464,7 +1464,7 @@ void EditorResourcePicker::_duplicate_selected_resources() {
 			continue;
 		}
 
-		Dictionary dict = property;
+		Dictionary dict = property.to<Dictionary>();
 		LocalVector<Variant> keys = dict.get_key_list();
 
 		if (meta[2].get_type() == Variant::OBJECT) {

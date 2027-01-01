@@ -85,9 +85,9 @@ static void _attach_extras_to_meta(const Dictionary &p_extras, Ref<Resource> p_n
 
 static void _attach_meta_to_extras(Ref<Resource> p_node, Dictionary &p_json) {
 	if (p_node->has_meta("extras")) {
-		Dictionary node_extras = p_node->get_meta("extras");
+		Dictionary node_extras = p_node->get_meta("extras").to<Dictionary>();
 		if (p_json.has("extras")) {
-			Dictionary extras = p_json["extras"];
+			Dictionary extras = p_json["extras"].to<Dictionary>();
 			extras.merge(node_extras);
 		} else {
 			p_json["extras"] = node_extras;
@@ -265,7 +265,7 @@ Error GLTFDocument::_parse_glb(Ref<FileAccess> p_file, Ref<GLTFState> p_state) {
 	Error err = json.parse(text);
 	ERR_FAIL_COND_V_MSG(err != OK, err, "glTF Binary: Error parsing .glb file's JSON data: " + json.get_error_message() + " at line: " + itos(json.get_error_line()));
 
-	p_state->json = json.get_data();
+	p_state->json = json.get_data().to<Dictionary>();
 
 	//data?
 
@@ -512,7 +512,7 @@ Error GLTFDocument::_parse_scenes(Ref<GLTFState> p_state) {
 
 	if (scenes.size()) {
 		ERR_FAIL_COND_V(loaded_scene >= scenes.size(), ERR_FILE_CORRUPT);
-		const Dictionary &scene_dict = scenes[loaded_scene];
+		const Dictionary &scene_dict = scenes[loaded_scene].to<Dictionary>();
 		if (scene_dict.has("nodes")) {
 			const Array &nodes = scene_dict["nodes"].to<Array>();
 			for (const Variant &node : nodes) {
@@ -541,7 +541,7 @@ Error GLTFDocument::_parse_nodes(Ref<GLTFState> p_state) {
 	for (int i = 0; i < nodes.size(); i++) {
 		Ref<GLTFNode> node;
 		node.instantiate();
-		const Dictionary &n = nodes[i];
+		const Dictionary &n = nodes[i].to<Dictionary>();
 
 		if (n.has("name")) {
 			node->set_original_name(n["name"]);
@@ -572,16 +572,16 @@ Error GLTFDocument::_parse_nodes(Ref<GLTFState> p_state) {
 		node->set_additional_data("GODOT_rest_transform", node->transform);
 
 		if (n.has("extensions")) {
-			Dictionary extensions = n["extensions"];
+			Dictionary extensions = n["extensions"].to<Dictionary>();
 			if (extensions.has("KHR_lights_punctual")) {
-				Dictionary lights_punctual = extensions["KHR_lights_punctual"];
+				Dictionary lights_punctual = extensions["KHR_lights_punctual"].to<Dictionary>();
 				if (lights_punctual.has("light")) {
 					GLTFLightIndex light = lights_punctual["light"];
 					node->light = light;
 				}
 			}
 			if (extensions.has("KHR_node_visibility")) {
-				Dictionary khr_node_visibility = extensions["KHR_node_visibility"];
+				Dictionary khr_node_visibility = extensions["KHR_node_visibility"].to<Dictionary>();
 				if (khr_node_visibility.has("visible")) {
 					node->visible = khr_node_visibility["visible"];
 				}
@@ -594,7 +594,7 @@ Error GLTFDocument::_parse_nodes(Ref<GLTFState> p_state) {
 		}
 
 		if (n.has("extras")) {
-			_attach_extras_to_meta(n["extras"], node);
+			_attach_extras_to_meta(n["extras"].to<Dictionary>(), node);
 		}
 
 		if (n.has("children")) {
@@ -768,7 +768,7 @@ Error GLTFDocument::_parse_buffers(Ref<GLTFState> p_state) {
 
 	const Array &buffers = p_state->json["buffers"].to<Array>();
 	for (GLTFBufferIndex i = 0; i < buffers.size(); i++) {
-		const Dictionary &buffer = buffers[i];
+		const Dictionary &buffer = buffers[i].to<Dictionary>();
 		Vector<uint8_t> buffer_data;
 		if (buffer.has("uri")) {
 			String uri = buffer["uri"];
@@ -825,7 +825,7 @@ Error GLTFDocument::_parse_buffer_views(Ref<GLTFState> p_state) {
 	}
 	const Array &buffers = p_state->json["bufferViews"].to<Array>();
 	for (GLTFBufferViewIndex i = 0; i < buffers.size(); i++) {
-		const Dictionary &dict = buffers[i];
+		const Dictionary &dict = buffers[i].to<Dictionary>();
 		// Both "buffer" and "byteLength" are required by the spec.
 		ERR_FAIL_COND_V(!dict.has("buffer"), ERR_PARSE_ERROR);
 		ERR_FAIL_COND_V(!dict.has("byteLength"), ERR_PARSE_ERROR);
@@ -862,7 +862,7 @@ Error GLTFDocument::_parse_accessors(Ref<GLTFState> p_state) {
 	}
 	const Array &accessors = p_state->json["accessors"].to<Array>();
 	for (GLTFAccessorIndex i = 0; i < accessors.size(); i++) {
-		const Dictionary &dict = accessors[i];
+		const Dictionary &dict = accessors[i].to<Dictionary>();
 		// All of these fields are required by the spec.
 		ERR_FAIL_COND_V(!dict.has("componentType"), ERR_PARSE_ERROR);
 		ERR_FAIL_COND_V(!dict.has("count"), ERR_PARSE_ERROR);
@@ -1407,7 +1407,7 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 	Array meshes = p_state->json["meshes"].to<Array>();
 	for (GLTFMeshIndex i = 0; i < meshes.size(); i++) {
 		print_verbose("glTF: Parsing mesh: " + itos(i));
-		Dictionary mesh_dict = meshes[i];
+		Dictionary mesh_dict = meshes[i].to<Dictionary>();
 
 		Ref<GLTFMesh> mesh;
 		mesh.instantiate();
@@ -1416,7 +1416,7 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 		ERR_FAIL_COND_V(!mesh_dict.has("primitives"), ERR_PARSE_ERROR);
 
 		Array primitives = mesh_dict["primitives"].to<Array>();
-		const Dictionary &extras = mesh_dict.has("extras") ? (Dictionary)mesh_dict["extras"] : Dictionary();
+		const Dictionary &extras = mesh_dict.has("extras") ? mesh_dict["extras"].to<Dictionary>() : Dictionary();
 		_attach_extras_to_meta(extras, mesh);
 		Ref<ImporterMesh> import_mesh;
 		import_mesh.instantiate();
@@ -1431,10 +1431,10 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 
 		for (int j = 0; j < primitives.size(); j++) {
 			uint64_t flags = RSE::ARRAY_FLAG_COMPRESS_ATTRIBUTES;
-			Dictionary mesh_prim = primitives[j];
+			Dictionary mesh_prim = primitives[j].to<Dictionary>();
 
 			ERR_FAIL_COND_V(!mesh_prim.has("attributes"), ERR_PARSE_ERROR);
-			const Dictionary a = mesh_prim["attributes"];
+			const Dictionary a = mesh_prim["attributes"].to<Dictionary>();
 			has_vertex_color = a.has("COLOR_0");
 
 			// Read the material.
@@ -1845,7 +1845,7 @@ Error GLTFDocument::_parse_meshes(Ref<GLTFState> p_state) {
 				}
 
 				for (int k = 0; k < targets.size(); k++) {
-					const Dictionary &t = targets[k];
+					const Dictionary &t = targets[k].to<Dictionary>();
 
 					Array array_copy;
 					array_copy.resize(Mesh::ARRAY_MAX);
@@ -2232,7 +2232,7 @@ void GLTFDocument::_parse_image_save_image(Ref<GLTFState> p_state, const Vector<
 					config.instantiate();
 					config->load(file_path + ".import");
 					if (config->has_section_key("remap", "generator_parameters")) {
-						generator_parameters = (Dictionary)config->get_value("remap", "generator_parameters");
+						generator_parameters = config->get_value("remap", "generator_parameters").to<Dictionary>();
 					}
 					if (!generator_parameters.has("md5")) {
 						must_write = false; // Didn't come from a gltf document; don't overwrite.
@@ -2317,7 +2317,7 @@ Error GLTFDocument::_parse_images(Ref<GLTFState> p_state) {
 	const Array &images = p_state->json["images"].to<Array>();
 	HashSet<String> used_names;
 	for (int i = 0; i < images.size(); i++) {
-		const Dictionary &dict = images[i];
+		const Dictionary &dict = images[i].to<Dictionary>();
 
 		// glTF 2.0 supports PNG and JPEG types, which can be specified as (from spec):
 		// "- a URI to an external file in one of the supported images formats, or
@@ -2480,7 +2480,7 @@ Error GLTFDocument::_parse_textures(Ref<GLTFState> p_state) {
 
 	const Array &textures = p_state->json["textures"].to<Array>();
 	for (GLTFTextureIndex i = 0; i < textures.size(); i++) {
-		const Dictionary &texture_dict = textures[i];
+		const Dictionary &texture_dict = textures[i].to<Dictionary>();
 		Ref<GLTFTexture> gltf_texture;
 		gltf_texture.instantiate();
 		// Check if any GLTFDocumentExtensions want to handle this texture JSON.
@@ -2612,7 +2612,7 @@ Error GLTFDocument::_parse_texture_samplers(Ref<GLTFState> p_state) {
 
 	const Array &samplers = p_state->json["samplers"].to<Array>();
 	for (int i = 0; i < samplers.size(); ++i) {
-		const Dictionary &d = samplers[i];
+		const Dictionary &d = samplers[i].to<Dictionary>();
 
 		Ref<GLTFTextureSampler> sampler;
 		sampler.instantiate();
@@ -2974,7 +2974,7 @@ Error GLTFDocument::_parse_materials(Ref<GLTFState> p_state) {
 
 	const Array &materials = p_state->json["materials"].to<Array>();
 	for (GLTFMaterialIndex i = 0; i < materials.size(); i++) {
-		const Dictionary &material_dict = materials[i];
+		const Dictionary &material_dict = materials[i].to<Dictionary>();
 
 		Ref<StandardMaterial3D> material;
 		material.instantiate();
@@ -2985,7 +2985,7 @@ Error GLTFDocument::_parse_materials(Ref<GLTFState> p_state) {
 		}
 		Dictionary material_extensions;
 		if (material_dict.has("extensions")) {
-			material_extensions = material_dict["extensions"];
+			material_extensions = material_dict["extensions"].to<Dictionary>();
 		}
 
 		if (material_extensions.has("KHR_materials_unlit")) {
@@ -2993,7 +2993,7 @@ Error GLTFDocument::_parse_materials(Ref<GLTFState> p_state) {
 		}
 
 		if (material_extensions.has("KHR_materials_emissive_strength")) {
-			Dictionary emissive_strength = material_extensions["KHR_materials_emissive_strength"];
+			Dictionary emissive_strength = material_extensions["KHR_materials_emissive_strength"].to<Dictionary>();
 			if (emissive_strength.has("emissiveStrength")) {
 				material->set_emission_energy_multiplier(emissive_strength["emissiveStrength"]);
 			}
@@ -3002,12 +3002,12 @@ Error GLTFDocument::_parse_materials(Ref<GLTFState> p_state) {
 		int primary_texture_coord = -1; // Which UV map to use.
 		if (material_extensions.has("KHR_materials_pbrSpecularGlossiness")) {
 			WARN_PRINT("Material uses a specular and glossiness workflow. Textures will be converted to roughness and metallic workflow, which may not be 100% accurate.");
-			Dictionary spec_gloss_ext_dict = material_extensions["KHR_materials_pbrSpecularGlossiness"];
+			Dictionary spec_gloss_ext_dict = material_extensions["KHR_materials_pbrSpecularGlossiness"].to<Dictionary>();
 
 			Ref<GLTFSpecGloss> spec_gloss;
 			spec_gloss.instantiate();
 			if (spec_gloss_ext_dict.has("diffuseTexture")) {
-				const Dictionary &diffuse_texture_dict = spec_gloss_ext_dict["diffuseTexture"];
+				const Dictionary &diffuse_texture_dict = spec_gloss_ext_dict["diffuseTexture"].to<Dictionary>();
 				if (diffuse_texture_dict.has("index")) {
 					Ref<GLTFTextureSampler> diffuse_sampler = _get_sampler_for_texture(p_state, diffuse_texture_dict["index"]);
 					if (diffuse_sampler.is_valid()) {
@@ -3045,7 +3045,7 @@ Error GLTFDocument::_parse_materials(Ref<GLTFState> p_state) {
 				material->set_roughness(1.0f - CLAMP(spec_gloss->gloss_factor, 0.0f, 1.0f));
 			}
 			if (spec_gloss_ext_dict.has("specularGlossinessTexture")) {
-				const Dictionary &spec_gloss_texture = spec_gloss_ext_dict["specularGlossinessTexture"];
+				const Dictionary &spec_gloss_texture = spec_gloss_ext_dict["specularGlossinessTexture"].to<Dictionary>();
 				if (spec_gloss_texture.has("index")) {
 					const Ref<Texture2D> orig_texture = _get_texture(p_state, spec_gloss_texture["index"], TEXTURE_TYPE_GENERIC);
 					if (orig_texture.is_valid()) {
@@ -3064,7 +3064,7 @@ Error GLTFDocument::_parse_materials(Ref<GLTFState> p_state) {
 			spec_gloss_to_rough_metal(spec_gloss, material);
 
 		} else if (material_dict.has("pbrMetallicRoughness")) {
-			const Dictionary &metal_rough_dict = material_dict["pbrMetallicRoughness"];
+			const Dictionary &metal_rough_dict = material_dict["pbrMetallicRoughness"].to<Dictionary>();
 			if (metal_rough_dict.has("baseColorFactor")) {
 				const Array &arr = metal_rough_dict["baseColorFactor"].to<Array>();
 				ERR_FAIL_COND_V(arr.size() != 4, ERR_PARSE_ERROR);
@@ -3073,7 +3073,7 @@ Error GLTFDocument::_parse_materials(Ref<GLTFState> p_state) {
 			}
 
 			if (metal_rough_dict.has("baseColorTexture")) {
-				const Dictionary &base_color_tex_dict = metal_rough_dict["baseColorTexture"];
+				const Dictionary &base_color_tex_dict = metal_rough_dict["baseColorTexture"].to<Dictionary>();
 				if (base_color_tex_dict.has("index")) {
 					const GLTFTextureIndex base_color_texture_index = base_color_tex_dict["index"];
 					material->set_texture(BaseMaterial3D::TEXTURE_ALBEDO, _get_texture(p_state, base_color_texture_index, TEXTURE_TYPE_GENERIC));
@@ -3107,7 +3107,7 @@ Error GLTFDocument::_parse_materials(Ref<GLTFState> p_state) {
 			}
 
 			if (metal_rough_dict.has("metallicRoughnessTexture")) {
-				const Dictionary &metal_rough_tex_dict = metal_rough_dict["metallicRoughnessTexture"];
+				const Dictionary &metal_rough_tex_dict = metal_rough_dict["metallicRoughnessTexture"].to<Dictionary>();
 				if (metal_rough_tex_dict.has("index")) {
 					const Ref<Texture2D> t = _get_texture(p_state, metal_rough_tex_dict["index"], TEXTURE_TYPE_GENERIC);
 					material->set_texture(BaseMaterial3D::TEXTURE_METALLIC, t);
@@ -3133,7 +3133,7 @@ Error GLTFDocument::_parse_materials(Ref<GLTFState> p_state) {
 		}
 
 		if (material_dict.has("normalTexture")) {
-			const Dictionary &normal_tex_dict = material_dict["normalTexture"];
+			const Dictionary &normal_tex_dict = material_dict["normalTexture"].to<Dictionary>();
 			if (normal_tex_dict.has("index")) {
 				material->set_texture(BaseMaterial3D::TEXTURE_NORMAL, _get_texture(p_state, normal_tex_dict["index"], TEXTURE_TYPE_NORMAL));
 				material->set_feature(BaseMaterial3D::FEATURE_NORMAL_MAPPING, true);
@@ -3152,7 +3152,7 @@ Error GLTFDocument::_parse_materials(Ref<GLTFState> p_state) {
 		}
 		int secondary_texture_coord = -1;
 		if (material_dict.has("occlusionTexture")) {
-			const Dictionary &occlusion_tex_dict = material_dict["occlusionTexture"];
+			const Dictionary &occlusion_tex_dict = material_dict["occlusionTexture"].to<Dictionary>();
 			if (occlusion_tex_dict.has("index")) {
 				material->set_texture(BaseMaterial3D::TEXTURE_AMBIENT_OCCLUSION, _get_texture(p_state, occlusion_tex_dict["index"], TEXTURE_TYPE_GENERIC));
 				material->set_ao_texture_channel(BaseMaterial3D::TEXTURE_CHANNEL_RED);
@@ -3179,7 +3179,7 @@ Error GLTFDocument::_parse_materials(Ref<GLTFState> p_state) {
 		}
 
 		if (material_dict.has("emissiveTexture")) {
-			const Dictionary &emissive_tex_dict = material_dict["emissiveTexture"];
+			const Dictionary &emissive_tex_dict = material_dict["emissiveTexture"].to<Dictionary>();
 			if (emissive_tex_dict.has("index")) {
 				material->set_texture(BaseMaterial3D::TEXTURE_EMISSION, _get_texture(p_state, emissive_tex_dict["index"], TEXTURE_TYPE_GENERIC));
 				material->set_feature(BaseMaterial3D::FEATURE_EMISSION, true);
@@ -3225,7 +3225,7 @@ Error GLTFDocument::_parse_materials(Ref<GLTFState> p_state) {
 		}
 
 		if (material_dict.has("extras")) {
-			_attach_extras_to_meta(material_dict["extras"], material);
+			_attach_extras_to_meta(material_dict["extras"].to<Dictionary>(), material);
 		}
 		if (_texture_map_mode == TEXTURE_MAP_MODE_REMAP_TO_STANDARD_MATERIAL) {
 			if (primary_texture_coord != -1) {
@@ -3245,10 +3245,10 @@ Error GLTFDocument::_parse_materials(Ref<GLTFState> p_state) {
 
 void GLTFDocument::_set_texture_transform_uv1(const Dictionary &p_dict, Ref<BaseMaterial3D> p_material) {
 	if (p_dict.has("extensions")) {
-		const Dictionary &extensions = p_dict["extensions"];
+		const Dictionary &extensions = p_dict["extensions"].to<Dictionary>();
 		if (extensions.has("KHR_texture_transform")) {
 			if (p_material.is_valid()) {
-				const Dictionary &texture_transform = extensions["KHR_texture_transform"];
+				const Dictionary &texture_transform = extensions["KHR_texture_transform"].to<Dictionary>();
 				if (texture_transform.has("offset")) {
 					const Array offset_arr = texture_transform["offset"].to<Array>();
 					if (offset_arr.size() == 2) {
@@ -3361,7 +3361,7 @@ Error GLTFDocument::_parse_skins(Ref<GLTFState> p_state) {
 
 	// Create the base skins, and mark nodes that are joints
 	for (int i = 0; i < skins.size(); i++) {
-		const Dictionary &d = skins[i];
+		const Dictionary &d = skins[i].to<Dictionary>();
 
 		Ref<GLTFSkin> skin;
 		skin.instantiate();
@@ -3527,7 +3527,7 @@ Error GLTFDocument::_serialize_lights(Ref<GLTFState> p_state) {
 
 	Dictionary extensions;
 	if (p_state->json.has("extensions")) {
-		extensions = p_state->json["extensions"];
+		extensions = p_state->json["extensions"].to<Dictionary>();
 	} else {
 		p_state->json["extensions"] = extensions;
 	}
@@ -3562,11 +3562,11 @@ Error GLTFDocument::_parse_lights(Ref<GLTFState> p_state) {
 	if (!p_state->json.has("extensions")) {
 		return OK;
 	}
-	Dictionary extensions = p_state->json["extensions"];
+	Dictionary extensions = p_state->json["extensions"].to<Dictionary>();
 	if (!extensions.has("KHR_lights_punctual")) {
 		return OK;
 	}
-	Dictionary lights_punctual = extensions["KHR_lights_punctual"];
+	Dictionary lights_punctual = extensions["KHR_lights_punctual"].to<Dictionary>();
 	if (!lights_punctual.has("lights")) {
 		return OK;
 	}
@@ -3574,7 +3574,7 @@ Error GLTFDocument::_parse_lights(Ref<GLTFState> p_state) {
 	const Array &lights = lights_punctual["lights"].to<Array>();
 
 	for (GLTFLightIndex light_i = 0; light_i < lights.size(); light_i++) {
-		Ref<GLTFLight> light = GLTFLight::from_dictionary(lights[light_i]);
+		Ref<GLTFLight> light = GLTFLight::from_dictionary(lights[light_i].to<Dictionary>());
 		ERR_FAIL_COND_V(light.is_null(), ERR_PARSE_ERROR);
 		p_state->lights.push_back(light);
 	}
@@ -3592,7 +3592,7 @@ Error GLTFDocument::_parse_cameras(Ref<GLTFState> p_state) {
 	const Array cameras = p_state->json["cameras"].to<Array>();
 
 	for (GLTFCameraIndex i = 0; i < cameras.size(); i++) {
-		Ref<GLTFCamera> camera = GLTFCamera::from_dictionary(cameras[i]);
+		Ref<GLTFCamera> camera = GLTFCamera::from_dictionary(cameras[i].to<Dictionary>());
 		ERR_FAIL_COND_V(camera.is_null(), ERR_PARSE_ERROR);
 		p_state->cameras.push_back(camera);
 	}
@@ -3838,7 +3838,7 @@ Error GLTFDocument::_parse_animations(Ref<GLTFState> p_state) {
 	const Array &animations = p_state->json["animations"].to<Array>();
 
 	for (GLTFAnimationIndex anim_index = 0; anim_index < animations.size(); anim_index++) {
-		const Dictionary &anim_dict = animations[anim_index];
+		const Dictionary &anim_dict = animations[anim_index].to<Dictionary>();
 
 		Ref<GLTFAnimation> animation;
 		animation.instantiate();
@@ -3861,13 +3861,13 @@ Error GLTFDocument::_parse_animations(Ref<GLTFState> p_state) {
 		}
 
 		for (int channel_index = 0; channel_index < channels.size(); channel_index++) {
-			const Dictionary &anim_channel = channels[channel_index];
+			const Dictionary &anim_channel = channels[channel_index].to<Dictionary>();
 			ERR_FAIL_COND_V_MSG(!anim_channel.has("sampler"), ERR_PARSE_ERROR, "glTF: Animation channel missing required 'sampler' property.");
 			ERR_FAIL_COND_V_MSG(!anim_channel.has("target"), ERR_PARSE_ERROR, "glTF: Animation channel missing required 'target' property.");
 			// Parse sampler.
 			const int sampler_index = anim_channel["sampler"];
 			ERR_FAIL_INDEX_V(sampler_index, samplers.size(), ERR_PARSE_ERROR);
-			const Dictionary &sampler_dict = samplers[sampler_index];
+			const Dictionary &sampler_dict = samplers[sampler_index].to<Dictionary>();
 			ERR_FAIL_COND_V(!sampler_dict.has("input"), ERR_PARSE_ERROR);
 			ERR_FAIL_COND_V(!sampler_dict.has("output"), ERR_PARSE_ERROR);
 			const int input_time_accessor_index = sampler_dict["input"];
@@ -3890,14 +3890,14 @@ Error GLTFDocument::_parse_animations(Ref<GLTFState> p_state) {
 			}
 			const PackedFloat64Array times = _decode_accessor_as_float64s(p_state, input_time_accessor_index);
 			// Parse target.
-			const Dictionary &anim_target = anim_channel["target"];
+			const Dictionary &anim_target = anim_channel["target"].to<Dictionary>();
 			ERR_FAIL_COND_V_MSG(!anim_target.has("path"), ERR_PARSE_ERROR, "glTF: Animation channel target missing required 'path' property.");
 			String path = anim_target["path"];
 			if (path == "pointer") {
 				ERR_FAIL_COND_V(!anim_target.has("extensions"), ERR_PARSE_ERROR);
-				Dictionary target_extensions = anim_target["extensions"];
+				Dictionary target_extensions = anim_target["extensions"].to<Dictionary>();
 				ERR_FAIL_COND_V(!target_extensions.has("KHR_animation_pointer"), ERR_PARSE_ERROR);
-				Dictionary khr_anim_ptr = target_extensions["KHR_animation_pointer"];
+				Dictionary khr_anim_ptr = target_extensions["KHR_animation_pointer"].to<Dictionary>();
 				ERR_FAIL_COND_V(!khr_anim_ptr.has("pointer"), ERR_PARSE_ERROR);
 				String anim_json_ptr = khr_anim_ptr["pointer"];
 				_parse_animation_pointer(p_state, anim_json_ptr, animation, interp, times, output_value_accessor_index);
@@ -5433,7 +5433,7 @@ Ref<GLTFObjectModelProperty> GLTFDocument::export_object_model_property(Ref<GLTF
 				} else if (target_prop == "uv1_offset" || target_prop == "uv1_scale" || target_prop == "uv2_offset" || target_prop == "uv2_scale") {
 					Array mat_dicts = p_state->json.get("materials", Array()).to<Array>();
 					ERR_FAIL_INDEX_V(i, mat_dicts.size(), ret);
-					Dictionary mat_dict = mat_dicts[i];
+					Dictionary mat_dict = mat_dicts[i].to<Dictionary>();
 					const bool is_offset = target_prop.ends_with("offset");
 					const bool is_uv1 = target_prop.begins_with("uv1");
 					const Ref<BaseMaterial3D> &base_material_3d = p_state->materials[i];
@@ -5463,7 +5463,7 @@ Ref<GLTFObjectModelProperty> GLTFDocument::export_object_model_property(Ref<GLTF
 							split_json_pointers.append(normal);
 						}
 						if (mat_dict.has("pbrMetallicRoughness")) {
-							Dictionary pbr_metallic_roughness = mat_dict["pbrMetallicRoughness"];
+							Dictionary pbr_metallic_roughness = mat_dict["pbrMetallicRoughness"].to<Dictionary>();
 							split_json_pointer.append("pbrMetallicRoughness");
 							if (pbr_metallic_roughness.has("metallicRoughnessTexture")) {
 								PackedStringArray metal_rough = split_json_pointer.duplicate();
@@ -6725,7 +6725,7 @@ Error GLTFDocument::_parse(Ref<GLTFState> p_state, Ref<FileAccess> p_file) {
 		JSON json;
 		err = json.parse(text);
 		ERR_FAIL_COND_V_MSG(err != OK, err, "glTF: Error parsing .gltf JSON data: " + json.get_error_message() + " at line: " + itos(json.get_error_line()));
-		p_state->json = json.get_data();
+		p_state->json = json.get_data().to<Dictionary>();
 	}
 
 	err = _parse_asset_header(p_state);
@@ -7128,7 +7128,7 @@ Error GLTFDocument::_parse_asset_header(Ref<GLTFState> p_state) {
 	if (!p_state->json.has("asset")) {
 		return ERR_PARSE_ERROR;
 	}
-	Dictionary asset = p_state->json["asset"];
+	Dictionary asset = p_state->json["asset"].to<Dictionary>();
 	if (!asset.has("version")) {
 		return ERR_PARSE_ERROR;
 	}
@@ -7277,7 +7277,7 @@ Node *GLTFDocument::generate_scene(Ref<GLTFState> p_state, float p_bake_fps, boo
 			if (p_state->json.has("nodes")) {
 				Array nodes = p_state->json["nodes"].to<Array>();
 				if (0 <= E.key && E.key < nodes.size()) {
-					node_json = nodes[E.key];
+					node_json = nodes[E.key].to<Dictionary>();
 				}
 			}
 			Ref<GLTFNode> gltf_node = p_state->nodes[E.key];

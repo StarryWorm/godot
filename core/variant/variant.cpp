@@ -2076,7 +2076,8 @@ Object *Variant::get_validated_object() const {
 	}
 }
 
-Variant::operator Dictionary() const {
+template <>
+Dictionary Variant::to<Dictionary>() const {
 	if (type == DICTIONARY) {
 		return *reinterpret_cast<const Dictionary *>(_data._mem);
 	} else {

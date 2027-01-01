@@ -359,7 +359,7 @@ void EditorExport::load_config() {
 			get_files = true;
 		} else if (export_filter == "customized") {
 			preset->set_export_filter(EditorExportPreset::EXPORT_CUSTOMIZED);
-			preset->set_customized_files(config->get_value(section, "customized_files", Dictionary()));
+			preset->set_customized_files(config->get_value(section, "customized_files", Dictionary()).to<Dictionary>());
 			get_files = false;
 		}
 

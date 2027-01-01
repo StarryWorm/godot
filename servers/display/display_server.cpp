@@ -447,7 +447,7 @@ PackedStringArray DisplayServer::tts_get_voices_for_language(const String &p_lan
 	PackedStringArray ret;
 	TypedArray<Dictionary> voices = tts_get_voices();
 	for (int i = 0; i < voices.size(); i++) {
-		const Dictionary &voice = voices[i];
+		const Dictionary &voice = voices[i].to<Dictionary>();
 		if (voice.has("id") && voice.has("language") && voice["language"].operator String().begins_with(p_language)) {
 			ret.push_back(voice["id"]);
 		}

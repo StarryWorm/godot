@@ -116,7 +116,7 @@ Ref<PListNode> PListNode::new_node(const Variant &p_value) {
 		} break;
 		case Variant::DICTIONARY: {
 			node->data_type = PList::PL_NODE_TYPE_DICT;
-			Dictionary dict = p_value;
+			Dictionary dict = p_value.to<Dictionary>();
 			const Variant *next = dict.next(nullptr);
 			while (next) {
 				Ref<PListNode> sub_node = dict[*next];

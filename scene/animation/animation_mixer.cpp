@@ -72,7 +72,7 @@ bool AnimationMixer::_set(const StringName &p_name, const Variant &p_value) {
 		}
 		al->add_animation(which, anim);
 	} else if (name == "libraries") {
-		Dictionary d = p_value;
+		Dictionary d = p_value.to<Dictionary>();
 		while (animation_libraries.size()) {
 			remove_animation_library(animation_libraries[0].name);
 		}

@@ -482,7 +482,7 @@ TEST_CASE("[Marshalls] Typed dictionary decoding") {
 	CHECK(decode_variant(variant, buffer, 40, &r_len) == OK);
 	CHECK(r_len == 40);
 	CHECK(variant.get_type() == Variant::DICTIONARY);
-	Dictionary dictionary = variant;
+	Dictionary dictionary = variant.to<Dictionary>();
 	CHECK(dictionary.get_typed_key_builtin() == Variant::INT);
 	CHECK(dictionary.get_typed_value_builtin() == Variant::INT);
 	CHECK(dictionary.size() == 1);

@@ -107,7 +107,7 @@ void GDScriptParser::update_project_settings() {
 		const bool is_excluding_addons = ProjectSettings::get_singleton()->get_setting("debug/gdscript/warnings/exclude_addons", true).booleanize();
 		ProjectSettings::get_singleton()->clear("debug/gdscript/warnings/exclude_addons");
 
-		Dictionary rules = ProjectSettings::get_singleton()->get_setting("debug/gdscript/warnings/directory_rules");
+		Dictionary rules = ProjectSettings::get_singleton()->get_setting("debug/gdscript/warnings/directory_rules").to<Dictionary>();
 		rules["res://addons"] = is_excluding_addons ? WarningDirectoryRule::DECISION_EXCLUDE : WarningDirectoryRule::DECISION_INCLUDE;
 		ProjectSettings::get_singleton()->set_setting("debug/gdscript/warnings/directory_rules", rules);
 	}
@@ -115,7 +115,7 @@ void GDScriptParser::update_project_settings() {
 
 	warning_directory_rules.clear();
 
-	const Dictionary rules = GLOBAL_GET("debug/gdscript/warnings/directory_rules");
+	const Dictionary rules = GLOBAL_GET("debug/gdscript/warnings/directory_rules").to<Dictionary>();
 	for (const KeyValue<Variant, Variant> &kv : rules) {
 		String dir = kv.key.operator String().simplify_path();
 		ERR_CONTINUE_MSG(!dir.begins_with("res://"), R"(Paths in the project setting "debug/gdscript/warnings/directory_rules" keys must start with the "res://" prefix.)");

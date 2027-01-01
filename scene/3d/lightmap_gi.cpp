@@ -1538,7 +1538,7 @@ LightmapGI::BakeError LightmapGI::bake(Node *p_from_node, String p_image_data_pa
 	gi_data->_set_uses_packed_directional(directional); // New SH lightmaps are packed automatically.
 
 	for (int i = 0; i < lightmapper->get_bake_mesh_count(); i++) {
-		Dictionary d = lightmapper->get_bake_mesh_userdata(i);
+		Dictionary d = lightmapper->get_bake_mesh_userdata(i).to<Dictionary>();
 		NodePath np = d["path"];
 		int32_t subindex = -1;
 		if (d.has("subindex")) {

@@ -54,7 +54,7 @@ Vector<SharedObject> GDExtensionLibraryLoader::find_extension_dependencies(const
 			}
 
 			if (all_tags_met) {
-				Dictionary dependency_value = p_config->get_value("dependencies", dependency);
+				Dictionary dependency_value = p_config->get_value("dependencies", dependency).to<Dictionary>();
 				for (const Variant *key = dependency_value.next(nullptr); key; key = dependency_value.next(key)) {
 					String dependency_path = *key;
 					String target_path = dependency_value[*key];

@@ -1569,7 +1569,7 @@ static void gdextension_placeholder_script_instance_update(GDExtensionScriptInst
 	HashMap<StringName, Variant> values_map;
 
 	for (int i = 0; i < properties.size(); i++) {
-		Dictionary d = properties[i];
+		Dictionary d = properties[i].to<Dictionary>();
 		properties_list.push_back(PropertyInfo::from_dict(d));
 	}
 

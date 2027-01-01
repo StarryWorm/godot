@@ -213,7 +213,7 @@ bool AnimationTrackKeyEdit::_set(const StringName &p_name, const Variant &p_valu
 			}
 		} break;
 		case Animation::TYPE_METHOD: {
-			Dictionary d_old = animation->track_get_key_value(track, key);
+			Dictionary d_old = animation->track_get_key_value(track, key).to<Dictionary>();
 			Dictionary d_new = d_old.duplicate();
 
 			bool change_notify_deserved = false;
@@ -467,7 +467,7 @@ bool AnimationTrackKeyEdit::_get(const StringName &p_name, Variant &r_ret) const
 
 		} break;
 		case Animation::TYPE_METHOD: {
-			Dictionary d = animation->track_get_key_value(track, key);
+			Dictionary d = animation->track_get_key_value(track, key).to<Dictionary>();
 
 			if (name == "name") {
 				ERR_FAIL_COND_V(!d.has("method"), false);
@@ -604,7 +604,7 @@ void AnimationTrackKeyEdit::_get_property_list(List<PropertyInfo> *p_list) const
 			p_list->push_back(PropertyInfo(Variant::STRING_NAME, PNAME("name")));
 			p_list->push_back(PropertyInfo(Variant::INT, PNAME("arg_count"), PROPERTY_HINT_RANGE, "0,32,1,or_greater"));
 
-			Dictionary d = animation->track_get_key_value(track, key);
+			Dictionary d = animation->track_get_key_value(track, key).to<Dictionary>();
 			ERR_FAIL_COND(!d.has("args"));
 			Vector<Variant> args = d["args"].to<Vector<Variant>>();
 			String vtypes;
@@ -824,7 +824,7 @@ bool AnimationMultiTrackKeyEdit::_set(const StringName &p_name, const Variant &p
 					}
 				} break;
 				case Animation::TYPE_METHOD: {
-					Dictionary d_old = animation->track_get_key_value(track, key);
+					Dictionary d_old = animation->track_get_key_value(track, key).to<Dictionary>();
 					Dictionary d_new = d_old.duplicate();
 
 					bool mergeable = false;
@@ -1040,7 +1040,7 @@ bool AnimationMultiTrackKeyEdit::_get(const StringName &p_name, Variant &r_ret) 
 
 				} break;
 				case Animation::TYPE_METHOD: {
-					Dictionary d = animation->track_get_key_value(track, key);
+					Dictionary d = animation->track_get_key_value(track, key).to<Dictionary>();
 
 					if (name == "name") {
 						ERR_FAIL_COND_V(!d.has("method"), false);
@@ -1213,7 +1213,7 @@ void AnimationMultiTrackKeyEdit::_get_property_list(List<PropertyInfo> *p_list) 
 
 				p_list->push_back(PropertyInfo(Variant::INT, "arg_count", PROPERTY_HINT_RANGE, "0,32,1,or_greater"));
 
-				Dictionary d = animation->track_get_key_value(first_track, first_key);
+				Dictionary d = animation->track_get_key_value(first_track, first_key).to<Dictionary>();
 				ERR_FAIL_COND(!d.has("args"));
 				Vector<Variant> args = d["args"].to<Vector<Variant>>();
 				String vtypes;
@@ -2738,7 +2738,7 @@ void AnimationTrackEdit::draw_key(int p_index, float p_pixels_sec, int p_x, bool
 		Color color = get_theme_color(SceneStringName(font_color), SNAME("Label"));
 		color.a = 0.5;
 
-		Dictionary d = animation->track_get_key_value(track, p_index);
+		Dictionary d = animation->track_get_key_value(track, p_index).to<Dictionary>();
 		String text;
 
 		if (d.has("method")) {
@@ -3063,7 +3063,7 @@ String AnimationTrackEdit::get_tooltip(const Point2 &p_pos) const {
 
 				} break;
 				case Animation::TYPE_METHOD: {
-					Dictionary d = animation->track_get_key_value(track, key_idx);
+					Dictionary d = animation->track_get_key_value(track, key_idx).to<Dictionary>();
 					if (d.has("method")) {
 						text += String(d["method"]);
 					}
@@ -3610,7 +3610,7 @@ Variant AnimationTrackEdit::get_drag_data(const Point2 &p_point) {
 }
 
 bool AnimationTrackEdit::can_drop_data(const Point2 &p_point, const Variant &p_data) const {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (!d.has("type")) {
 		return false;
 	}
@@ -3641,7 +3641,7 @@ bool AnimationTrackEdit::can_drop_data(const Point2 &p_point, const Variant &p_d
 }
 
 void AnimationTrackEdit::drop_data(const Point2 &p_point, const Variant &p_data) {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (!d.has("type")) {
 		return;
 	}
@@ -7204,7 +7204,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 			if (tree_root) {
 				TreeItem *it = tree_root->get_first_child();
 				while (it) {
-					Dictionary md = it->get_metadata(0);
+					Dictionary md = it->get_metadata(0).to<Dictionary>();
 					int idx = md["track_idx"];
 					if (it->is_checked(0) && idx >= 0 && idx < animation->get_track_count()) {
 						TrackClipboard tc;

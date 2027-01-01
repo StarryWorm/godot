@@ -653,7 +653,7 @@ bool EditorAutoloadSettings::can_drop_data_fw(const Point2 &p_point, const Varia
 		return false;
 	}
 
-	Dictionary drop_data = p_data;
+	Dictionary drop_data = p_data.to<Dictionary>();
 
 	if (!drop_data.has("type")) {
 		return false;
@@ -709,7 +709,7 @@ void EditorAutoloadSettings::drop_data_fw(const Point2 &p_point, const Variant &
 		E = autoload_cache.find(aux);
 	}
 
-	Dictionary drop_data = p_data;
+	Dictionary drop_data = p_data.to<Dictionary>();
 	PackedStringArray autoloads = drop_data["autoloads"].to<PackedStringArray>();
 
 	// Store the initial order of the autoloads for comparison.

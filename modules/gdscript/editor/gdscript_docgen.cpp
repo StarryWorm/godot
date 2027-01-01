@@ -182,7 +182,7 @@ String GDScriptDocGen::_docvalue_from_variant(const Variant &p_variant, int p_re
 		case Variant::OBJECT:
 			return "<Object>";
 		case Variant::DICTIONARY: {
-			const Dictionary dict = p_variant;
+			const Dictionary dict = p_variant.to<Dictionary>();
 			String result;
 
 			if (dict.is_typed()) {

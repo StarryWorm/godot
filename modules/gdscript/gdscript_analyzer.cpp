@@ -5424,7 +5424,7 @@ Variant GDScriptAnalyzer::make_call_reduced_value(GDScriptParser::CallNode *p_ca
 			Array array = result.to<Array>();
 			array.make_read_only();
 		} else if (type == Variant::DICTIONARY) {
-			Dictionary dictionary = result;
+			Dictionary dictionary = result.to<Dictionary>();
 			dictionary.make_read_only();
 		}
 
@@ -5463,7 +5463,7 @@ Variant GDScriptAnalyzer::make_binary_op_reduced_value(GDScriptParser::BinaryOpN
 		Array array = result.to<Array>();
 		array.make_read_only();
 	} else if (result.get_type() == Variant::DICTIONARY) {
-		Dictionary dictionary = result;
+		Dictionary dictionary = result.to<Dictionary>();
 		dictionary.make_read_only();
 	}
 
@@ -5530,7 +5530,7 @@ Variant GDScriptAnalyzer::make_cast_reduced_value(GDScriptParser::CastNode *p_ca
 			Dictionary dictionary = cast_type.has_container_element_types()
 					? make_dictionary_from_element_datatype(cast_type.get_container_element_type_or_variant(0), cast_type.get_container_element_type_or_variant(1))
 					: Dictionary();
-			dictionary.assign(result);
+			dictionary.assign(result.to<Dictionary>());
 			dictionary.make_read_only();
 			result = dictionary;
 		}
@@ -5740,7 +5740,7 @@ GDScriptParser::DataType GDScriptAnalyzer::type_from_variant(const Variant &p_va
 			result.set_container_element_type(0, type_from_metatype(meta_type_from_container_type(array.get_element_type(), p_source)));
 		}
 	} else if (p_value.get_type() == Variant::DICTIONARY) {
-		const Dictionary &dict = p_value;
+		const Dictionary &dict = p_value.to<Dictionary>();
 		if (dict.is_typed_key()) {
 			result.set_container_element_type(0, type_from_metatype(meta_type_from_container_type(dict.get_key_type(), p_source)));
 		}

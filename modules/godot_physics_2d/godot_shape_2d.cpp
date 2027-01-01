@@ -161,7 +161,7 @@ real_t GodotSeparationRayShape2D::get_moment_of_inertia(real_t p_mass, const Siz
 }
 
 void GodotSeparationRayShape2D::set_data(const Variant &p_data) {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	length = d["length"];
 	slide_on_slope = d["slide_on_slope"];
 	configure(Rect2(0, 0, 0.001, length));

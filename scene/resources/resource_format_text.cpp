@@ -656,11 +656,11 @@ Error ResourceLoaderText::load() {
 					}
 
 					if (value.get_type() == Variant::DICTIONARY) {
-						Dictionary set_dict = value;
+						Dictionary set_dict = value.to<Dictionary>();
 						bool is_get_valid = false;
 						Variant get_value = res->get(assign, &is_get_valid);
 						if (is_get_valid && get_value.get_type() == Variant::DICTIONARY) {
-							Dictionary get_dict = get_value;
+							Dictionary get_dict = get_value.to<Dictionary>();
 							if (!set_dict.is_same_typed(get_dict)) {
 								value = Dictionary(set_dict, get_dict.get_key_type(), get_dict.get_value_type());
 							}
@@ -795,11 +795,11 @@ Error ResourceLoaderText::load() {
 				}
 
 				if (value.get_type() == Variant::DICTIONARY) {
-					Dictionary set_dict = value;
+					Dictionary set_dict = value.to<Dictionary>();
 					bool is_get_valid = false;
 					Variant get_value = resource->get(assign, &is_get_valid);
 					if (is_get_valid && get_value.get_type() == Variant::DICTIONARY) {
-						Dictionary get_dict = get_value;
+						Dictionary get_dict = get_value.to<Dictionary>();
 						if (!set_dict.is_same_typed(get_dict)) {
 							value = Dictionary(set_dict, get_dict.get_key_type(), get_dict.get_value_type());
 						}
@@ -1667,7 +1667,7 @@ void ResourceFormatSaverTextInstance::_find_resources(const Variant &p_variant, 
 
 		} break;
 		case Variant::DICTIONARY: {
-			Dictionary d = p_variant;
+			Dictionary d = p_variant.to<Dictionary>();
 			_find_resources(d.get_typed_key_script());
 			_find_resources(d.get_typed_value_script());
 			for (const KeyValue<Variant, Variant> &kv : d) {
@@ -1892,7 +1892,7 @@ Error ResourceFormatSaverTextInstance::save(const String &p_path, const Ref<Reso
 #endif
 		}
 
-		Dictionary missing_resource_properties = res->get_meta(META_MISSING_RESOURCES, Dictionary());
+		Dictionary missing_resource_properties = res->get_meta(META_MISSING_RESOURCES, Dictionary()).to<Dictionary>();
 
 		List<PropertyInfo> property_list;
 		res->get_property_list(&property_list);

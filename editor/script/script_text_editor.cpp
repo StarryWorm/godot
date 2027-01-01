@@ -230,7 +230,7 @@ void ScriptTextEditor::enable_editor() {
 	_enable_code_editor();
 
 	if (pending_state != Variant()) {
-		code_editor->set_edit_state(pending_state);
+		code_editor->set_edit_state(pending_state.to<Dictionary>());
 		pending_state = Variant();
 	}
 
@@ -369,7 +369,7 @@ bool ScriptTextEditor::_warning_clicked(const Variant &p_line) {
 	if (CodeEditorBase::_warning_clicked(p_line)) {
 		return true;
 	} else if (p_line.get_type() == Variant::DICTIONARY) {
-		Dictionary meta = p_line.operator Dictionary();
+		Dictionary meta = p_line.to<Dictionary>();
 		const int line = meta["line"].operator int64_t();
 		const String code = meta["code"].operator String();
 		const String quote_style = EDITOR_GET("text_editor/completion/use_single_quotes") ? "'" : "\"";
@@ -401,7 +401,7 @@ void ScriptTextEditor::_error_clicked(const Variant &p_line) {
 	if (p_line.get_type() == Variant::INT) {
 		goto_line_centered(p_line.operator int64_t());
 	} else if (p_line.get_type() == Variant::DICTIONARY) {
-		Dictionary meta = p_line.operator Dictionary();
+		Dictionary meta = p_line.to<Dictionary>();
 		const String path = meta["path"].operator String();
 		const int line = meta["line"].operator int64_t();
 		const int column = meta["column"].operator int64_t();
@@ -846,13 +846,13 @@ Variant ScriptTextEditor::get_edit_state() {
 
 void ScriptTextEditor::set_edit_state(const Variant &p_state, bool p_grab_focus) {
 	if (editor_enabled) {
-		code_editor->set_edit_state(p_state);
+		code_editor->set_edit_state(p_state.to<Dictionary>());
 	} else {
 		// The editor is not fully initialized, so the state can't be loaded properly.
 		pending_state = p_state;
 	}
 
-	Dictionary state = p_state;
+	Dictionary state = p_state.to<Dictionary>();
 	if (state.has("row")) {
 		previous_history_line = state["row"];
 	}
@@ -1692,7 +1692,7 @@ void ScriptTextEditor::_update_connected_methods() {
 		if (!found_base_class.is_empty()) {
 			int line = functions[i].get_slicec(':', 1).to_int() - 1;
 
-			Dictionary line_meta = text_edit->get_line_gutter_metadata(line, connection_gutter);
+			Dictionary line_meta = text_edit->get_line_gutter_metadata(line, connection_gutter).to<Dictionary>();
 			if (line_meta.is_empty()) {
 				// Add override icon to gutter.
 				line_meta["type"] = "inherits";
@@ -1759,7 +1759,7 @@ void ScriptTextEditor::_gutter_clicked(int p_line, int p_gutter) {
 		return;
 	}
 
-	Dictionary meta = code_editor->get_text_editor()->get_line_gutter_metadata(p_line, p_gutter);
+	Dictionary meta = code_editor->get_text_editor()->get_line_gutter_metadata(p_line, p_gutter).to<Dictionary>();
 	String type = meta.get("type", "");
 	if (type.is_empty()) {
 		return;
@@ -2014,7 +2014,7 @@ Variant ScriptTextEditor::get_drag_data_fw(const Point2 &p_point, Control *p_fro
 }
 
 bool ScriptTextEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (d.has("type") &&
 			(String(d["type"]) == "resource" ||
 					String(d["type"]) == "files" ||
@@ -2150,7 +2150,7 @@ String ScriptTextEditor::_get_dropped_resource_as_exported_member(const Ref<Reso
 }
 
 void ScriptTextEditor::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 
 	CodeEdit *te = code_editor->get_text_editor();
 	Point2i pos = (p_point == Vector2(Math::INF, Math::INF)) ? Point2i(te->get_caret_line(0), te->get_caret_column(0)) : te->get_line_column_at_pos(p_point);
@@ -2589,7 +2589,7 @@ void ScriptTextEditor::_text_edit_gui_input(const Ref<InputEvent> &p_ev) {
 		const Array parsed_colors = _parse_color(line);
 		bool has_color = false;
 		for (const Variant &parsed_color_variant : parsed_colors) {
-			const Dictionary parsed_color = parsed_color_variant;
+			const Dictionary parsed_color = parsed_color_variant.to<Dictionary>();
 			if (!_is_valid_color_info(parsed_color)) {
 				continue;
 			}

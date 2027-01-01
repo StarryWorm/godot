@@ -461,8 +461,6 @@ public:
 	operator Callable() const;
 	operator Signal() const;
 
-	operator Dictionary() const;
-
 	template <typename T, std::enable_if_t<std::is_enum_v<T>, int> = 0>
 	_FORCE_INLINE_ operator T() const { return static_cast<T>(operator int64_t()); }
 	template <typename T>
@@ -470,7 +468,7 @@ public:
 	template <typename T>
 	_FORCE_INLINE_ operator TypedArray<T>() const { return to<Array>(); }
 	template <typename K, typename V>
-	_FORCE_INLINE_ operator TypedDictionary<K, V>() const { return operator Dictionary(); }
+	_FORCE_INLINE_ operator TypedDictionary<K, V>() const { return to<Dictionary>(); }
 
 	Object *get_validated_object() const;
 	Object *get_validated_object_with_check(bool &r_previously_freed) const;
@@ -867,6 +865,8 @@ public:
 	}
 };
 
+template <>
+Dictionary Variant::to<Dictionary>() const;
 template <>
 Array Variant::to<Array>() const;
 

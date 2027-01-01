@@ -4606,7 +4606,7 @@ bool BindingsGenerator::_arg_default_value_from_variant(const Variant &p_val, Ar
 			r_iarg.default_argument = "null";
 			break;
 		case Variant::DICTIONARY:
-			ERR_FAIL_COND_V_MSG(!p_val.operator Dictionary().is_empty(), false,
+			ERR_FAIL_COND_V_MSG(!p_val.to<Dictionary>().is_empty(), false,
 					"Default value of type 'Dictionary' must be an empty dictionary.");
 			// The [cs_in] expression already interprets null values as empty dictionaries.
 			r_iarg.default_argument = "null";

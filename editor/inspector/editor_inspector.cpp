@@ -2120,7 +2120,7 @@ void EditorInspectorCategory::_handle_menu_option(int p_option) {
 			if (EditorInspector::get_property_clipboard_type() != EditorInspector::PropertyClipboard::Type::CATEGORY) {
 				break;
 			}
-			const Dictionary clipboard = EditorInspector::get_property_clipboard_value();
+			const Dictionary clipboard = EditorInspector::get_property_clipboard_value().to<Dictionary>();
 
 			EditorUndoRedoManager *ur = EditorUndoRedoManager::get_singleton();
 			ur->create_action(TTR("Paste category properties"));
@@ -2984,7 +2984,7 @@ void EditorInspectorSection::menu_option(int p_option) {
 			if (EditorInspector::get_property_clipboard_type() != EditorInspector::PropertyClipboard::Type::SECTION) {
 				break;
 			}
-			const Dictionary clipboard = EditorInspector::get_property_clipboard_value();
+			const Dictionary clipboard = EditorInspector::get_property_clipboard_value().to<Dictionary>();
 
 			EditorUndoRedoManager *ur = EditorUndoRedoManager::get_singleton();
 			ur->create_action(TTR("Paste section properties"));
@@ -3302,7 +3302,7 @@ void EditorInspectorArray::_move_element(int p_element_index, int p_to_pos) {
 			// For undoing things
 			undo_redo->add_undo_property(object, count_property, properties_as_array.size());
 			for (int i = 0; i < (int)properties_as_array.size(); i++) {
-				Dictionary d = Dictionary(properties_as_array[i]);
+				Dictionary d = properties_as_array[i].to<Dictionary>();
 				for (const KeyValue<Variant, Variant> &kv : d) {
 					undo_redo->add_undo_property(object, vformat(kv.key, i), kv.value);
 				}
@@ -3323,7 +3323,7 @@ void EditorInspectorArray::_move_element(int p_element_index, int p_to_pos) {
 			// Change the array size then set the properties.
 			undo_redo->add_do_property(object, count_property, properties_as_array.size());
 			for (int i = 0; i < (int)properties_as_array.size(); i++) {
-				Dictionary d = properties_as_array[i];
+				Dictionary d = properties_as_array[i].to<Dictionary>();
 				for (const KeyValue<Variant, Variant> &kv : d) {
 					undo_redo->add_do_property(object, vformat(kv.key, i), kv.value);
 				}
@@ -3375,7 +3375,7 @@ void EditorInspectorArray::_clear_array() {
 		// For undoing things
 		undo_redo->add_undo_property(object, count_property, count);
 		for (int i = 0; i < (int)properties_as_array.size(); i++) {
-			Dictionary d = Dictionary(properties_as_array[i]);
+			Dictionary d = properties_as_array[i].to<Dictionary>();
 			for (const KeyValue<Variant, Variant> &kv : d) {
 				undo_redo->add_undo_property(object, vformat(kv.key, i), kv.value);
 			}
@@ -3438,7 +3438,7 @@ void EditorInspectorArray::_resize_array(int p_size) {
 			// For undoing things
 			undo_redo->add_undo_property(object, count_property, count);
 			for (int i = count - 1; i > p_size - 1; i--) {
-				Dictionary d = Dictionary(properties_as_array[i]);
+				Dictionary d = properties_as_array[i].to<Dictionary>();
 				for (const KeyValue<Variant, Variant> &kv : d) {
 					undo_redo->add_undo_property(object, vformat(kv.key, i), kv.value);
 				}
@@ -3486,7 +3486,7 @@ Array EditorInspectorArray::_extract_properties_as_array(const List<PropertyInfo
 				}
 				if (error == OK) {
 					String format_string = String(array_element_prefix) + "%d" + str.substr(to_char_index);
-					Dictionary dict = output[array_index];
+					Dictionary dict = output[array_index].to<Dictionary>();
 					dict[format_string] = object->get(pi.name);
 					output[array_index] = dict;
 				} else {
@@ -3690,7 +3690,7 @@ Variant EditorInspectorArray::get_drag_data_fw(const Point2 &p_point, Control *p
 }
 
 void EditorInspectorArray::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
-	Dictionary dict = p_data;
+	Dictionary dict = p_data.to<Dictionary>();
 
 	int to_drop = dict["index"];
 	int drop_position = (p_point == Vector2(Math::INF, Math::INF)) ? selected : _drop_position();
@@ -3710,7 +3710,7 @@ bool EditorInspectorArray::can_drop_data_fw(const Point2 &p_point, const Variant
 	if (p_data.get_type() != Variant::DICTIONARY) {
 		return false;
 	}
-	Dictionary dict = p_data;
+	Dictionary dict = p_data.to<Dictionary>();
 	int drop_position = (p_point == Vector2(Math::INF, Math::INF)) ? selected : _drop_position();
 	if (!dict.has("type") || dict["type"] != "property_array_element" || String(dict["property_array_prefix"]) != array_element_prefix || drop_position < 0) {
 		return false;
@@ -3790,7 +3790,7 @@ void EditorInspectorArray::_notification(int p_what) {
 		} break;
 
 		case NOTIFICATION_DRAG_BEGIN: {
-			Dictionary dict = get_viewport()->gui_get_drag_data();
+			Dictionary dict = get_viewport()->gui_get_drag_data().to<Dictionary>();
 			if (dict.has("type") && dict["type"] == "property_array_element" && String(dict["property_array_prefix"]) == array_element_prefix) {
 				dropping = true;
 				control_dropping->queue_redraw();

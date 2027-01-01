@@ -175,7 +175,7 @@ int AudioStreamInteractive::get_clip_auto_advance_next_clip(int p_clip) const {
 void AudioStreamInteractive::_set_transitions(const Dictionary &p_transitions) {
 	for (const KeyValue<Variant, Variant> &kv : p_transitions) {
 		Vector2i k = kv.key;
-		Dictionary data = kv.value;
+		Dictionary data = kv.value.to<Dictionary>();
 		ERR_CONTINUE(!data.has("from_time"));
 		ERR_CONTINUE(!data.has("to_time"));
 		ERR_CONTINUE(!data.has("fade_mode"));

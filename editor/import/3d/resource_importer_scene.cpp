@@ -1091,7 +1091,7 @@ Node *ResourceImporterScene::_pre_fix_animations(Node *p_node, Node *p_root, con
 
 	Dictionary node_settings;
 	if (p_node_data.has(import_id)) {
-		node_settings = p_node_data[import_id];
+		node_settings = p_node_data[import_id].to<Dictionary>();
 	}
 
 	{
@@ -1139,7 +1139,7 @@ Node *ResourceImporterScene::_post_fix_animations(Node *p_node, Node *p_root, co
 
 	Dictionary node_settings;
 	if (p_node_data.has(import_id)) {
-		node_settings = p_node_data[import_id];
+		node_settings = p_node_data[import_id].to<Dictionary>();
 	}
 
 	{
@@ -1337,7 +1337,7 @@ Node *ResourceImporterScene::_post_fix_animations(Node *p_node, Node *p_root, co
 			Array animation_slices;
 
 			if (p_animation_data.has(name)) {
-				Dictionary anim_settings = p_animation_data[name];
+				Dictionary anim_settings = p_animation_data[name].to<Dictionary>();
 
 				{
 					int slice_count = anim_settings["slices/amount"];
@@ -1483,7 +1483,7 @@ Node *ResourceImporterScene::_post_fix_node(Node *p_node, Node *p_root, HashMap<
 
 	Dictionary node_settings;
 	if (p_node_data.has(import_id)) {
-		node_settings = p_node_data[import_id];
+		node_settings = p_node_data[import_id].to<Dictionary>();
 	}
 
 	if (!isroot && (node_settings.has("import/skip_import") && bool(node_settings["import/skip_import"]))) {
@@ -1631,7 +1631,7 @@ Node *ResourceImporterScene::_post_fix_node(Node *p_node, Node *p_root, HashMap<
 					// Advanced Import Settings dialog, but may be empty when using only the Import dock.
 					Dictionary matdata;
 					if (p_material_data.has(mat_id)) {
-						matdata = p_material_data[mat_id];
+						matdata = p_material_data[mat_id].to<Dictionary>();
 					}
 					String file_path;
 					// Read any existing "use_external" settings to get the enabled status and file path.
@@ -1941,7 +1941,7 @@ Node *ResourceImporterScene::_post_fix_node(Node *p_node, Node *p_root, HashMap<
 			for (const StringName &name : anims) {
 				if (p_animation_data.has(name)) {
 					Ref<Animation> anim = ap->get_animation(name);
-					Dictionary anim_settings = p_animation_data[name];
+					Dictionary anim_settings = p_animation_data[name].to<Dictionary>();
 					{
 						//fill with default values
 						List<ImportOption> iopts;
@@ -2811,7 +2811,7 @@ Node *ResourceImporterScene::_generate_meshes(Node *p_node, const Dictionary &p_
 				String mesh_id = importer_mesh->get_meta("import_id", importer_mesh->get_name());
 
 				if (!mesh_id.is_empty() && p_mesh_data.has(mesh_id)) {
-					Dictionary mesh_settings = p_mesh_data[mesh_id];
+					Dictionary mesh_settings = p_mesh_data[mesh_id].to<Dictionary>();
 					{
 						//fill node settings for this node with default values
 						List<ImportOption> iopts;
@@ -3238,7 +3238,7 @@ static Error convert_path_to_uid(ResourceUID::ID p_source_id, const String &p_ha
 
 Error ResourceImporterScene::_check_resource_save_paths(ResourceUID::ID p_source_id, const String &p_hash_suffix, const Dictionary &p_data) {
 	for (const KeyValue<Variant, Variant> &kv : p_data) {
-		Dictionary settings = kv.value;
+		Dictionary settings = kv.value.to<Dictionary>();
 
 		if (bool(settings.get("save_to_file/enabled", false)) && settings.has("save_to_file/path")) {
 			String to_hash = kv.key.operator String() + p_hash_suffix;
@@ -3315,21 +3315,21 @@ Error ResourceImporterScene::import(ResourceUID::ID p_source_id, const String &p
 		import_flags |= EditorSceneFormatImporter::IMPORT_FORCE_DISABLE_MESH_COMPRESSION;
 	}
 
-	Dictionary subresources = p_options["_subresources"];
+	Dictionary subresources = p_options["_subresources"].to<Dictionary>();
 
 	Error err = OK;
 
 	// Check whether any of the meshes or animations have nonexistent save paths
 	// and if they do, fail the import immediately.
 	if (subresources.has("meshes")) {
-		err = _check_resource_save_paths(p_source_id, "m", subresources["meshes"]);
+		err = _check_resource_save_paths(p_source_id, "m", subresources["meshes"].to<Dictionary>());
 		if (err != OK) {
 			return err;
 		}
 	}
 
 	if (subresources.has("animations")) {
-		err = _check_resource_save_paths(p_source_id, "a", subresources["animations"]);
+		err = _check_resource_save_paths(p_source_id, "a", subresources["animations"].to<Dictionary>());
 		if (err != OK) {
 			return err;
 		}
@@ -3378,22 +3378,22 @@ Error ResourceImporterScene::import(ResourceUID::ID p_source_id, const String &p
 	// data in _subresources may be modified by pre_process(), so wait until now to check.
 	Dictionary node_data;
 	if (subresources.has("nodes")) {
-		node_data = subresources["nodes"];
+		node_data = subresources["nodes"].to<Dictionary>();
 	}
 
 	Dictionary material_data;
 	if (subresources.has("materials")) {
-		material_data = subresources["materials"];
+		material_data = subresources["materials"].to<Dictionary>();
 	}
 
 	Dictionary animation_data;
 	if (subresources.has("animations")) {
-		animation_data = subresources["animations"];
+		animation_data = subresources["animations"].to<Dictionary>();
 	}
 
 	Dictionary mesh_data;
 	if (subresources.has("meshes")) {
-		mesh_data = subresources["meshes"];
+		mesh_data = subresources["meshes"].to<Dictionary>();
 	}
 
 	float fps = 30;

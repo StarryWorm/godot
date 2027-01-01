@@ -128,7 +128,7 @@ Dictionary DebugAdapterParser::prepare_error_response(const Dictionary &p_params
 
 Dictionary DebugAdapterParser::req_initialize(const Dictionary &p_params) const {
 	Dictionary response = prepare_success_response(p_params);
-	Dictionary args = p_params["arguments"];
+	Dictionary args = p_params["arguments"].to<Dictionary>();
 
 	Ref<DAPeer> peer = DebugAdapterProtocol::get_singleton()->get_current_peer();
 
@@ -169,7 +169,7 @@ Dictionary DebugAdapterParser::req_disconnect(const Dictionary &p_params) const 
 }
 
 Dictionary DebugAdapterParser::req_launch(const Dictionary &p_params) const {
-	Dictionary args = p_params["arguments"];
+	Dictionary args = p_params["arguments"].to<Dictionary>();
 	if (args.has("project") && !is_valid_path(args["project"])) {
 		Dictionary variables;
 		variables["clientPath"] = args["project"];
@@ -201,7 +201,7 @@ Vector<String> DebugAdapterParser::_extract_play_arguments(const Dictionary &p_a
 }
 
 Dictionary DebugAdapterParser::_launch_process(const Dictionary &p_params) const {
-	Dictionary args = p_params["arguments"];
+	Dictionary args = p_params["arguments"].to<Dictionary>();
 	ScriptEditorDebugger *dbg = EditorDebuggerNode::get_singleton()->get_default_debugger();
 	if ((bool)args["noDebug"] != dbg->is_skip_breakpoints()) {
 		dbg->debug_skip_breakpoints();
@@ -260,8 +260,8 @@ Dictionary DebugAdapterParser::req_attach(const Dictionary &p_params) const {
 Dictionary DebugAdapterParser::req_restart(const Dictionary &p_params) const {
 	// Extract embedded "arguments" so it can be given to req_launch/req_attach
 	Dictionary params = p_params, args;
-	args = params["arguments"];
-	args = args["arguments"];
+	args = params["arguments"].to<Dictionary>();
+	args = args["arguments"].to<Dictionary>();
 	params["arguments"] = args;
 
 	Dictionary response = DebugAdapterProtocol::get_singleton()->get_current_peer()->attached ? req_attach(params) : _launch_process(params);
@@ -353,9 +353,9 @@ Dictionary DebugAdapterParser::req_setBreakpoints(const Dictionary &p_params) co
 	Dictionary response = prepare_success_response(p_params), body;
 	response["body"] = body;
 
-	Dictionary args = p_params["arguments"];
+	Dictionary args = p_params["arguments"].to<Dictionary>();
 	DAP::Source source;
-	source.from_json(args["source"]);
+	source.from_json(args["source"].to<Dictionary>());
 
 	bool lines_at_one = DebugAdapterProtocol::get_singleton()->get_current_peer()->linesStartAt1;
 
@@ -375,7 +375,7 @@ Dictionary DebugAdapterParser::req_setBreakpoints(const Dictionary &p_params) co
 	Array breakpoints = args["breakpoints"].to<Array>(), lines;
 	for (int i = 0; i < breakpoints.size(); i++) {
 		DAP::SourceBreakpoint breakpoint;
-		breakpoint.from_json(breakpoints[i]);
+		breakpoint.from_json(breakpoints[i].to<Dictionary>());
 
 		lines.push_back(breakpoint.line + !lines_at_one);
 	}
@@ -391,7 +391,7 @@ Dictionary DebugAdapterParser::req_setBreakpoints(const Dictionary &p_params) co
 Dictionary DebugAdapterParser::req_breakpointLocations(const Dictionary &p_params) const {
 	Dictionary response = prepare_success_response(p_params), body;
 	response["body"] = body;
-	Dictionary args = p_params["arguments"];
+	Dictionary args = p_params["arguments"].to<Dictionary>();
 
 	DAP::BreakpointLocation location;
 	location.line = args["line"];
@@ -408,7 +408,7 @@ Dictionary DebugAdapterParser::req_scopes(const Dictionary &p_params) const {
 	Dictionary response = prepare_success_response(p_params), body;
 	response["body"] = body;
 
-	Dictionary args = p_params["arguments"];
+	Dictionary args = p_params["arguments"].to<Dictionary>();
 	int frame_id = args["frameId"];
 	Array scope_list;
 
@@ -450,7 +450,7 @@ Dictionary DebugAdapterParser::req_variables(const Dictionary &p_params) const {
 		return Dictionary();
 	}
 
-	Dictionary args = p_params["arguments"];
+	Dictionary args = p_params["arguments"].to<Dictionary>();
 	int variable_id = args["variablesReference"];
 
 	if (HashMap<int, Array>::Iterator E = DebugAdapterProtocol::get_singleton()->variable_list.find(variable_id); E) {
@@ -460,7 +460,7 @@ Dictionary DebugAdapterParser::req_variables(const Dictionary &p_params) const {
 
 		if (!DebugAdapterProtocol::get_singleton()->get_current_peer()->supportsVariableType) {
 			for (int i = 0; i < E->value.size(); i++) {
-				Dictionary variable = E->value[i];
+				Dictionary variable = E->value[i].to<Dictionary>();
 				variable.erase("type");
 			}
 		}
@@ -495,7 +495,7 @@ Dictionary DebugAdapterParser::req_stepIn(const Dictionary &p_params) const {
 }
 
 Dictionary DebugAdapterParser::req_evaluate(const Dictionary &p_params) const {
-	Dictionary args = p_params["arguments"];
+	Dictionary args = p_params["arguments"].to<Dictionary>();
 	String expression = args["expression"];
 	int frame_id = args.has("frameId") ? static_cast<int>(args["frameId"]) : DebugAdapterProtocol::get_singleton()->_current_frame;
 
@@ -519,7 +519,7 @@ Dictionary DebugAdapterParser::req_evaluate(const Dictionary &p_params) const {
 }
 
 Dictionary DebugAdapterParser::req_godot_put_msg(const Dictionary &p_params) const {
-	Dictionary args = p_params["arguments"];
+	Dictionary args = p_params["arguments"].to<Dictionary>();
 
 	String msg = args["message"];
 	Array data = args["data"].to<Array>();
@@ -576,7 +576,7 @@ Dictionary DebugAdapterParser::ev_stopped() const {
 
 Dictionary DebugAdapterParser::ev_stopped_paused() const {
 	Dictionary event = ev_stopped();
-	Dictionary body = event["body"];
+	Dictionary body = event["body"].to<Dictionary>();
 
 	body["reason"] = "paused";
 	body["description"] = "Paused";
@@ -586,7 +586,7 @@ Dictionary DebugAdapterParser::ev_stopped_paused() const {
 
 Dictionary DebugAdapterParser::ev_stopped_exception(const String &p_error) const {
 	Dictionary event = ev_stopped();
-	Dictionary body = event["body"];
+	Dictionary body = event["body"].to<Dictionary>();
 
 	body["reason"] = "exception";
 	body["description"] = "Exception";
@@ -597,7 +597,7 @@ Dictionary DebugAdapterParser::ev_stopped_exception(const String &p_error) const
 
 Dictionary DebugAdapterParser::ev_stopped_breakpoint(const int &p_id) const {
 	Dictionary event = ev_stopped();
-	Dictionary body = event["body"];
+	Dictionary body = event["body"].to<Dictionary>();
 
 	body["reason"] = "breakpoint";
 	body["description"] = "Breakpoint";
@@ -610,7 +610,7 @@ Dictionary DebugAdapterParser::ev_stopped_breakpoint(const int &p_id) const {
 
 Dictionary DebugAdapterParser::ev_stopped_step() const {
 	Dictionary event = ev_stopped();
-	Dictionary body = event["body"];
+	Dictionary body = event["body"].to<Dictionary>();
 
 	body["reason"] = "step";
 	body["description"] = "Breakpoint";

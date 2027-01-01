@@ -107,7 +107,7 @@ void EditorExportPlatformExtension::get_export_options(List<ExportOption> *r_opt
 	TypedArray<Dictionary> ret;
 	if (GDVIRTUAL_CALL(_get_export_options, ret) && r_options) {
 		for (const Variant &var : ret) {
-			const Dictionary &d = var;
+			const Dictionary &d = var.to<Dictionary>();
 			ERR_CONTINUE(!d.has("name"));
 			ERR_CONTINUE(!d.has("type"));
 

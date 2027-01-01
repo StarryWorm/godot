@@ -746,11 +746,11 @@ bool EditorPropertyArray::_is_drop_valid(const Dictionary &p_drag_data) const {
 }
 
 bool EditorPropertyArray::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
-	return _is_drop_valid(p_data);
+	return _is_drop_valid(p_data.to<Dictionary>());
 }
 
 void EditorPropertyArray::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
-	Dictionary drag_data = p_data;
+	Dictionary drag_data = p_data.to<Dictionary>();
 	const String drop_type = drag_data.get("type", "");
 	Variant array = object->get_array();
 
@@ -822,7 +822,7 @@ void EditorPropertyArray::_notification(int p_what) {
 		} break;
 		case NOTIFICATION_DRAG_BEGIN: {
 			if (is_visible_in_tree()) {
-				if (_is_drop_valid(get_viewport()->gui_get_drag_data())) {
+				if (_is_drop_valid(get_viewport()->gui_get_drag_data().to<Dictionary>())) {
 					dropping = true;
 					edit->queue_redraw();
 					if (button_add_item) {
@@ -1319,8 +1319,8 @@ void EditorPropertyDictionary::update_property() {
 		return;
 	}
 
-	Dictionary dict = updated_val;
-	object->set_dict(updated_val);
+	Dictionary dict = updated_val.to<Dictionary>();
+	object->set_dict(updated_val.to<Dictionary>());
 
 	if (preview_value) {
 		String ctr_str = updated_val.get_construct_string().remove_char('\n');
@@ -1691,7 +1691,7 @@ void EditorPropertyLocalizableString::update_property() {
 		return;
 	}
 
-	Dictionary dict = updated_val;
+	Dictionary dict = updated_val.to<Dictionary>();
 	object->set_dict(dict);
 
 	edit->set_text(vformat(TTR("Localizable String (size %d)"), dict.size()));

@@ -97,15 +97,15 @@ Dictionary JSONRPC::make_request(const String &p_method, const Variant &p_params
 }
 
 static inline bool _is_response(const Variant &p_obj) {
-	return p_obj.get_type() == Variant::DICTIONARY && !p_obj.operator Dictionary().has("method");
+	return p_obj.get_type() == Variant::DICTIONARY && !p_obj.to<Dictionary>().has("method");
 }
 
 Variant JSONRPC::process_action(const Variant &p_action, bool p_process_arr_elements) {
 	if (p_action.get_type() == Variant::DICTIONARY) {
 		if (!_is_response(p_action)) {
-			return process_request(p_action);
+			return process_request(p_action.to<Dictionary>());
 		}
-		process_response(p_action);
+		process_response(p_action.to<Dictionary>());
 	} else if (p_action.get_type() == Variant::ARRAY && p_process_arr_elements) {
 		Array arr = p_action.to<Array>();
 		if (!arr.is_empty()) {

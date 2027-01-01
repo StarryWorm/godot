@@ -565,7 +565,7 @@ void VersionControlEditorPlugin::_load_diff(Object *p_tree) {
 		diff_content = EditorVCSInterface::get_singleton()->get_diff(file_path, EditorVCSInterface::TREE_AREA_UNSTAGED);
 	} else if (tree == commit_list) {
 		show_commit_diff_header = true;
-		Dictionary meta_data = tree->get_selected()->get_metadata(0);
+		Dictionary meta_data = tree->get_selected()->get_metadata(0).to<Dictionary>();
 		String commit_id = meta_data[SNAME("commit_id")];
 		String commit_title = meta_data[SNAME("commit_title")];
 		diff_title->set_text(commit_title);
@@ -630,7 +630,7 @@ void VersionControlEditorPlugin::_display_diff(int p_idx) {
 	diff->clear();
 
 	if (show_commit_diff_header) {
-		Dictionary meta_data = commit_list->get_selected()->get_metadata(0);
+		Dictionary meta_data = commit_list->get_selected()->get_metadata(0).to<Dictionary>();
 		String commit_id = meta_data[SNAME("commit_id")];
 		String commit_subtitle = meta_data[SNAME("commit_subtitle")];
 		String commit_author = meta_data[SNAME("commit_author")];

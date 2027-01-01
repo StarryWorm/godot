@@ -861,7 +861,7 @@ bool EditorExportPlatform::_export_customize_dictionary(Dictionary &dict, LocalV
 
 			} break;
 			case Variant::DICTIONARY: {
-				Dictionary d = v;
+				Dictionary d = v.to<Dictionary>();
 				if (_export_customize_dictionary(d, customize_resources_plugins)) {
 					changed = true;
 				}
@@ -907,7 +907,7 @@ bool EditorExportPlatform::_export_customize_array(Array &arr, LocalVector<Ref<E
 				}
 			} break;
 			case Variant::DICTIONARY: {
-				Dictionary d = v;
+				Dictionary d = v.to<Dictionary>();
 				if (_export_customize_dictionary(d, customize_resources_plugins)) {
 					changed = true;
 				}
@@ -955,7 +955,7 @@ bool EditorExportPlatform::_export_customize_object(Object *p_object, LocalVecto
 
 			} break;
 			case Variant::DICTIONARY: {
-				Dictionary d = p_object->get(E.name);
+				Dictionary d = p_object->get(E.name).to<Dictionary>();
 				if (_export_customize_dictionary(d, customize_resources_plugins)) {
 					if (p_object->get(E.name) != d) {
 						p_object->set(E.name, d);
@@ -1851,7 +1851,7 @@ EditorExportPlatform::FilteredCache EditorExportPlatform::_get_filtered_cache(co
 		Array original_list = global_class_cf->get_value("", "list", Array()).to<Array>();
 		class_by_path.reserve(original_list.size());
 		for (const Variant &item : original_list) {
-			const Dictionary &class_dict = item;
+			const Dictionary &class_dict = item.to<Dictionary>();
 			ERR_CONTINUE(!class_dict.has("path"));
 			class_by_path[class_dict["path"]] = class_dict;
 		}

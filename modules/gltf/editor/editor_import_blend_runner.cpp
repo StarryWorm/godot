@@ -112,7 +112,7 @@ String dict_to_python(const Dictionary &p_dict) {
 				break;
 			}
 			case Variant::Type::DICTIONARY: {
-				value = dict_to_python(raw_value);
+				value = dict_to_python(raw_value.to<Dictionary>());
 				break;
 			}
 			default: {
@@ -144,7 +144,7 @@ String dict_to_xmlrpc(const Dictionary &p_dict) {
 				break;
 			}
 			case Variant::Type::DICTIONARY: {
-				value = dict_to_xmlrpc(raw_value);
+				value = dict_to_xmlrpc(raw_value.to<Dictionary>());
 				break;
 			}
 			default: {

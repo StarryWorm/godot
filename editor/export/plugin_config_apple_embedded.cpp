@@ -208,7 +208,7 @@ PluginConfigAppleEmbedded PluginConfigAppleEmbedded::load_plugin_config(Ref<Conf
 
 		Array spm_packages = config_file->get_value(PluginConfigAppleEmbedded::DEPENDENCIES_SECTION, PluginConfigAppleEmbedded::DEPENDENCIES_SPM_PACKAGES_KEY, Array()).to<Array>();
 		for (int i = 0; i < spm_packages.size(); i++) {
-			Dictionary package_config = spm_packages[i];
+			Dictionary package_config = spm_packages[i].to<Dictionary>();
 			PluginConfigAppleEmbedded::SPMPackage package;
 			package.url = package_config.get("url", String());
 			package.version = package_config.get("version", String());

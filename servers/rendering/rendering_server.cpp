@@ -1964,7 +1964,7 @@ static RenderingServerTypes::SurfaceData _dict_to_surf(const Dictionary &p_dicti
 	if (p_dictionary.has("lods")) {
 		Array lods = p_dictionary["lods"].to<Array>();
 		for (int i = 0; i < lods.size(); i++) {
-			Dictionary lod = lods[i];
+			Dictionary lod = lods[i].to<Dictionary>();
 			ERR_CONTINUE(!lod.has("edge_length"));
 			ERR_CONTINUE(!lod.has("index_data"));
 			RenderingServerTypes::SurfaceData::LOD l;
@@ -1995,7 +1995,7 @@ static RenderingServerTypes::SurfaceData _dict_to_surf(const Dictionary &p_dicti
 RID RenderingServer::_mesh_create_from_surfaces(const TypedArray<Dictionary> &p_surfaces, int p_blend_shape_count) {
 	Vector<RenderingServerTypes::SurfaceData> surfaces;
 	for (int i = 0; i < p_surfaces.size(); i++) {
-		surfaces.push_back(_dict_to_surf(p_surfaces[i]));
+		surfaces.push_back(_dict_to_surf(p_surfaces[i].to<Dictionary>()));
 	}
 	return mesh_create_from_surfaces(surfaces);
 }

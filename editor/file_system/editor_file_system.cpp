@@ -687,7 +687,7 @@ bool EditorFileSystem::_test_for_reimport(const String &p_path, const String &p_
 		return true; // Version changed, reimport.
 	}
 
-	if (!importer->are_import_settings_valid(p_path, meta)) {
+	if (!importer->are_import_settings_valid(p_path, meta.to<Dictionary>())) {
 		// Reimport settings are out of sync with project settings, reimport.
 		return true;
 	}
@@ -2950,7 +2950,7 @@ Error EditorFileSystem::_reimport_file(const String &p_file, const HashMap<Strin
 
 	if (load_default && ProjectSettings::get_singleton()->has_setting("importer_defaults/" + importer->get_importer_name())) {
 		//use defaults if exist
-		Dictionary d = GLOBAL_GET("importer_defaults/" + importer->get_importer_name());
+		Dictionary d = GLOBAL_GET("importer_defaults/" + importer->get_importer_name()).to<Dictionary>();
 
 		for (const KeyValue<Variant, Variant> &kv : d) {
 			params[kv.key] = kv.value;

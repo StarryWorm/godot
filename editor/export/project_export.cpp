@@ -933,7 +933,7 @@ Variant ProjectExportDialog::get_drag_data_fw(const Point2 &p_point, Control *p_
 
 bool ProjectExportDialog::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
 	if (p_from == presets) {
-		Dictionary d = p_data;
+		Dictionary d = p_data.to<Dictionary>();
 		if (!d.has("type") || String(d["type"]) != "export_preset") {
 			return false;
 		}
@@ -953,7 +953,7 @@ bool ProjectExportDialog::can_drop_data_fw(const Point2 &p_point, const Variant 
 			return false;
 		}
 	} else if (p_from == patches) {
-		Dictionary d = p_data;
+		Dictionary d = p_data.to<Dictionary>();
 		if (d.get("type", "") != "export_patch") {
 			return false;
 		}
@@ -971,7 +971,7 @@ bool ProjectExportDialog::can_drop_data_fw(const Point2 &p_point, const Variant 
 
 void ProjectExportDialog::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
 	if (p_from == presets) {
-		Dictionary d = p_data;
+		Dictionary d = p_data.to<Dictionary>();
 		int from_pos = d["preset"];
 
 		int to_pos = -1;
@@ -1012,7 +1012,7 @@ void ProjectExportDialog::drop_data_fw(const Point2 &p_point, const Variant &p_d
 			_edit_preset(presets->get_item_count() - 1);
 		}
 	} else if (p_from == patches) {
-		Dictionary d = p_data;
+		Dictionary d = p_data.to<Dictionary>();
 		int from_pos = d["patch"];
 
 		TreeItem *item = (p_point == Vector2(Math::INF, Math::INF)) ? patches->get_selected() : patches->get_item_at_position(p_point);

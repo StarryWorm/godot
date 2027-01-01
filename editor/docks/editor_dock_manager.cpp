@@ -143,7 +143,7 @@ EditorDock *EditorDockManager::_get_dock_tab_dragged() {
 		return dock_tab_dragged;
 	}
 
-	Dictionary dock_drop_data = EditorNode::get_singleton()->get_viewport()->gui_get_drag_data();
+	Dictionary dock_drop_data = EditorNode::get_singleton()->get_viewport()->gui_get_drag_data().to<Dictionary>();
 
 	// Check if we are dragging a dock.
 	if (dock_drop_data.get("type", "").operator String() != "tab") {
@@ -539,7 +539,7 @@ void EditorDockManager::save_docks_to_config(Ref<ConfigFile> p_layout, const Str
 }
 
 void EditorDockManager::load_docks_from_config(Ref<ConfigFile> p_layout, const String &p_section, bool p_first_load) {
-	Dictionary floating_docks_dump = p_layout->get_value(p_section, "dock_floating", Dictionary());
+	Dictionary floating_docks_dump = p_layout->get_value(p_section, "dock_floating", Dictionary()).to<Dictionary>();
 	Array closed_docks = p_layout->get_value(p_section, "dock_closed", Array()).to<Array>();
 
 	bool allow_floating_docks = EditorNode::get_singleton()->is_multi_window_enabled() && (!p_first_load || EDITOR_GET("interface/multi_window/restore_windows_on_load"));
@@ -574,7 +574,7 @@ void EditorDockManager::load_docks_from_config(Ref<ConfigFile> p_layout, const S
 			}
 
 			if (allow_floating_docks && floating_docks_dump.has(name)) {
-				_restore_dock_to_saved_window(dock, floating_docks_dump[name]);
+				_restore_dock_to_saved_window(dock, floating_docks_dump[name].to<Dictionary>());
 			} else if (i >= 0 && !(dock->transient && !dock->is_open)) {
 				// Safe to include transient open docks here because they won't be in the closed dock dump.
 				if (closed_docks.has(name)) {

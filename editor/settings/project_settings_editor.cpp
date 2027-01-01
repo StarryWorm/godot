@@ -476,7 +476,7 @@ void ProjectSettingsEditor::_action_added(const String &p_name) {
 
 void ProjectSettingsEditor::_action_edited(const String &p_name, const Dictionary &p_action) {
 	const String property_name = "input/" + p_name;
-	Dictionary old_val = GLOBAL_GET(property_name);
+	Dictionary old_val = GLOBAL_GET(property_name).to<Dictionary>();
 
 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
 	if (old_val["deadzone"] != p_action["deadzone"]) {
@@ -502,7 +502,7 @@ void ProjectSettingsEditor::_action_edited(const String &p_name, const Dictionar
 void ProjectSettingsEditor::_action_removed(const String &p_name) {
 	const String property_name = "input/" + p_name;
 
-	Dictionary old_val = GLOBAL_GET(property_name);
+	Dictionary old_val = GLOBAL_GET(property_name).to<Dictionary>();
 	int order = ProjectSettings::get_singleton()->get_order(property_name);
 
 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
@@ -526,7 +526,7 @@ void ProjectSettingsEditor::_action_renamed(const String &p_old_name, const Stri
 			"An action with this name already exists.");
 
 	int order = ProjectSettings::get_singleton()->get_order(old_property_name);
-	Dictionary action = GLOBAL_GET(old_property_name);
+	Dictionary action = GLOBAL_GET(old_property_name).to<Dictionary>();
 
 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
 	undo_redo->create_action(TTR("Rename Input Action"));
@@ -624,7 +624,7 @@ void ProjectSettingsEditor::_update_action_map_editor() {
 
 		// Strip the "input/" from the left.
 		String display_name = property_name.substr(String("input/").size() - 1);
-		Dictionary action = GLOBAL_GET(property_name);
+		Dictionary action = GLOBAL_GET(property_name).to<Dictionary>();
 
 		if (!action.has("events")) {
 			WARN_PRINT_ONCE_ED(vformat("Attempted to load invalid input action from setting at \"%s\". The `input/` prefix should only be used for input actions, and cannot be changed in the settings editor. Consider changing the category.", property_name));
@@ -641,7 +641,7 @@ void ProjectSettingsEditor::_update_action_map_editor() {
 			action_info.editable = false;
 			action_info.icon = builtin_icon;
 			action_info.has_initial = true;
-			action_info.action_initial = ProjectSettings::get_singleton()->property_get_revert(property_name);
+			action_info.action_initial = ProjectSettings::get_singleton()->property_get_revert(property_name).to<Dictionary>();
 		}
 
 		actions.push_back(action_info);

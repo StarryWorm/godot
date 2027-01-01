@@ -342,7 +342,7 @@ Variant Resource::_duplicate_recursive(const Variant &p_variant, const Duplicate
 			return dst;
 		} break;
 		case Variant::DICTIONARY: {
-			const Dictionary &src = p_variant;
+			const Dictionary &src = p_variant.to<Dictionary>();
 			Dictionary dst;
 			if (src.is_typed()) {
 				dst.set_typed(src.get_key_type(), src.get_value_type());
@@ -470,7 +470,7 @@ void Resource::_find_sub_resources(const Variant &p_variant, HashSet<Ref<Resourc
 			}
 		} break;
 		case Variant::DICTIONARY: {
-			Dictionary d = p_variant;
+			Dictionary d = p_variant.to<Dictionary>();
 			for (const KeyValue<Variant, Variant> &kv : d) {
 				_find_sub_resources(kv.key, p_resources_found);
 				_find_sub_resources(kv.value, p_resources_found);

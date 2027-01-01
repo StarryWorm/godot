@@ -314,16 +314,16 @@ void ScriptCreateDialog::_template_changed(int p_template) {
 	if (is_using_templates && !parent_name->get_text().begins_with("\"res:")) {
 		if (sinfo.origin == ScriptLanguage::TemplateLocation::TEMPLATE_PROJECT) {
 			// Save the last used template for this node into the project dictionary.
-			Dictionary dic_templates_project = EditorSettings::get_singleton()->get_project_metadata("script_setup", "templates_dictionary", Dictionary());
+			Dictionary dic_templates_project = EditorSettings::get_singleton()->get_project_metadata("script_setup", "templates_dictionary", Dictionary()).to<Dictionary>();
 			dic_templates_project[parent_name->get_text()] = sinfo.get_hash();
 			EditorSettings::get_singleton()->set_project_metadata("script_setup", "templates_dictionary", dic_templates_project);
 		} else {
 			// Save template info to editor dictionary (not a project template).
-			Dictionary dic_templates = EDITOR_GET("_script_setup_templates_dictionary");
+			Dictionary dic_templates = EDITOR_GET("_script_setup_templates_dictionary").to<Dictionary>();
 			dic_templates[parent_name->get_text()] = sinfo.get_hash();
 			EditorSettings::get_singleton()->set("_script_setup_templates_dictionary", dic_templates);
 			// Remove template from project dictionary as we last used an editor level template.
-			Dictionary dic_templates_project = EditorSettings::get_singleton()->get_project_metadata("script_setup", "templates_dictionary", Dictionary());
+			Dictionary dic_templates_project = EditorSettings::get_singleton()->get_project_metadata("script_setup", "templates_dictionary", Dictionary()).to<Dictionary>();
 			if (dic_templates_project.has(parent_name->get_text())) {
 				dic_templates_project.erase(parent_name->get_text());
 				EditorSettings::get_singleton()->set_project_metadata("script_setup", "templates_dictionary", dic_templates_project);
@@ -538,8 +538,8 @@ void ScriptCreateDialog::_update_template_menu() {
 
 	if (is_language_using_templates) {
 		// Get the latest templates used for each type of node from project settings then global settings.
-		Dictionary last_local_templates = EditorSettings::get_singleton()->get_project_metadata("script_setup", "templates_dictionary", Dictionary());
-		Dictionary last_global_templates = EDITOR_GET("_script_setup_templates_dictionary");
+		Dictionary last_local_templates = EditorSettings::get_singleton()->get_project_metadata("script_setup", "templates_dictionary", Dictionary()).to<Dictionary>();
+		Dictionary last_global_templates = EDITOR_GET("_script_setup_templates_dictionary").to<Dictionary>();
 		String inherits_base_type = parent_name->get_text();
 
 		// If it inherits from a script, get its parent class first.

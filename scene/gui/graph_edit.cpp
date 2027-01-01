@@ -2541,7 +2541,8 @@ void GraphEdit::set_connections(const TypedArray<Dictionary> &p_connections) {
 
 	bool is_editor = Engine::get_singleton()->is_editor_hint();
 
-	for (const Dictionary d : p_connections) {
+	for (const Variant &d_v : p_connections) {
+		Dictionary d = d_v.to<Dictionary>();
 		// Always keep the connection alive in case it is created using the inspector.
 		bool keep_alive = (is_editor && d.is_empty()) || d["keep_alive"];
 		connect_node(d["from_node"], d["from_port"], d["to_node"], d["to_port"], keep_alive);

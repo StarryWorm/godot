@@ -245,7 +245,7 @@ Error EditorFeatureProfile::load_from_file(const String &p_path) {
 		return ERR_PARSE_ERROR;
 	}
 
-	Dictionary data = json.get_data();
+	Dictionary data = json.get_data().to<Dictionary>();
 
 	if (!data.has("type") || String(data["type"]) != "feature_profile") {
 		ERR_PRINT("Error parsing '" + p_path + "', it's not a feature profile.");

@@ -55,11 +55,11 @@ Error GLTFDocumentExtensionTextureKTX::parse_texture_json(Ref<GLTFState> p_state
 	if (!p_texture_json.has("extensions")) {
 		return OK;
 	}
-	const Dictionary &extensions = p_texture_json["extensions"];
+	const Dictionary &extensions = p_texture_json["extensions"].to<Dictionary>();
 	if (!extensions.has("KHR_texture_basisu")) {
 		return OK;
 	}
-	const Dictionary &texture_ktx = extensions["KHR_texture_basisu"];
+	const Dictionary &texture_ktx = extensions["KHR_texture_basisu"].to<Dictionary>();
 	ERR_FAIL_COND_V(!texture_ktx.has("source"), ERR_PARSE_ERROR);
 	r_gltf_texture->set_src_image(texture_ktx["source"]);
 	return OK;

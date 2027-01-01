@@ -464,7 +464,7 @@ void TileSetScenesCollectionSourceEditor::_drop_data_fw(const Point2 &p_point, c
 
 	if (p_from == scene_tiles_list) {
 		// Handle dropping a texture in the list of atlas resources.
-		Dictionary d = p_data;
+		Dictionary d = p_data.to<Dictionary>();
 		const Vector<String> files = d["files"].to<Vector<String>>();
 		for (const String &file : files) {
 			const Ref<PackedScene> resource = ResourceLoader::load(file);
@@ -484,7 +484,7 @@ void TileSetScenesCollectionSourceEditor::_drop_data_fw(const Point2 &p_point, c
 
 bool TileSetScenesCollectionSourceEditor::_can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
 	if (p_from == scene_tiles_list) {
-		Dictionary d = p_data;
+		Dictionary d = p_data.to<Dictionary>();
 
 		if (!d.has("type")) {
 			return false;

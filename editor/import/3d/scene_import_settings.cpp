@@ -712,9 +712,9 @@ void SceneImportSettingsDialog::_update_camera() {
 
 void SceneImportSettingsDialog::_load_default_subresource_settings(HashMap<StringName, Variant> &settings, const String &p_type, const String &p_import_id, ResourceImporterScene::InternalImportCategory p_category) {
 	if (base_subresource_settings.has(p_type)) {
-		Dictionary d = base_subresource_settings[p_type];
+		Dictionary d = base_subresource_settings[p_type].to<Dictionary>();
 		if (d.has(p_import_id)) {
-			d = d[p_import_id];
+			d = d[p_import_id].to<Dictionary>();
 			List<ResourceImporterScene::ImportOption> options;
 			_resource_importer_scene->get_internal_import_options(p_category, &options);
 			for (const ResourceImporterScene::ImportOption &E : options) {
@@ -790,7 +790,7 @@ void SceneImportSettingsDialog::open_settings(const String &p_path, const String
 			for (const String &E : keys) {
 				Variant value = config->get_value("params", E);
 				if (E == "_subresources") {
-					base_subresource_settings = value;
+					base_subresource_settings = value.to<Dictionary>();
 				} else {
 					defaults[E] = value;
 				}

@@ -45,7 +45,7 @@ void AnimationNode::get_parameter_list(LocalVector<PropertyInfo> *r_list) const 
 
 	if (GDVIRTUAL_CALL(_get_parameter_list, parameters)) {
 		for (int i = 0; i < parameters.size(); i++) {
-			Dictionary d = parameters[i];
+			Dictionary d = parameters[i].to<Dictionary>();
 			ERR_CONTINUE(d.is_empty());
 			r_list->push_back(PropertyInfo::from_dict(d));
 		}

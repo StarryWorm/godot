@@ -296,7 +296,7 @@ Variant ResourcePreloaderEditor::get_drag_data_fw(const Point2 &p_point, Control
 }
 
 bool ResourcePreloaderEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 
 	if (!d.has("type")) {
 		return false;
@@ -325,7 +325,7 @@ void ResourcePreloaderEditor::drop_data_fw(const Point2 &p_point, const Variant 
 		return;
 	}
 
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 
 	if (!d.has("type")) {
 		return;

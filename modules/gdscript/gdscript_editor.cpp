@@ -2320,8 +2320,8 @@ static bool _guess_expression_type(GDScriptParser::CompletionContext &p_context,
 						break;
 					}
 
-					if (base.value.get_type() == Variant::DICTIONARY && base.value.operator Dictionary().has(String(subscript->attribute->name))) {
-						Variant value = base.value.operator Dictionary()[String(subscript->attribute->name)];
+					if (base.value.get_type() == Variant::DICTIONARY && base.value.to<Dictionary>().has(String(subscript->attribute->name))) {
+						Variant value = base.value.to<Dictionary>()[String(subscript->attribute->name)];
 						r_type = _type_from_variant(value, p_context);
 						found = true;
 						break;
@@ -2374,7 +2374,7 @@ static bool _guess_expression_type(GDScriptParser::CompletionContext &p_context,
 
 					if (base.type.is_constant && index.type.is_constant) {
 						if (base.value.get_type() == Variant::DICTIONARY) {
-							Dictionary base_dict = base.value.operator Dictionary();
+							Dictionary base_dict = base.value.to<Dictionary>();
 							if (base_dict.get_key_validator().test_validate(index.value) && base_dict.has(index.value)) {
 								r_type = _type_from_variant(base_dict[index.value], p_context);
 								found = true;

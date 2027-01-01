@@ -1962,7 +1962,7 @@ Variant TabBar::_handle_get_drag_data(const String &p_type, const Point2 &p_poin
 }
 
 bool TabBar::_handle_can_drop_data(const String &p_type, const Point2 &p_point, const Variant &p_data) const {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (d.get("type", "").operator String() != "tab") {
 		return false;
 	}
@@ -1986,7 +1986,7 @@ bool TabBar::_handle_can_drop_data(const String &p_type, const Point2 &p_point, 
 }
 
 void TabBar::_handle_drop_data(const String &p_type, const Point2 &p_point, const Variant &p_data, const Callable &p_move_tab_callback, const Callable &p_move_tab_from_other_callback) {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (d.get("type", "").operator String() != "tab") {
 		return;
 	}
@@ -2051,7 +2051,7 @@ void TabBar::_handle_drop_data(const String &p_type, const Point2 &p_point, cons
 }
 
 void TabBar::_handle_switch_on_hover(const Variant &p_data) const {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (d.get("type", "").operator String() == "tab") {
 		// Dragging a tab shouldn't switch on hover.
 		return;

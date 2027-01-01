@@ -94,7 +94,7 @@ public:
 
 		Vector<DocData::ClassDoc> class_doc;
 		for (int i = 0; i < doc.size(); i++) {
-			class_doc.append(DocData::ClassDoc::from_dict(doc[i]));
+			class_doc.append(DocData::ClassDoc::from_dict(doc[i].to<Dictionary>()));
 		}
 
 		return class_doc;
@@ -155,7 +155,7 @@ public:
 		TypedArray<Dictionary> sl;
 		GDVIRTUAL_CALL(_get_script_signal_list, sl);
 		for (int i = 0; i < sl.size(); i++) {
-			r_signals->push_back(MethodInfo::from_dict(sl[i]));
+			r_signals->push_back(MethodInfo::from_dict(sl[i].to<Dictionary>()));
 		}
 	}
 
@@ -181,7 +181,7 @@ public:
 		TypedArray<Dictionary> sl;
 		GDVIRTUAL_CALL(_get_script_method_list, sl);
 		for (int i = 0; i < sl.size(); i++) {
-			r_methods->push_back(MethodInfo::from_dict(sl[i]));
+			r_methods->push_back(MethodInfo::from_dict(sl[i].to<Dictionary>()));
 		}
 	}
 
@@ -191,7 +191,7 @@ public:
 		TypedArray<Dictionary> sl;
 		GDVIRTUAL_CALL(_get_script_property_list, sl);
 		for (int i = 0; i < sl.size(); i++) {
-			r_propertys->push_back(PropertyInfo::from_dict(sl[i]));
+			r_propertys->push_back(PropertyInfo::from_dict(sl[i].to<Dictionary>()));
 		}
 	}
 
@@ -413,7 +413,7 @@ public:
 		GDVIRTUAL_CALL(_get_built_in_templates, p_object, ret);
 		Vector<ScriptTemplate> stret;
 		for (int i = 0; i < ret.size(); i++) {
-			Dictionary d = ret[i];
+			Dictionary d = ret[i].to<Dictionary>();
 			ScriptTemplate st;
 			ERR_CONTINUE(!d.has("inherit"));
 			st.inherit = d["inherit"];
@@ -453,7 +453,7 @@ public:
 		if (r_diagnostics != nullptr && ret.has("errors")) {
 			Array errors = ret["errors"].to<Array>();
 			for (const Variant &error : errors) {
-				Dictionary err = error;
+				Dictionary err = error.to<Dictionary>();
 				ERR_CONTINUE(!err.has("line"));
 				ERR_CONTINUE(!err.has("column"));
 				ERR_CONTINUE(!err.has("message"));
@@ -491,7 +491,7 @@ public:
 			ERR_FAIL_COND_V(!ret.has("warnings"), false);
 			Array warnings = ret["warnings"].to<Array>();
 			for (const Variant &warning : warnings) {
-				Dictionary warn = warning;
+				Dictionary warn = warning.to<Dictionary>();
 				ERR_CONTINUE(!warn.has("start_line"));
 				ERR_CONTINUE(!warn.has("end_line"));
 				ERR_CONTINUE(!warn.has("string_code"));
@@ -564,7 +564,7 @@ public:
 		if (r_options != nullptr && ret.has("options")) {
 			Array options = ret["options"].to<Array>();
 			for (const Variant &var : options) {
-				Dictionary op = var;
+				Dictionary op = var.to<Dictionary>();
 				EditorLanguage::CompletionOption option;
 				ERR_CONTINUE(!op.has("kind"));
 				option.kind = EditorLanguage::CompletionKind(int(op["kind"]));
@@ -731,7 +731,7 @@ public:
 		Vector<StackInfo> sret;
 		for (const Variant &var : ret) {
 			StackInfo si;
-			Dictionary d = var;
+			Dictionary d = var.to<Dictionary>();
 			ERR_CONTINUE(!d.has("file"));
 			ERR_CONTINUE(!d.has("func"));
 			ERR_CONTINUE(!d.has("line"));
@@ -763,7 +763,7 @@ public:
 		TypedArray<Dictionary> ret;
 		GDVIRTUAL_CALL(_get_public_functions, ret);
 		for (const Variant &var : ret) {
-			MethodInfo mi = MethodInfo::from_dict(var);
+			MethodInfo mi = MethodInfo::from_dict(var.to<Dictionary>());
 			r_functions->push_back(mi);
 		}
 	}
@@ -772,7 +772,7 @@ public:
 		Dictionary ret;
 		GDVIRTUAL_CALL(_get_public_constants, ret);
 		for (int i = 0; i < ret.size(); i++) {
-			Dictionary d = ret[i];
+			Dictionary d = ret[i].to<Dictionary>();
 			ERR_CONTINUE(!d.has("name"));
 			ERR_CONTINUE(!d.has("value"));
 			r_constants->push_back(Pair<String, Variant>(d["name"], d["value"]));
@@ -783,7 +783,7 @@ public:
 		TypedArray<Dictionary> ret;
 		GDVIRTUAL_CALL(_get_public_annotations, ret);
 		for (const Variant &var : ret) {
-			MethodInfo mi = MethodInfo::from_dict(var);
+			MethodInfo mi = MethodInfo::from_dict(var.to<Dictionary>());
 			r_annotations->push_back(mi);
 		}
 	}

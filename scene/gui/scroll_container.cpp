@@ -645,7 +645,7 @@ void ScrollContainer::_notification(int p_what) {
 
 		case NOTIFICATION_DRAG_BEGIN: {
 			if (scroll_on_drag_hover && is_visible_in_tree()) {
-				const Dictionary drag_data = get_viewport()->gui_get_drag_data();
+				const Dictionary drag_data = get_viewport()->gui_get_drag_data().to<Dictionary>();
 				// Enable scrolling, unless dragging a tab.
 				if (drag_data.get("type", "").operator String() != "tab") {
 					set_process_internal(true);

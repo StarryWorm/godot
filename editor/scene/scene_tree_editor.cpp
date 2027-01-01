@@ -2087,7 +2087,7 @@ bool SceneTreeEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_d
 		return false; // Not editable tree.
 	}
 
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (!d.has("type")) {
 		return false;
 	}
@@ -2195,7 +2195,7 @@ void SceneTreeEditor::drop_data_fw(const Point2 &p_point, const Variant &p_data,
 		return;
 	}
 
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 
 	if (String(d["type"]) == "nodes") {
 		Array nodes = d["nodes"].to<Array>();

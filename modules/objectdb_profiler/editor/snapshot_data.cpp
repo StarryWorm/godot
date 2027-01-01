@@ -248,7 +248,7 @@ void GameStateSnapshot::_get_outbound_references(Variant &p_var, HashMap<String,
 			break;
 		}
 		case Variant::Type::DICTIONARY: {
-			Dictionary dict = (Dictionary)p_var;
+			Dictionary dict = p_var.to<Dictionary>();
 			LocalVector<Variant> keys = dict.get_key_list();
 			for (Variant &k : keys) {
 				// The dictionary key _could be_ an object. If it is, we name the key property with the same name as the value, but with _key appended to it.
@@ -358,7 +358,7 @@ Ref<GameStateSnapshot> GameStateSnapshot::create_ref(const String &p_snapshot_na
 	ERR_FAIL_COND_V_MSG(snapshot_data.is_empty(), nullptr, "ObjectDB Snapshot could not be parsed. Variant array is empty.");
 	const Variant &first_item = snapshot_data[0];
 	ERR_FAIL_COND_V_MSG(first_item.get_type() != Variant::DICTIONARY, nullptr, "ObjectDB Snapshot could not be parsed. First item is not a Dictionary.");
-	snapshot->snapshot_context = first_item;
+	snapshot->snapshot_context = first_item.to<Dictionary>();
 
 	SnapshotDataObject::ResourceCache resource_cache;
 	for (int i = 1; i < snapshot_data.size(); i += 4) {
@@ -371,7 +371,7 @@ Ref<GameStateSnapshot> GameStateSnapshot::create_ref(const String &p_snapshot_na
 		}
 
 		snapshot->objects[obj.id] = memnew(SnapshotDataObject(obj, snapshot.ptr(), resource_cache));
-		snapshot->objects[obj.id]->extra_debug_data = (Dictionary)snapshot_data[i + 3];
+		snapshot->objects[obj.id]->extra_debug_data = snapshot_data[i + 3].to<Dictionary>();
 	}
 
 	snapshot->recompute_references();

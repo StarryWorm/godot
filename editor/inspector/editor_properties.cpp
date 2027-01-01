@@ -809,14 +809,14 @@ void EditorPropertyPath::_update_uid_icon() {
 }
 
 void EditorPropertyPath::_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
-	const Dictionary drag_data = p_data;
+	const Dictionary drag_data = p_data.to<Dictionary>();
 	const Vector<String> filesPaths = drag_data["files"].to<Vector<String>>();
 
 	_path_selected(filesPaths[0]);
 }
 
 bool EditorPropertyPath::_can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
-	const Dictionary drag_data = p_data;
+	const Dictionary drag_data = p_data.to<Dictionary>();
 	const String type = drag_data.get("type", "");
 	if (folder) {
 		if (type != "files_and_dirs") {
@@ -3216,12 +3216,12 @@ void EditorPropertyNodePath::_button_input(const Ref<InputEvent> &p_event) {
 }
 
 bool EditorPropertyNodePath::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
-	return !is_read_only() && is_drop_valid(p_data);
+	return !is_read_only() && is_drop_valid(p_data.to<Dictionary>());
 }
 
 void EditorPropertyNodePath::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
-	ERR_FAIL_COND(!is_drop_valid(p_data));
-	Dictionary data_dict = p_data;
+	ERR_FAIL_COND(!is_drop_valid(p_data.to<Dictionary>()));
+	Dictionary data_dict = p_data.to<Dictionary>();
 	Array nodes = data_dict["nodes"].to<Array>();
 	Node *node = get_tree()->get_edited_scene_root()->get_node(nodes[0]);
 
@@ -3328,7 +3328,7 @@ void EditorPropertyNodePath::_notification(int p_what) {
 		} break;
 
 		case NOTIFICATION_DRAG_BEGIN: {
-			if (!is_read_only() && is_drop_valid(get_viewport()->gui_get_drag_data())) {
+			if (!is_read_only() && is_drop_valid(get_viewport()->gui_get_drag_data().to<Dictionary>())) {
 				dropping = true;
 				assign->queue_redraw();
 			}

@@ -161,7 +161,7 @@ void LocalizationEditor::_translation_res_add(const PackedStringArray &p_paths) 
 	Dictionary remaps;
 
 	if (ProjectSettings::get_singleton()->has_setting("internationalization/locale/translation_remaps")) {
-		remaps = GLOBAL_GET("internationalization/locale/translation_remaps");
+		remaps = GLOBAL_GET("internationalization/locale/translation_remaps").to<Dictionary>();
 		prev = remaps;
 	}
 
@@ -195,7 +195,7 @@ void LocalizationEditor::_translation_res_option_file_open() {
 void LocalizationEditor::_translation_res_option_add(const PackedStringArray &p_paths) {
 	ERR_FAIL_COND(!ProjectSettings::get_singleton()->has_setting("internationalization/locale/translation_remaps"));
 
-	Dictionary remaps = GLOBAL_GET("internationalization/locale/translation_remaps");
+	Dictionary remaps = GLOBAL_GET("internationalization/locale/translation_remaps").to<Dictionary>();
 
 	TreeItem *k = translation_remap->get_selected();
 	ERR_FAIL_NULL(k);
@@ -268,7 +268,7 @@ void LocalizationEditor::_translation_res_option_changed() {
 		return;
 	}
 
-	Dictionary remaps = GLOBAL_GET("internationalization/locale/translation_remaps");
+	Dictionary remaps = GLOBAL_GET("internationalization/locale/translation_remaps").to<Dictionary>();
 
 	TreeItem *k = translation_remap->get_selected();
 	ERR_FAIL_NULL(k);
@@ -312,7 +312,7 @@ void LocalizationEditor::_translation_res_delete(Object *p_item, int p_column, i
 		return;
 	}
 
-	Dictionary remaps = GLOBAL_GET("internationalization/locale/translation_remaps");
+	Dictionary remaps = GLOBAL_GET("internationalization/locale/translation_remaps").to<Dictionary>();
 
 	TreeItem *k = Object::cast_to<TreeItem>(p_item);
 
@@ -345,7 +345,7 @@ void LocalizationEditor::_translation_res_option_delete(Object *p_item, int p_co
 		return;
 	}
 
-	Dictionary remaps = GLOBAL_GET("internationalization/locale/translation_remaps");
+	Dictionary remaps = GLOBAL_GET("internationalization/locale/translation_remaps").to<Dictionary>();
 
 	TreeItem *k = translation_remap->get_selected();
 	ERR_FAIL_NULL(k);
@@ -498,7 +498,7 @@ void LocalizationEditor::_filesystem_files_moved(const String &p_old_file, const
 	bool remaps_changed = false;
 
 	if (ProjectSettings::get_singleton()->has_setting("internationalization/locale/translation_remaps")) {
-		remaps = GLOBAL_GET("internationalization/locale/translation_remaps");
+		remaps = GLOBAL_GET("internationalization/locale/translation_remaps").to<Dictionary>();
 	}
 
 	// Check for the keys.
@@ -555,7 +555,7 @@ void LocalizationEditor::_filesystem_file_removed(const String &p_file) {
 	Dictionary remaps;
 
 	if (ProjectSettings::get_singleton()->has_setting("internationalization/locale/translation_remaps")) {
-		remaps = GLOBAL_GET("internationalization/locale/translation_remaps");
+		remaps = GLOBAL_GET("internationalization/locale/translation_remaps").to<Dictionary>();
 	}
 
 	bool remaps_changed = remaps.has(p_file);
@@ -612,7 +612,7 @@ bool LocalizationEditor::can_drop_data_fw(const Point2 &p_point, const Variant &
 	Tree *tree = Object::cast_to<Tree>(p_from);
 	ERR_FAIL_COND_V(trees.find(tree) == -1, false);
 
-	Dictionary drop_data = p_data;
+	Dictionary drop_data = p_data.to<Dictionary>();
 	return drop_data.get("type", "") == tree_data_types[tree];
 }
 
@@ -629,7 +629,7 @@ void LocalizationEditor::drop_data_fw(const Point2 &p_point, const Variant &p_da
 		return;
 	}
 	int section = MAX(tree->get_drop_section_at_position(p_point), 0);
-	Dictionary drop_data = p_data;
+	Dictionary drop_data = p_data.to<Dictionary>();
 
 	TreeItem *from = Object::cast_to<TreeItem>(drop_data["item"]);
 	if (item == from) {
@@ -703,7 +703,7 @@ void LocalizationEditor::update_translations() {
 	translation_res_option_add_button->set_disabled(true);
 
 	if (ProjectSettings::get_singleton()->has_setting("internationalization/locale/translation_remaps")) {
-		Dictionary remaps = GLOBAL_GET("internationalization/locale/translation_remaps");
+		Dictionary remaps = GLOBAL_GET("internationalization/locale/translation_remaps").to<Dictionary>();
 		Vector<String> keys;
 		for (const KeyValue<Variant, Variant> &kv : remaps) {
 			keys.push_back(kv.key);

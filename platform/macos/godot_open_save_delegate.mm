@@ -61,7 +61,7 @@
 	int option_count = 0;
 
 	for (int i = 0; i < p_options.size(); i++) {
-		const Dictionary &item = p_options[i];
+		const Dictionary &item = p_options[i].to<Dictionary>();
 		if (!item.has("name") || !item.has("values") || !item.has("default")) {
 			continue;
 		}

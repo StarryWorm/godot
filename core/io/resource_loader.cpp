@@ -1561,7 +1561,7 @@ void ResourceLoader::load_translation_remaps() {
 		return;
 	}
 
-	Dictionary remaps = GLOBAL_GET("internationalization/locale/translation_remaps");
+	Dictionary remaps = GLOBAL_GET("internationalization/locale/translation_remaps").to<Dictionary>();
 	for (const KeyValue<Variant, Variant> &kv : remaps) {
 		Array langs = kv.value.to<Array>();
 		Vector<String> lang_remaps;

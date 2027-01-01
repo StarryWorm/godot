@@ -1150,7 +1150,7 @@ void ConnectionsDock::_disconnect_all() {
 	}
 
 	TreeItem *child = item->get_first_child();
-	String signal_name = item->get_metadata(0).operator Dictionary()["name"];
+	String signal_name = item->get_metadata(0).to<Dictionary>()["name"];
 	EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
 	undo_redo->create_action(vformat(TTR("Disconnect all from signal: '%s'"), signal_name));
 
@@ -1229,7 +1229,7 @@ void ConnectionsDock::_open_connection_dialog(TreeItem &p_item) {
 		return;
 	}
 
-	const Dictionary sinfo = p_item.get_metadata(0);
+	const Dictionary sinfo = p_item.get_metadata(0).to<Dictionary>();
 	const StringName signal_name = sinfo["name"];
 	const PackedStringArray signal_args = sinfo["args"].to<PackedStringArray>();
 
@@ -1265,7 +1265,7 @@ void ConnectionsDock::_open_edit_connection_dialog(TreeItem &p_item) {
 
 	if (src && dst) {
 		const StringName &signal_name = cd.signal;
-		const PackedStringArray signal_args = signal_item->get_metadata(0).operator Dictionary()["args"].to<PackedStringArray>();
+		const PackedStringArray signal_args = signal_item->get_metadata(0).to<Dictionary>()["args"].to<PackedStringArray>();
 
 		connect_dialog->init(cd, signal_args, true);
 		connect_dialog->set_title(vformat(TTR("Edit Connection: '%s'"), cd.signal));
@@ -1320,7 +1320,7 @@ void ConnectionsDock::_handle_signal_menu_option(int p_option) {
 		return;
 	}
 
-	Dictionary meta = item->get_metadata(0);
+	Dictionary meta = item->get_metadata(0).to<Dictionary>();
 
 	switch (p_option) {
 		case SIGNAL_MENU_CONNECT: {
@@ -1346,7 +1346,7 @@ void ConnectionsDock::_signal_menu_about_to_popup() {
 		return;
 	}
 
-	Dictionary meta = item->get_metadata(0);
+	Dictionary meta = item->get_metadata(0).to<Dictionary>();
 
 	bool disable_disconnect_all = true;
 	for (int i = 0; i < item->get_child_count(); i++) {

@@ -120,8 +120,8 @@ Variant SceneState::_duplicate_recursive(const Variant &p_variant, HashMap<Node 
 			return dst;
 		} break;
 		case Variant::DICTIONARY: {
-			const Dictionary &src = p_variant;
-			const Dictionary &fallback = p_fallback;
+			const Dictionary &src = p_variant.to<Dictionary>();
+			const Dictionary &fallback = p_fallback.to<Dictionary>();
 
 			bool has_fallback = true;
 			Dictionary dst;
@@ -541,12 +541,12 @@ Node *SceneState::_instantiate(GenEditState p_edit_state, LocalVector<DeferredNo
 						}
 
 						if (value.get_type() == Variant::DICTIONARY) {
-							Dictionary set_dict = value;
+							Dictionary set_dict = value.to<Dictionary>();
 							bool is_get_valid = false;
 							Variant get_value = node->get(snames[nprops[j].name], &is_get_valid);
 
 							if (is_get_valid && get_value.get_type() == Variant::DICTIONARY) {
-								Dictionary get_dict = get_value;
+								Dictionary get_dict = get_value.to<Dictionary>();
 								if (set_dict.is_same_typed(get_dict)) {
 									set_dict = set_dict.duplicate();
 								} else {
@@ -695,10 +695,10 @@ Node *SceneState::_instantiate(GenEditState p_edit_state, LocalVector<DeferredNo
 				}
 				base->set(dnp.property, array);
 			} else if (dnp.value.get_type() == Variant::DICTIONARY) {
-				Dictionary paths = dnp.value;
+				Dictionary paths = dnp.value.to<Dictionary>();
 
 				bool valid;
-				Dictionary dict = base->get(dnp.property, &valid);
+				Dictionary dict = base->get(dnp.property, &valid).to<Dictionary>();
 				ERR_CONTINUE_EDMSG(!valid, vformat("Failed to get property '%s' from node '%s'.", dnp.property, base->get_name()));
 				dict = dict.duplicate();
 				bool convert_key = dict.get_typed_key_builtin() == Variant::OBJECT &&
@@ -945,7 +945,7 @@ Error SceneState::_parse_node(Node *p_owner, Node *p_node, int p_parent_idx, Has
 	p_node->get_property_list(&plist);
 
 	Array pinned_props = _sanitize_node_pinned_properties(p_node);
-	Dictionary missing_resource_properties = p_node->get_meta(META_MISSING_RESOURCES, Dictionary());
+	Dictionary missing_resource_properties = p_node->get_meta(META_MISSING_RESOURCES, Dictionary()).to<Dictionary>();
 
 	for (const PropertyInfo &E : plist) {
 		if (!(E.usage & PROPERTY_USAGE_STORAGE) && !missing_resource_properties.has(E.name)) {
@@ -1039,7 +1039,7 @@ Error SceneState::_parse_node(Node *p_owner, Node *p_node, int p_parent_idx, Has
 
 				if (convert_key || convert_value) {
 					use_deferred_node_path_bit = true;
-					Dictionary dict = value;
+					Dictionary dict = value.to<Dictionary>();
 					Dictionary new_dict;
 					for (const KeyValue<Variant, Variant> &kv : dict) {
 						Variant new_key = kv.key;
@@ -1069,7 +1069,7 @@ Error SceneState::_parse_node(Node *p_owner, Node *p_node, int p_parent_idx, Has
 				if (value.get_type() == Variant::ARRAY && has_local_resource(value.to<Array>())) {
 					// Save anyway
 				} else if (value.get_type() == Variant::DICTIONARY) {
-					Dictionary dictionary = value;
+					Dictionary dictionary = value.to<Dictionary>();
 					if (!has_local_resource(dictionary.values()) && !has_local_resource(dictionary.keys())) {
 						continue;
 					}
@@ -1648,7 +1648,7 @@ Variant SceneState::get_property_value(int p_node, const StringName &p_property,
 					if (namep[p[i].name & FLAG_PROP_NAME_MASK] == libraries_sname) {
 						Variant libs_variant = variants[p[i].value];
 						if (libs_variant.get_type() == Variant::DICTIONARY) {
-							Dictionary libs_dict = libs_variant;
+							Dictionary libs_dict = libs_variant.to<Dictionary>();
 							if (libs_dict.has(library_name)) {
 								r_found = true;
 								r_node_deferred = false;

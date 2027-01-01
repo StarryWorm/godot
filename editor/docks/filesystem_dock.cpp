@@ -629,7 +629,7 @@ void FileSystemDock::_notification(int p_what) {
 		} break;
 
 		case NOTIFICATION_DRAG_BEGIN: {
-			Dictionary dd = get_viewport()->gui_get_drag_data();
+			Dictionary dd = get_viewport()->gui_get_drag_data().to<Dictionary>();
 			if (tree->is_visible_in_tree() && dd.has("type")) {
 				if (dd.has("favorite")) {
 					if ((String(dd["favorite"]) == "all")) {
@@ -3262,7 +3262,7 @@ Variant FileSystemDock::get_drag_data_fw(const Point2 &p_point, Control *p_from)
 }
 
 bool FileSystemDock::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
-	Dictionary drag_data = p_data;
+	Dictionary drag_data = p_data.to<Dictionary>();
 
 	if (drag_data.has("favorite")) {
 		if (String(drag_data["favorite"]) != "all") {
@@ -3339,7 +3339,7 @@ void FileSystemDock::drop_data_fw(const Point2 &p_point, const Variant &p_data, 
 	if (!can_drop_data_fw(p_point, p_data, p_from)) {
 		return;
 	}
-	Dictionary drag_data = p_data;
+	Dictionary drag_data = p_data.to<Dictionary>();
 
 	Vector<String> dirs = EditorSettings::get_singleton()->get_favorites();
 
@@ -4363,7 +4363,7 @@ void FileSystemDock::_feature_profile_changed() {
 }
 
 void FileSystemDock::_project_settings_changed() {
-	assigned_folder_colors = ProjectSettings::get_singleton()->get_setting("file_customization/folder_colors");
+	assigned_folder_colors = ProjectSettings::get_singleton()->get_setting("file_customization/folder_colors").to<Dictionary>();
 
 	const String &current_main_scene_path = ResourceUID::ensure_path(GLOBAL_GET("application/run/main_scene"));
 	if (main_scene_path != current_main_scene_path) {
@@ -4719,7 +4719,7 @@ FileSystemDock::FileSystemDock() {
 	folder_colors["pink"] = Color(1.0, 0.271, 0.588); // TTR("Pink")
 	folder_colors["gray"] = Color(0.616, 0.616, 0.616); // TTR("Gray")
 
-	assigned_folder_colors = ProjectSettings::get_singleton()->get_setting("file_customization/folder_colors");
+	assigned_folder_colors = ProjectSettings::get_singleton()->get_setting("file_customization/folder_colors").to<Dictionary>();
 
 	editor_is_dark_icon_and_font = EditorThemeManager::is_dark_icon_and_font();
 

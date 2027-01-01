@@ -4096,7 +4096,7 @@ void ThemeEditor::_preview_control_picked(String p_class_name) {
 }
 
 bool ThemeEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
-	const Dictionary d = p_data;
+	const Dictionary d = p_data.to<Dictionary>();
 	if (!d.has("type")) {
 		return false;
 	}
@@ -4115,7 +4115,7 @@ bool ThemeEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data,
 }
 
 void ThemeEditor::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	Vector<String> files = d["files"].to<Vector<String>>();
 	const String &path = files[0];
 

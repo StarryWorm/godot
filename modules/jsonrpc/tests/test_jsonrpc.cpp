@@ -37,7 +37,7 @@ namespace TestJSONRPC {
 void check_error_code(const Dictionary &p_dict, const JSONRPC::ErrorCode &p_code) {
 	CHECK(p_dict["jsonrpc"] == "2.0");
 	REQUIRE(p_dict.has("error"));
-	const Dictionary &err_body = p_dict["error"];
+	const Dictionary &err_body = p_dict["error"].to<Dictionary>();
 	const int &code = err_body["code"];
 	CHECK(code == p_code);
 }
@@ -49,7 +49,7 @@ void check_invalid(const Dictionary &p_dict) {
 void check_invalid_string(const String &p_str) {
 	JSON json;
 	REQUIRE(json.parse(p_str) == OK);
-	const Dictionary &dict = json.get_data();
+	const Dictionary &dict = json.get_data().to<Dictionary>();
 	check_invalid(dict);
 }
 
@@ -75,7 +75,7 @@ void check_error_no_method(const Dictionary &p_dict) {
 
 void test_process_action_bad_method(const Dictionary &p_in) {
 	TestClassJSONRPC json_rpc = TestClassJSONRPC();
-	const Dictionary &out_dict = json_rpc.process_action(p_in);
+	const Dictionary &out_dict = json_rpc.process_action(p_in).to<Dictionary>();
 	check_error_no_method(out_dict);
 }
 

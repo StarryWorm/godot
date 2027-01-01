@@ -123,7 +123,7 @@ bool Object::Connection::operator<(const Connection &p_conn) const {
 }
 
 Object::Connection::Connection(const Variant &p_variant) {
-	Dictionary d = p_variant;
+	Dictionary d = p_variant.to<Dictionary>();
 	if (d.has("signal")) {
 		signal = d["signal"];
 	}
@@ -1439,7 +1439,7 @@ void Object::_add_user_signal(const String &p_name, const Array &p_args) {
 	mi.name = p_name;
 
 	for (const Variant &arg : p_args) {
-		Dictionary d = arg;
+		Dictionary d = arg.to<Dictionary>();
 		PropertyInfo param;
 
 		if (d.has("name")) {
@@ -1855,7 +1855,7 @@ void Object::_clear_internal_resource_paths(const Variant &p_var) {
 
 		} break;
 		case Variant::DICTIONARY: {
-			Dictionary d = p_var;
+			Dictionary d = p_var.to<Dictionary>();
 
 			for (const KeyValue<Variant, Variant> &kv : d) {
 				_clear_internal_resource_paths(kv.key);

@@ -93,7 +93,7 @@ void EngineUpdateLabel::_http_request_completed(int p_result, int p_response_cod
 
 	available_newer_version = String();
 	for (const Variant &data_bit : version_array) {
-		const Dictionary version_info = data_bit;
+		const Dictionary version_info = data_bit.to<Dictionary>();
 
 		const String base_version_string = version_info.get("name", "");
 		const PackedStringArray version_bits = base_version_string.split(".");
@@ -125,7 +125,7 @@ void EngineUpdateLabel::_http_request_completed(int p_result, int p_response_cod
 			continue;
 		}
 
-		const Dictionary newest_release = releases[0];
+		const Dictionary newest_release = releases[0].to<Dictionary>();
 		const String release_string = newest_release.get("name", "unknown");
 
 		int release_index;

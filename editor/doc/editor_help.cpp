@@ -3109,7 +3109,7 @@ void EditorHelp::_load_doc_thread(void *p_udata) {
 	if (cache_res.is_valid() && cache_res->get_meta("version_hash", "") == doc_version_hash) {
 		Array classes = cache_res->get_meta("classes", Array()).to<Array>();
 		for (int i = 0; i < classes.size(); i++) {
-			doc->add_doc(DocData::ClassDoc::from_dict(classes[i]));
+			doc->add_doc(DocData::ClassDoc::from_dict(classes[i].to<Dictionary>()));
 		}
 		if (use_script_cache) {
 			callable_mp_static(&EditorHelp::load_script_doc_cache).call_deferred();
@@ -3232,8 +3232,8 @@ void EditorHelp::_load_script_doc_cache_thread(void *p_udata) {
 	}
 
 	Array classes = script_doc_cache_res->get_meta("classes", Array()).to<Array>();
-	for (const Dictionary dict : classes) {
-		doc->add_doc(DocData::ClassDoc::from_dict(dict));
+	for (const Variant &dict : classes) {
+		doc->add_doc(DocData::ClassDoc::from_dict(dict.to<Dictionary>()));
 	}
 
 	// Protect from race condition in other threads reading / this thread writing to _docs_to_add/remove/etc.
@@ -4516,7 +4516,7 @@ String EditorHelpBit::get_as_plain_text(const String &p_symbol, const String &p_
 
 	Dictionary item_data;
 	if (slices.size() > 3) {
-		item_data = JSON::parse_string(slices[3]);
+		item_data = JSON::parse_string(slices[3]).to<Dictionary>();
 	}
 
 	HelpData new_help_data = HelpData();
@@ -4748,7 +4748,7 @@ void EditorHelpBit::parse_symbol(const String &p_symbol, const String &p_prologu
 
 	Dictionary item_data;
 	if (slices.size() > 3) {
-		item_data = JSON::parse_string(slices[3]);
+		item_data = JSON::parse_string(slices[3]).to<Dictionary>();
 	}
 
 	current_symbol = p_symbol;
@@ -5279,7 +5279,7 @@ EditorHelpHighlighter::HighlightData EditorHelpHighlighter::_get_highlight_data(
 			ERR_FAIL_COND_V(column <= prev_column, HighlightData());
 			prev_column = column;
 
-			const Color color = dict[*key].operator Dictionary().get("color", Color());
+			const Color color = dict[*key].to<Dictionary>().get("color", Color());
 
 			result.write[result_index] = { source_offset + column, color };
 			result_index++;

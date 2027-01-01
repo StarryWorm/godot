@@ -226,7 +226,7 @@ void FreeDesktopPortalDesktop::append_dbus_dict_options(DBusMessageIter *p_iter,
 
 	r_ids.clear();
 	for (int i = 0; i < p_options.size(); i++) {
-		const Dictionary &item = p_options[i];
+		const Dictionary &item = p_options[i].to<Dictionary>();
 		if (!item.has("name") || !item.has("values") || !item.has("default")) {
 			continue;
 		}

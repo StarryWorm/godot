@@ -385,7 +385,7 @@ void FileDialog::update_dir() {
 			PopupMenu *pm = drives->get_popup();
 			int cur = dir_access->get_current_drive();
 			for (int i = 0; i < pm->get_item_count(); i++) {
-				const Dictionary &meta = pm->get_item_metadata(i);
+				const Dictionary &meta = pm->get_item_metadata(i).to<Dictionary>();
 				if (meta["index"].operator int() == cur) {
 					drives->set_text(meta["name"]);
 					selected_drive = i;
@@ -404,7 +404,7 @@ void FileDialog::_dir_submitted(String p_dir) {
 #ifdef WINDOWS_ENABLED
 	if (root_prefix.is_empty() && drives->is_visible() && !new_dir.is_network_share_path() && new_dir.is_absolute_path() && new_dir.find(":/") == -1 && new_dir.find(":\\") == -1) {
 		// Non network path without X:/ prefix on Windows, add drive letter.
-		new_dir = drives->get_popup()->get_item_metadata(selected_drive).operator Dictionary()["path"].operator String().path_join(new_dir);
+		new_dir = drives->get_popup()->get_item_metadata(selected_drive).to<Dictionary>()["path"].operator String().path_join(new_dir);
 	}
 #endif
 	if (!root_prefix.is_empty()) {
@@ -488,7 +488,7 @@ void FileDialog::_action_pressed() {
 		path = path.replace_char('\\', '/');
 		int selected = _get_selected_file_idx();
 		if (selected > -1) {
-			Dictionary d = file_list->get_item_metadata(selected);
+			Dictionary d = file_list->get_item_metadata(selected).to<Dictionary>();
 			if (d["dir"] && d["name"] != "..") {
 				path = path.path_join(d["name"]);
 			}
@@ -579,7 +579,7 @@ bool FileDialog::_is_open_should_be_disabled() {
 	}
 
 	for (const int idx : items) {
-		Dictionary d = file_list->get_item_metadata(idx);
+		Dictionary d = file_list->get_item_metadata(idx).to<Dictionary>();
 
 		if (((mode == FILE_MODE_OPEN_FILE || mode == FILE_MODE_OPEN_FILES) && d["dir"]) || (mode == FILE_MODE_OPEN_DIR && !d["dir"])) {
 			return true;
@@ -647,7 +647,7 @@ int FileDialog::_get_selected_file_idx() {
 }
 
 String FileDialog::_get_item_path(int p_idx) const {
-	const Dictionary meta = file_list->get_item_metadata(p_idx);
+	const Dictionary meta = file_list->get_item_metadata(p_idx).to<Dictionary>();
 	return ProjectSettings::get_singleton()->globalize_path(dir_access->get_current_dir().path_join(meta["name"]));
 }
 
@@ -660,7 +660,7 @@ void FileDialog::_file_list_multi_selected(int p_item, bool p_selected) {
 }
 
 void FileDialog::_file_list_selected(int p_item) {
-	Dictionary d = file_list->get_item_metadata(p_item);
+	Dictionary d = file_list->get_item_metadata(p_item).to<Dictionary>();
 
 	if (!d["dir"]) {
 		filename_edit->set_text(d["name"]);
@@ -680,7 +680,7 @@ void FileDialog::_file_list_selected(int p_item) {
 }
 
 void FileDialog::_file_list_item_activated(int p_item) {
-	Dictionary d = file_list->get_item_metadata(p_item);
+	Dictionary d = file_list->get_item_metadata(p_item).to<Dictionary>();
 
 	if (d["dir"]) {
 		_change_dir(d["name"]);
@@ -750,7 +750,7 @@ void FileDialog::_item_menu_id_pressed(int p_option) {
 			if (selected == -1) {
 				return;
 			}
-			Dictionary meta = file_list->get_item_metadata(selected);
+			Dictionary meta = file_list->get_item_metadata(selected).to<Dictionary>();
 			_change_dir(meta["name"]);
 			if (mode == FILE_MODE_OPEN_FILE || mode == FILE_MODE_OPEN_FILES || mode == FILE_MODE_OPEN_DIR || mode == FILE_MODE_OPEN_ANY) {
 				filename_edit->set_text("");
@@ -818,7 +818,7 @@ void FileDialog::_popup_menu(const Vector2 &p_pos, int p_for_item) {
 
 	Dictionary meta;
 	if (p_for_item > -1) {
-		meta = file_list->get_item_metadata(p_for_item);
+		meta = file_list->get_item_metadata(p_for_item).to<Dictionary>();
 	}
 
 	item_menu->add_item((p_for_item == -1 || meta["dir"]) ? OS::get_singleton()->get_platform_string(OS::PLATFORM_STRING_FILE_MANAGER_OPEN) : OS::get_singleton()->get_platform_string(OS::PLATFORM_STRING_FILE_MANAGER_SHOW), ITEM_MENU_SHOW_IN_EXPLORER);
@@ -1617,7 +1617,7 @@ void FileDialog::_make_dir() {
 }
 
 void FileDialog::_select_drive(int p_idx) {
-	const Dictionary &meta = drives->get_popup()->get_item_metadata(p_idx);
+	const Dictionary &meta = drives->get_popup()->get_item_metadata(p_idx).to<Dictionary>();
 	drives->set_text(meta["name"]);
 	selected_drive = p_idx;
 

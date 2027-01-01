@@ -859,7 +859,7 @@ godot_signal godotsharp_variant_as_signal(const Variant *p_self) {
 godot_dictionary godotsharp_variant_as_dictionary(const Variant *p_self) {
 	godot_dictionary raw_dest;
 	Dictionary *dest = (Dictionary *)&raw_dest;
-	memnew_placement(dest, Dictionary(p_self->operator Dictionary()));
+	memnew_placement(dest, Dictionary(p_self->to<Dictionary>()));
 	return raw_dest;
 }
 

@@ -348,7 +348,7 @@ void EditorData::set_editor_plugin_states(const Dictionary &p_states) {
 	for (const KeyValue<Variant, Variant> &kv : p_states) {
 		EditorPlugin *plugin = get_editor_by_name(kv.key);
 		if (plugin) {
-			plugin->set_state(kv.value);
+			plugin->set_state(kv.value.to<Dictionary>());
 		}
 	}
 }
@@ -1140,7 +1140,7 @@ void EditorData::script_class_load_icon_paths() {
 
 #ifndef DISABLE_DEPRECATED
 	if (ProjectSettings::get_singleton()->has_setting("_global_script_class_icons")) {
-		Dictionary d = GLOBAL_GET("_global_script_class_icons");
+		Dictionary d = GLOBAL_GET("_global_script_class_icons").to<Dictionary>();
 
 		for (const KeyValue<Variant, Variant> &kv : d) {
 			String name = kv.key.operator String();
@@ -1155,7 +1155,7 @@ void EditorData::script_class_load_icon_paths() {
 
 	Array script_classes = ProjectSettings::get_singleton()->get_global_class_list();
 	for (int i = 0; i < script_classes.size(); i++) {
-		Dictionary d = script_classes[i];
+		Dictionary d = script_classes[i].to<Dictionary>();
 		if (!d.has("class") || !d.has("path") || !d.has("icon")) {
 			continue;
 		}

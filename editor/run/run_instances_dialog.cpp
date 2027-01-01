@@ -73,7 +73,7 @@ void RunInstancesDialog::_refresh_argument_count() {
 
 	for (int i = 0; i < instances_data.size(); i++) {
 		InstanceData instance;
-		const Dictionary &instance_data = stored_data[i];
+		const Dictionary &instance_data = stored_data[i].to<Dictionary>();
 
 		_create_instance(instance, instance_data, i + 1);
 		instances_write[i] = instance;

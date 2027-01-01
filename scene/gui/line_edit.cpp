@@ -1231,7 +1231,7 @@ void LineEdit::_update_theme_item_cache() {
 }
 
 void LineEdit::_accessibility_action_set_selection(const Variant &p_data) {
-	Dictionary new_selection = p_data;
+	Dictionary new_selection = p_data.to<Dictionary>();
 	int sel_start_pos = new_selection["start_char"];
 	int sel_end_pos = new_selection["end_char"];
 	select(sel_start_pos, sel_end_pos);

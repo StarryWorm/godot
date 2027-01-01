@@ -412,7 +412,7 @@ int DebugAdapterProtocol::parse_variant(const Variant &p_var) {
 		}
 		case Variant::DICTIONARY: {
 			int id = variable_id++;
-			Dictionary dictionary = p_var;
+			Dictionary dictionary = p_var.to<Dictionary>();
 			Array arr;
 
 			for (const KeyValue<Variant, Variant> &kv : dictionary) {
@@ -849,7 +849,7 @@ void DebugAdapterProtocol::update_source(const String &p_path) {
 bool DebugAdapterProtocol::process_message(const String &p_text) {
 	JSON json;
 	ERR_FAIL_COND_V_MSG(json.parse(p_text) != OK, true, "Malformed message!");
-	Dictionary params = json.get_data();
+	Dictionary params = json.get_data().to<Dictionary>();
 	bool completed = true;
 
 	// While JSON does not distinguish floats and ints, "seq" is an integer by specification. See https://github.com/godotengine/godot/issues/108288
@@ -869,7 +869,7 @@ bool DebugAdapterProtocol::process_message(const String &p_text) {
 		_current_request = params["command"];
 
 		Array args = { params };
-		Dictionary response = parser->callv(command, args);
+		Dictionary response = parser->callv(command, args).to<Dictionary>();
 		if (!response.is_empty()) {
 			_current_peer->res_queue.push_front(response);
 		} else {
@@ -1088,7 +1088,7 @@ void DebugAdapterProtocol::on_debug_breakpoint_toggled(const String &p_path, con
 void DebugAdapterProtocol::on_debug_stack_dump(const Array &p_stack_dump) {
 	if (_processing_breakpoint && !p_stack_dump.is_empty()) {
 		// Find existing breakpoint
-		Dictionary d = p_stack_dump[0];
+		Dictionary d = p_stack_dump[0].to<Dictionary>();
 		DAP::Breakpoint breakpoint(fetch_source(d["file"]));
 		breakpoint.line = d["line"];
 
@@ -1106,7 +1106,7 @@ void DebugAdapterProtocol::on_debug_stack_dump(const Array &p_stack_dump) {
 
 	// Fill in stacktrace information
 	for (int i = 0; i < p_stack_dump.size(); i++) {
-		Dictionary stack_info = p_stack_dump[i];
+		Dictionary stack_info = p_stack_dump[i].to<Dictionary>();
 
 		DAP::StackFrame stackframe(fetch_source(stack_info["file"]));
 		stackframe.id = stackframe_id++;

@@ -966,7 +966,7 @@ void EditorExportPlatformAppleEmbedded::_check_xcframework_content(const String 
 	if (root_node.is_null()) {
 		return;
 	}
-	Dictionary root = root_node->get_value();
+	Dictionary root = root_node->get_value().to<Dictionary>();
 	if (!root.has("AvailableLibraries")) {
 		return;
 	}
@@ -981,7 +981,7 @@ void EditorExportPlatformAppleEmbedded::_check_xcframework_content(const String 
 		if (lib_node.is_null()) {
 			return;
 		}
-		Dictionary lib = lib_node->get_value();
+		Dictionary lib = lib_node->get_value().to<Dictionary>();
 		if (lib.has("BinaryPath")) {
 			Ref<PListNode> path_node = lib["BinaryPath"];
 			if (path_node.is_valid()) {
@@ -1021,7 +1021,7 @@ Error EditorExportPlatformAppleEmbedded::_convert_to_framework(const String &p_s
 		if (root_node.is_null()) {
 			return ERR_CANT_OPEN;
 		}
-		Dictionary root = root_node->get_value();
+		Dictionary root = root_node->get_value().to<Dictionary>();
 		if (!root.has("AvailableLibraries")) {
 			return ERR_CANT_OPEN;
 		}
@@ -1035,7 +1035,7 @@ Error EditorExportPlatformAppleEmbedded::_convert_to_framework(const String &p_s
 			if (lib_node.is_null()) {
 				return ERR_CANT_OPEN;
 			}
-			Dictionary lib = lib_node->get_value();
+			Dictionary lib = lib_node->get_value().to<Dictionary>();
 			if (lib.has("BinaryPath") && lib.has("LibraryPath") && lib.has("LibraryIdentifier")) {
 				Ref<PListNode> bpath_node = lib["BinaryPath"];
 				Ref<PListNode> lpath_node = lib["LibraryPath"];
@@ -2108,7 +2108,7 @@ Error EditorExportPlatformAppleEmbedded::_export_project_helper(const Ref<Editor
 	get_usage_descriptions(&usage_descriptions);
 
 	const String project_name = get_project_setting(p_preset, "application/config/name");
-	const Dictionary appnames = get_project_setting(p_preset, "application/config/name_localized");
+	const Dictionary appnames = get_project_setting(p_preset, "application/config/name_localized").to<Dictionary>();
 	const StringName domain_name = "godot.project_name_localization";
 	Ref<TranslationDomain> domain = TranslationServer::get_singleton()->get_or_add_domain(domain_name);
 	TranslationServer::get_singleton()->load_project_translations(domain);
@@ -2149,7 +2149,7 @@ Error EditorExportPlatformAppleEmbedded::_export_project_helper(const Ref<Editor
 			}
 
 			for (const UsageDescription &usage_description : usage_descriptions) {
-				Dictionary localized = p_preset->get(usage_description.preset_key + "_localized");
+				Dictionary localized = p_preset->get(usage_description.preset_key + "_localized").to<Dictionary>();
 				if (localized.has(lang)) {
 					f->store_line(usage_description.plist_key + " = \"" + localized[lang].operator String().xml_escape(true) + "\";");
 				}
@@ -2738,13 +2738,13 @@ void EditorExportPlatformAppleEmbedded::_check_for_changes_poll_thread(void *ud)
 				json.instantiate();
 				err = json->parse(devices_json);
 				if (err == OK) {
-					const Dictionary &data = json->get_data();
-					const Dictionary &result = data["result"];
+					const Dictionary &data = json->get_data().to<Dictionary>();
+					const Dictionary &result = data["result"].to<Dictionary>();
 					const Array &devices = result["devices"].to<Array>();
 					for (int i = 0; i < devices.size(); i++) {
-						const Dictionary &device_info = devices[i];
-						const Dictionary &conn_props = device_info["connectionProperties"];
-						const Dictionary &dev_props = device_info["deviceProperties"];
+						const Dictionary &device_info = devices[i].to<Dictionary>();
+						const Dictionary &conn_props = device_info["connectionProperties"].to<Dictionary>();
+						const Dictionary &dev_props = device_info["deviceProperties"].to<Dictionary>();
 						if (dev_props.has("developerModeStatus") && conn_props.has("pairingState") && conn_props.has("transportType") && conn_props["pairingState"] == "paired" && dev_props["developerModeStatus"] == "enabled") {
 							Device nd;
 							nd.id = device_info["identifier"];

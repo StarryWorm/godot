@@ -153,8 +153,8 @@ struct Range {
 	}
 
 	_FORCE_INLINE_ void load(const Dictionary &p_params) {
-		start.load(p_params["start"]);
-		end.load(p_params["end"]);
+		start.load(p_params["start"].to<Dictionary>());
+		end.load(p_params["end"].to<Dictionary>());
 	}
 
 	_FORCE_INLINE_ Dictionary to_json() const {
@@ -178,7 +178,7 @@ struct Location {
 
 	_FORCE_INLINE_ void load(const Dictionary &p_params) {
 		uri = p_params["uri"];
-		range.load(p_params["range"]);
+		range.load(p_params["range"].to<Dictionary>());
 	}
 
 	_FORCE_INLINE_ Dictionary to_json() const {
@@ -235,8 +235,8 @@ struct TextDocumentPositionParams {
 	Position position;
 
 	_FORCE_INLINE_ void load(const Dictionary &p_params) {
-		textDocument.load(p_params["textDocument"]);
-		position.load(p_params["position"]);
+		textDocument.load(p_params["textDocument"].to<Dictionary>());
+		position.load(p_params["position"].to<Dictionary>());
 	}
 
 	_FORCE_INLINE_ Dictionary to_json() const {
@@ -284,7 +284,7 @@ struct DocumentLinkParams {
 	TextDocumentIdentifier textDocument;
 
 	_FORCE_INLINE_ void load(const Dictionary &p_params) {
-		textDocument.load(p_params["textDocument"]);
+		textDocument.load(p_params["textDocument"].to<Dictionary>());
 	}
 };
 
@@ -1102,7 +1102,7 @@ struct CompletionItem {
 			if (doc.is_string()) {
 				documentation.value = doc;
 			} else if (doc.get_type() == Variant::DICTIONARY) {
-				Dictionary v = doc;
+				Dictionary v = doc.to<Dictionary>();
 				documentation.value = v["value"];
 			}
 		}
@@ -1423,7 +1423,7 @@ struct CompletionParams : public TextDocumentPositionParams {
 		TextDocumentPositionParams::load(p_params);
 
 		if (p_params.has("context")) {
-			context.load(p_params["context"]);
+			context.load(p_params["context"].to<Dictionary>());
 		}
 	}
 
@@ -1618,15 +1618,15 @@ struct ColorPresentationParams {
 	Range range;
 
 	_FORCE_INLINE_ void load(const Dictionary &p_params) {
-		textDocument.load(p_params["textDocument"]);
+		textDocument.load(p_params["textDocument"].to<Dictionary>());
 
-		const Dictionary c = p_params["color"];
+		const Dictionary c = p_params["color"].to<Dictionary>();
 		color.r = c["red"];
 		color.g = c["green"];
 		color.b = c["blue"];
 		color.a = c["alpha"];
 
-		range.load(p_params["range"]);
+		range.load(p_params["range"].to<Dictionary>());
 	}
 };
 
@@ -2185,7 +2185,7 @@ struct DocumentHighlight {
 	}
 
 	_FORCE_INLINE_ void load(const Dictionary &p_params) {
-		range.load(p_params["range"]);
+		range.load(p_params["range"].to<Dictionary>());
 	}
 };
 } // namespace LSP

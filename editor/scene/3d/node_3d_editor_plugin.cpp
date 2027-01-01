@@ -511,7 +511,7 @@ void Node3DEditor::set_state(const Dictionary &p_state) {
 		settings_fov->set_value(double(d["fov"]));
 	}
 	if (d.has("viewport_splits")) {
-		viewport_base->set_split_state(d["viewport_splits"]);
+		viewport_base->set_split_state(d["viewport_splits"].to<Dictionary>());
 	}
 
 	if (d.has("viewports")) {
@@ -523,7 +523,7 @@ void Node3DEditor::set_state(const Dictionary &p_state) {
 		}
 
 		for (uint32_t i = 0; i < vp_size; i++) {
-			viewports[i]->set_state(vp[i]);
+			viewports[i]->set_state(vp[i].to<Dictionary>());
 		}
 	}
 
@@ -545,7 +545,7 @@ void Node3DEditor::set_state(const Dictionary &p_state) {
 	}
 
 	if (d.has("gizmos_status")) {
-		Dictionary gizmos_status = d["gizmos_status"];
+		Dictionary gizmos_status = d["gizmos_status"].to<Dictionary>();
 
 		for (int j = 0; j < gizmo_plugins_by_name.size(); ++j) {
 			if (!gizmo_plugins_by_name[j]->can_be_hidden()) {
@@ -566,7 +566,7 @@ void Node3DEditor::set_state(const Dictionary &p_state) {
 
 	if (d.has("preview_sun_env")) {
 		sun_environ_updating = true;
-		Dictionary pd = d["preview_sun_env"];
+		Dictionary pd = d["preview_sun_env"].to<Dictionary>();
 		sun_rotation = pd["sun_rotation"];
 
 		environ_sky_color->set_pick_color(pd["environ_sky_color"]);
@@ -2251,7 +2251,7 @@ void Node3DEditor::_snap_selected_nodes_to_floor() {
 		for (const KeyValue<Variant, Variant> &kv : snap_data) {
 			Node *node = Object::cast_to<Node>(kv.key);
 			Node3D *sp = Object::cast_to<Node3D>(node);
-			Dictionary d = kv.value;
+			Dictionary d = kv.value.to<Dictionary>();
 			Vector3 from = d["from"];
 			Vector3 to = from - Vector3(0.0, max_snap_height, 0.0);
 			HashSet<RID> excluded = _get_physics_bodies_rid(sp);
@@ -2274,7 +2274,7 @@ void Node3DEditor::_snap_selected_nodes_to_floor() {
 			for (const KeyValue<Variant, Variant> &kv : snap_data) {
 				Node *node = Object::cast_to<Node>(kv.key);
 				Node3D *sp = Object::cast_to<Node3D>(node);
-				Dictionary d = kv.value;
+				Dictionary d = kv.value.to<Dictionary>();
 				Vector3 from = d["from"];
 				Vector3 to = from - Vector3(0.0, max_snap_height, 0.0);
 				HashSet<RID> excluded = _get_physics_bodies_rid(sp);

@@ -206,7 +206,7 @@ Array SpriteFrames::_get_animations() const {
 void SpriteFrames::_set_animations(const Array &p_animations) {
 	animations.clear();
 	for (int i = 0; i < p_animations.size(); i++) {
-		Dictionary d = p_animations[i];
+		Dictionary d = p_animations[i].to<Dictionary>();
 
 		ERR_CONTINUE(!d.has("name"));
 		ERR_CONTINUE(!d.has("speed"));
@@ -230,7 +230,7 @@ void SpriteFrames::_set_animations(const Array &p_animations) {
 			}
 #endif
 
-			Dictionary f = frames[j];
+			Dictionary f = frames[j].to<Dictionary>();
 
 			ERR_CONTINUE(!f.has("texture"));
 			ERR_CONTINUE(!f.has("duration"));

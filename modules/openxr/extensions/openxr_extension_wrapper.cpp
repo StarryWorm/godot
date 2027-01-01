@@ -426,7 +426,7 @@ void OpenXRExtensionWrapper::get_viewport_composition_layer_extension_properties
 
 	if (GDVIRTUAL_CALL(_get_viewport_composition_layer_extension_properties, properties)) {
 		for (int i = 0; i < properties.size(); i++) {
-			p_property_list->push_back(PropertyInfo::from_dict(properties[i]));
+			p_property_list->push_back(PropertyInfo::from_dict(properties[i].to<Dictionary>()));
 		}
 	}
 }

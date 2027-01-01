@@ -1451,7 +1451,7 @@ void CSharpInstance::get_property_list(List<PropertyInfo> *r_properties) const {
 		} else {
 			Array array = ret.to<Array>();
 			for (int i = 0, size = array.size(); i < size; i++) {
-				r_properties->push_back(PropertyInfo::from_dict(array.get(i)));
+				r_properties->push_back(PropertyInfo::from_dict(array.get(i).to<Dictionary>()));
 			}
 		}
 	}
@@ -1522,7 +1522,7 @@ void CSharpInstance::validate_property(PropertyInfo &p_property) const {
 		return;
 	}
 
-	p_property = PropertyInfo::from_dict(property_arg);
+	p_property = PropertyInfo::from_dict(property_arg.to<Dictionary>());
 }
 
 bool CSharpInstance::property_get_revert(const StringName &p_name, Variant &r_ret) const {
@@ -2319,19 +2319,19 @@ void CSharpScript::update_script_class_info(Ref<CSharpScript> p_script) {
 	int push_index = 0;
 
 	for (int i = 0; i < methods_array.size(); i++) {
-		Dictionary method_info_dict = methods_array[i];
+		Dictionary method_info_dict = methods_array[i].to<Dictionary>();
 
 		StringName name = method_info_dict["name"];
 
 		MethodInfo mi;
 		mi.name = name;
 
-		mi.return_val = PropertyInfo::from_dict(method_info_dict["return_val"]);
+		mi.return_val = PropertyInfo::from_dict(method_info_dict["return_val"].to<Dictionary>());
 
 		Array params = method_info_dict["params"].to<Array>();
 
 		for (int j = 0; j < params.size(); j++) {
-			Dictionary param = params[j];
+			Dictionary param = params[j].to<Dictionary>();
 
 			Variant::Type param_type = (Variant::Type)(int)param["type"];
 			PropertyInfo arg_info = PropertyInfo(param_type, (String)param["name"]);
@@ -2366,7 +2366,7 @@ void CSharpScript::update_script_class_info(Ref<CSharpScript> p_script) {
 		Array params = signals_dict[*s].to<Array>();
 
 		for (int i = 0; i < params.size(); i++) {
-			Dictionary param = params[i];
+			Dictionary param = params[i].to<Dictionary>();
 
 			Variant::Type param_type = (Variant::Type)(int)param["type"];
 			PropertyInfo arg_info = PropertyInfo(param_type, (String)param["name"]);

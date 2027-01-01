@@ -242,7 +242,7 @@ void EditorCommandPalette::_add_command(String p_command_name, String p_key_name
 	command.shortcut_text = p_shortcut_text;
 
 	// Commands added from plugins don't exist yet when the history is loaded, so we assign the last use time here if it was recorded.
-	Dictionary command_history = EditorSettings::get_singleton()->get_project_metadata("command_palette", "command_history", Dictionary());
+	Dictionary command_history = EditorSettings::get_singleton()->get_project_metadata("command_palette", "command_history", Dictionary()).to<Dictionary>();
 	if (command_history.has(p_key_name)) {
 		command.last_used = command_history[p_key_name];
 	}
@@ -277,7 +277,7 @@ void EditorCommandPalette::register_shortcuts_as_command() {
 	unregistered_shortcuts.clear();
 
 	// Load command use history.
-	Dictionary command_history = EditorSettings::get_singleton()->get_project_metadata("command_palette", "command_history", Dictionary());
+	Dictionary command_history = EditorSettings::get_singleton()->get_project_metadata("command_palette", "command_history", Dictionary()).to<Dictionary>();
 	for (const KeyValue<Variant, Variant> &history_kv : command_history) {
 		const String &history_key = history_kv.key;
 		if (commands.has(history_key)) {

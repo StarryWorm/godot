@@ -1743,11 +1743,11 @@ Ref<GLTFAccessor> GLTFAccessor::from_dictionary(const Dictionary &p_dict) {
 	}
 	if (p_dict.has("sparse")) {
 		// See https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/schema/accessor.sparse.schema.json
-		const Dictionary &sparse_dict = p_dict["sparse"];
+		const Dictionary &sparse_dict = p_dict["sparse"].to<Dictionary>();
 		ERR_FAIL_COND_V(!sparse_dict.has("count"), Ref<GLTFAccessor>());
 		accessor->sparse_count = sparse_dict["count"];
 		ERR_FAIL_COND_V(!sparse_dict.has("indices"), Ref<GLTFAccessor>());
-		const Dictionary &sparse_indices_dict = sparse_dict["indices"];
+		const Dictionary &sparse_indices_dict = sparse_dict["indices"].to<Dictionary>();
 		ERR_FAIL_COND_V(!sparse_indices_dict.has("bufferView"), Ref<GLTFAccessor>());
 		accessor->sparse_indices_buffer_view = sparse_indices_dict["bufferView"];
 		ERR_FAIL_COND_V(!sparse_indices_dict.has("componentType"), Ref<GLTFAccessor>());
@@ -1756,7 +1756,7 @@ Ref<GLTFAccessor> GLTFAccessor::from_dictionary(const Dictionary &p_dict) {
 			accessor->sparse_indices_byte_offset = sparse_indices_dict["byteOffset"];
 		}
 		ERR_FAIL_COND_V(!sparse_dict.has("values"), Ref<GLTFAccessor>());
-		const Dictionary &sparse_values_dict = sparse_dict["values"];
+		const Dictionary &sparse_values_dict = sparse_dict["values"].to<Dictionary>();
 		ERR_FAIL_COND_V(!sparse_values_dict.has("bufferView"), Ref<GLTFAccessor>());
 		accessor->sparse_values_buffer_view = sparse_values_dict["bufferView"];
 		if (sparse_values_dict.has("byteOffset")) {

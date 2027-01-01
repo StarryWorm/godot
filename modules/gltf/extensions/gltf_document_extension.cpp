@@ -160,7 +160,7 @@ List<PropertyInfo> GLTFDocumentExtension::export_get_property_list(Node *p_root_
 		return ret;
 	}
 	for (int i = 0; i < ret_dicts.size(); i++) {
-		ret.push_back(PropertyInfo::from_dict(ret_dicts[i]));
+		ret.push_back(PropertyInfo::from_dict(ret_dicts[i].to<Dictionary>()));
 	}
 	return ret;
 }

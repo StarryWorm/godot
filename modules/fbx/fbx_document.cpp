@@ -973,7 +973,7 @@ GLTFImageIndex FBXDocument::_parse_image_save_image(Ref<FBXState> p_state, const
 				config.instantiate();
 				config->load(file_path + ".import");
 				if (config->has_section_key("remap", "generator_parameters")) {
-					generator_parameters = (Dictionary)config->get_value("remap", "generator_parameters");
+					generator_parameters = config->get_value("remap", "generator_parameters").to<Dictionary>();
 				}
 				if (!generator_parameters.has("md5")) {
 					must_import = false; // Didn't come from a gltf document; don't overwrite.
@@ -1533,7 +1533,7 @@ Light3D *FBXDocument::_generate_light(Ref<FBXState> p_state, const GLTFNodeIndex
 		light->set_name(l->get_name());
 		light->set_color(l->get_color());
 		light->set_param(Light3D::PARAM_ENERGY, l->get_intensity());
-		Dictionary additional_data = l->get_additional_data("GODOT_fbx_light");
+		Dictionary additional_data = l->get_additional_data("GODOT_fbx_light").to<Dictionary>();
 		if (additional_data.has("castShadows")) {
 			light->set_shadow(additional_data["castShadows"]);
 		}
@@ -1769,7 +1769,7 @@ void FBXDocument::_import_animation(Ref<FBXState> p_state, AnimationPlayer *p_an
 		animation->set_loop_mode(Animation::LOOP_LINEAR);
 	}
 
-	Dictionary additional_animation_data = anim->get_additional_data("GODOT_animation_time_begin_time_end");
+	Dictionary additional_animation_data = anim->get_additional_data("GODOT_animation_time_begin_time_end").to<Dictionary>();
 
 	double anim_start_offset = p_trimming ? double(additional_animation_data["time_begin"]) : 0.0;
 
@@ -1898,7 +1898,7 @@ void FBXDocument::_import_animation(Ref<FBXState> p_state, AnimationPlayer *p_an
 		}
 	}
 
-	Dictionary blend_shape_animations = anim->get_additional_data("GODOT_blend_shape_animations");
+	Dictionary blend_shape_animations = anim->get_additional_data("GODOT_blend_shape_animations").to<Dictionary>();
 
 	for (GLTFNodeIndex node_index = 0; node_index < p_state->nodes.size(); node_index++) {
 		Ref<GLTFNode> node = p_state->nodes[node_index];
@@ -1926,7 +1926,7 @@ void FBXDocument::_import_animation(Ref<FBXState> p_state, AnimationPlayer *p_an
 		ERR_CONTINUE(mesh->get_mesh().is_null());
 		ERR_CONTINUE(mesh->get_mesh()->get_mesh().is_null());
 
-		Dictionary mesh_additional_data = mesh->get_additional_data("GODOT_mesh_blend_channels");
+		Dictionary mesh_additional_data = mesh->get_additional_data("GODOT_mesh_blend_channels").to<Dictionary>();
 		Vector<int> blend_channels = mesh_additional_data["blend_channels"].to<Vector<int>>();
 
 		for (int i = 0; i < blend_channels.size(); i++) {
@@ -1934,7 +1934,7 @@ void FBXDocument::_import_animation(Ref<FBXState> p_state, AnimationPlayer *p_an
 			if (!blend_shape_animations.has(blend_i)) {
 				continue;
 			}
-			Dictionary blend_track = blend_shape_animations[blend_i];
+			Dictionary blend_track = blend_shape_animations[blend_i].to<Dictionary>();
 
 			GLTFAnimation::Channel<real_t> weights;
 			weights.interpolation = GLTFAnimation::INTERP_LINEAR;
@@ -2141,7 +2141,7 @@ Node *FBXDocument::generate_scene(Ref<GLTFState> p_state, float p_bake_fps, bool
 			if (state->json.has("nodes")) {
 				Array nodes = state->json["nodes"].to<Array>();
 				if (0 <= E.key && E.key < nodes.size()) {
-					node_json = nodes[E.key];
+					node_json = nodes[E.key].to<Dictionary>();
 				}
 			}
 			Ref<GLTFNode> gltf_node = state->nodes[E.key];

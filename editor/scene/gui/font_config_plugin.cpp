@@ -213,7 +213,7 @@ void EditorPropertyFontMetaOverride::_object_id_selected(const StringName &p_pro
 void EditorPropertyFontMetaOverride::update_property() {
 	Variant updated_val = get_edited_property_value();
 
-	Dictionary dict = updated_val;
+	Dictionary dict = updated_val.to<Dictionary>();
 
 	edit->set_text(vformat(TTR("Overrides (%d)"), dict.size()));
 
@@ -392,7 +392,7 @@ void EditorPropertyOTVariation::_object_id_selected(const StringName &p_property
 void EditorPropertyOTVariation::update_property() {
 	Variant updated_val = get_edited_property_value();
 
-	Dictionary dict = updated_val;
+	Dictionary dict = updated_val.to<Dictionary>();
 
 	Ref<Font> fd;
 	if (Object::cast_to<Font>(get_edited_object()) != nullptr) {
@@ -601,7 +601,7 @@ void EditorPropertyOTFeatures::_object_id_selected(const StringName &p_property,
 void EditorPropertyOTFeatures::update_property() {
 	Variant updated_val = get_edited_property_value();
 
-	Dictionary dict = updated_val;
+	Dictionary dict = updated_val.to<Dictionary>();
 
 	Ref<Font> fd;
 	if (Object::cast_to<FontVariation>(get_edited_object()) != nullptr) {
@@ -671,7 +671,7 @@ void EditorPropertyOTFeatures::update_property() {
 
 		for (int i = 0; i < supported.size(); i++) {
 			int name_tag = supported.get_key_at_index(i);
-			Dictionary info = supported.get_value_at_index(i);
+			Dictionary info = supported.get_value_at_index(i).to<Dictionary>();
 			bool hidden = info["hidden"].operator bool();
 			String name = TS->tag_to_name(name_tag);
 			FeatureGroups grp = FGRP_MAX;
@@ -736,7 +736,7 @@ void EditorPropertyOTFeatures::update_property() {
 			int name_tag = dict.get_key_at_index(i);
 
 			if (supported.has(name_tag)) {
-				Dictionary info = supported[name_tag];
+				Dictionary info = supported[name_tag].to<Dictionary>();
 				Variant::Type vtype = Variant::Type(info["type"].operator int());
 				bool hidden = info["hidden"].operator bool();
 				if (hidden && !show_hidden) {

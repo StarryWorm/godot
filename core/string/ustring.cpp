@@ -3587,7 +3587,7 @@ String String::format(const Variant &p_values, const String &p_placeholder) cons
 			}
 		}
 	} else if (p_values.get_type() == Variant::DICTIONARY) {
-		Dictionary d = p_values;
+		Dictionary d = p_values.to<Dictionary>();
 
 		for (const KeyValue<Variant, Variant> &kv : d) {
 			new_string = new_string.replace(p_placeholder.replace("_", kv.key), kv.value);

@@ -156,7 +156,7 @@ jobject _variant_to_jobject(JNIEnv *env, Variant::Type p_type, const Variant *p_
 		} break;
 
 		case Variant::DICTIONARY: {
-			Dictionary dict = *p_arg;
+			Dictionary dict = (*p_arg).to<Dictionary>();
 			jclass dclass = jni_find_class(env, "org/godotengine/godot/Dictionary");
 			jmethodID ctor = env->GetMethodID(dclass, "<init>", "()V");
 			jobject jdict = env->NewObject(dclass, ctor);

@@ -134,7 +134,7 @@ TEST_CASE("[JSON] Stringify dictionaries") {
 	ERR_PRINT_OFF
 	CHECK(JSON::stringify(non_finite_dictionary) == "{\"-inf\":-1e99999,\"inf\":1e99999,\"nan\":null}");
 
-	Dictionary non_finite_round_trip = JSON::parse_string(JSON::stringify(non_finite_dictionary));
+	Dictionary non_finite_round_trip = JSON::parse_string(JSON::stringify(non_finite_dictionary)).to<Dictionary>();
 	CHECK(non_finite_round_trip["-inf"] == Variant(-Math::INF));
 	CHECK(non_finite_round_trip["inf"] == Variant(Math::INF));
 	CHECK(non_finite_round_trip["nan"].get_type() == Variant::NIL);
@@ -246,7 +246,7 @@ TEST_CASE("[JSON] Parsing objects (dictionaries)") {
 
 	json.parse(R"({"name": "Godot Engine", "is_free": true, "bugs": null, "apples": {"red": 500, "green": 0, "blue": -20}, "empty_object": {}})");
 
-	const Dictionary dictionary = json.get_data();
+	const Dictionary dictionary = json.get_data().to<Dictionary>();
 	CHECK_MESSAGE(
 			dictionary["name"] == "Godot Engine",
 			"The parsed JSON should contain the expected values.");
@@ -257,7 +257,7 @@ TEST_CASE("[JSON] Parsing objects (dictionaries)") {
 			dictionary["bugs"] == Variant(),
 			"The parsed JSON should contain the expected values.");
 	CHECK_MESSAGE(
-			(int)Dictionary(dictionary["apples"])["blue"] == -20,
+			(int)dictionary["apples"].to<Dictionary>()["blue"] == -20,
 			"The parsed JSON should contain the expected values.");
 	CHECK_MESSAGE(
 			dictionary["empty_object"].hash() == Dictionary().hash(),

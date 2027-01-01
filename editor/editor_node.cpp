@@ -2033,7 +2033,7 @@ void EditorNode::gather_resources(const Variant &p_variant, List<Ref<Resource>> 
 	}
 
 	if (type == Variant::DICTIONARY) {
-		Dictionary dict = p_variant;
+		Dictionary dict = p_variant.to<Dictionary>();
 		for (const KeyValue<Variant, Variant> &kv : dict) {
 			Ref<Resource> res_key = kv.key;
 			Ref<Resource> res_value = kv.value;
@@ -2313,7 +2313,7 @@ bool EditorNode::_find_and_save_edited_subresources(Object *obj, HashMap<Ref<Res
 
 			} break;
 			case Variant::DICTIONARY: {
-				Dictionary d = obj->get(E.name);
+				Dictionary d = obj->get(E.name).to<Dictionary>();
 				for (const KeyValue<Variant, Variant> &kv : d) {
 					Ref<Resource> res = kv.value;
 					if (_find_and_save_resource(res, processed, flags)) {
@@ -4492,7 +4492,7 @@ void EditorNode::replace_resources_in_object(Object *p_object, const Vector<Ref<
 				}
 			} break;
 			case Variant::DICTIONARY: {
-				Dictionary d = p_object->get(E.name);
+				Dictionary d = p_object->get(E.name).to<Dictionary>();
 				bool dictionary_requires_updating = false;
 				for (const Variant &F : d.get_key_list()) {
 					Variant v = d[F];
@@ -5786,7 +5786,7 @@ bool EditorNode::find_recursive_resources(const Variant &p_variant, HashSet<Reso
 			}
 		} break;
 		case Variant::DICTIONARY: {
-			Dictionary d = p_variant;
+			Dictionary d = p_variant.to<Dictionary>();
 			for (const KeyValue<Variant, Variant> &kv : d) {
 				const Variant &k = kv.key;
 				const Variant &v2 = kv.value;

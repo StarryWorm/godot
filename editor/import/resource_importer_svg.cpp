@@ -86,7 +86,7 @@ Error ResourceImporterSVG::import(ResourceUID::ID p_source_id, const String &p_s
 	double saturation = p_options["saturation"];
 	bool fix_alpha_border = p_options["fix_alpha_border"];
 	bool premult_alpha = p_options["premult_alpha"];
-	Dictionary color_map = p_options["color_map"];
+	Dictionary color_map = p_options["color_map"].to<Dictionary>();
 
 	dpi_tex->set_base_scale(base_scale);
 	dpi_tex->set_saturation(saturation);

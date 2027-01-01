@@ -46,15 +46,15 @@ Error GLTFDocumentExtensionPhysics::import_preflight(Ref<GLTFState> p_state, con
 	}
 	Dictionary state_json = p_state->get_json();
 	if (state_json.has("extensions")) {
-		Dictionary state_extensions = state_json["extensions"];
+		Dictionary state_extensions = state_json["extensions"].to<Dictionary>();
 		if (state_extensions.has("OMI_physics_shape")) {
-			Dictionary omi_physics_shape_ext = state_extensions["OMI_physics_shape"];
+			Dictionary omi_physics_shape_ext = state_extensions["OMI_physics_shape"].to<Dictionary>();
 			if (omi_physics_shape_ext.has("shapes")) {
 				Array state_shape_dicts = omi_physics_shape_ext["shapes"].to<Array>();
 				if (state_shape_dicts.size() > 0) {
 					Array state_shapes;
 					for (int i = 0; i < state_shape_dicts.size(); i++) {
-						Ref<GLTFPhysicsShape> shape = GLTFPhysicsShape::from_dictionary(state_shape_dicts[i]);
+						Ref<GLTFPhysicsShape> shape = GLTFPhysicsShape::from_dictionary(state_shape_dicts[i].to<Dictionary>());
 						ERR_FAIL_COND_V(shape.is_null(), ERR_PARSE_ERROR);
 						state_shapes.push_back(shape);
 					}
@@ -63,13 +63,13 @@ Error GLTFDocumentExtensionPhysics::import_preflight(Ref<GLTFState> p_state, con
 			}
 #ifndef DISABLE_DEPRECATED
 		} else if (state_extensions.has("OMI_collider")) {
-			Dictionary omi_collider_ext = state_extensions["OMI_collider"];
+			Dictionary omi_collider_ext = state_extensions["OMI_collider"].to<Dictionary>();
 			if (omi_collider_ext.has("colliders")) {
 				Array state_collider_dicts = omi_collider_ext["colliders"].to<Array>();
 				if (state_collider_dicts.size() > 0) {
 					Array state_colliders;
 					for (int i = 0; i < state_collider_dicts.size(); i++) {
-						Ref<GLTFPhysicsShape> shape = GLTFPhysicsShape::from_dictionary(state_collider_dicts[i]);
+						Ref<GLTFPhysicsShape> shape = GLTFPhysicsShape::from_dictionary(state_collider_dicts[i].to<Dictionary>());
 						ERR_FAIL_COND_V(shape.is_null(), ERR_PARSE_ERROR);
 						state_colliders.push_back(shape);
 					}
@@ -93,7 +93,7 @@ Vector<String> GLTFDocumentExtensionPhysics::get_supported_extensions() {
 Error GLTFDocumentExtensionPhysics::parse_node_extensions(Ref<GLTFState> p_state, Ref<GLTFNode> p_gltf_node, const Dictionary &p_extensions) {
 #ifndef DISABLE_DEPRECATED
 	if (p_extensions.has("OMI_collider")) {
-		Dictionary node_collider_ext = p_extensions["OMI_collider"];
+		Dictionary node_collider_ext = p_extensions["OMI_collider"].to<Dictionary>();
 		if (node_collider_ext.has("collider")) {
 			// "collider" is the index of the collider in the state colliders array.
 			int node_collider_index = node_collider_ext["collider"];
@@ -108,9 +108,9 @@ Error GLTFDocumentExtensionPhysics::parse_node_extensions(Ref<GLTFState> p_state
 	}
 #endif // DISABLE_DEPRECATED
 	if (p_extensions.has("OMI_physics_body")) {
-		Dictionary physics_body_ext = p_extensions["OMI_physics_body"];
+		Dictionary physics_body_ext = p_extensions["OMI_physics_body"].to<Dictionary>();
 		if (physics_body_ext.has("collider")) {
-			Dictionary node_collider = physics_body_ext["collider"];
+			Dictionary node_collider = physics_body_ext["collider"].to<Dictionary>();
 			// "shape" is the index of the shape in the state shapes array.
 			int node_shape_index = node_collider.get("shape", -1);
 			if (node_shape_index != -1) {
@@ -125,7 +125,7 @@ Error GLTFDocumentExtensionPhysics::parse_node_extensions(Ref<GLTFState> p_state
 			}
 		}
 		if (physics_body_ext.has("trigger")) {
-			Dictionary node_trigger = physics_body_ext["trigger"];
+			Dictionary node_trigger = physics_body_ext["trigger"].to<Dictionary>();
 			// "shape" is the index of the shape in the state shapes array.
 			int node_shape_index = node_trigger.get("shape", -1);
 			if (node_shape_index != -1) {
@@ -568,13 +568,13 @@ Array _get_or_create_state_shapes_in_state(const Ref<GLTFState> &p_state) {
 	Dictionary state_json = p_state->get_json();
 	Dictionary state_extensions;
 	if (state_json.has("extensions")) {
-		state_extensions = state_json["extensions"];
+		state_extensions = state_json["extensions"].to<Dictionary>();
 	} else {
 		state_json["extensions"] = state_extensions;
 	}
 	Dictionary omi_physics_shape_ext;
 	if (state_extensions.has("OMI_physics_shape")) {
-		omi_physics_shape_ext = state_extensions["OMI_physics_shape"];
+		omi_physics_shape_ext = state_extensions["OMI_physics_shape"].to<Dictionary>();
 	} else {
 		state_extensions["OMI_physics_shape"] = omi_physics_shape_ext;
 		p_state->add_used_extension("OMI_physics_shape");
@@ -593,7 +593,7 @@ GLTFShapeIndex _export_node_shape(const Ref<GLTFState> &p_state, const Ref<GLTFP
 	GLTFShapeIndex size = state_shapes.size();
 	Dictionary shape_dict = p_physics_shape->to_dictionary();
 	for (GLTFShapeIndex i = 0; i < size; i++) {
-		Dictionary other = state_shapes[i];
+		Dictionary other = state_shapes[i].to<Dictionary>();
 		if (other == shape_dict) {
 			// De-duplication: If we already have an identical shape,
 			// set the shape index to the existing one and return.
@@ -716,7 +716,7 @@ Error GLTFDocumentExtensionPhysics::export_node(Ref<GLTFState> p_state, Ref<GLTF
 		physics_body_ext = physics_body->to_dictionary();
 		Variant compound_trigger_nodes = p_gltf_node->get_additional_data(StringName("GLTFPhysicsCompoundTriggerNodes"));
 		if (compound_trigger_nodes.is_array()) {
-			Dictionary trigger_property = physics_body_ext.get_or_add("trigger", {});
+			Dictionary trigger_property = physics_body_ext.get_or_add("trigger", {}).to<Dictionary>();
 			trigger_property["nodes"] = compound_trigger_nodes;
 		}
 	}
@@ -728,11 +728,11 @@ Error GLTFDocumentExtensionPhysics::export_node(Ref<GLTFState> p_state, Ref<GLTF
 	}
 	Variant trigger_shape_index = p_gltf_node->get_additional_data(StringName("GLTFPhysicsTriggerShapeIndex"));
 	if (trigger_shape_index.get_type() == Variant::INT) {
-		Dictionary trigger_dict = physics_body_ext.get_or_add("trigger", {});
+		Dictionary trigger_dict = physics_body_ext.get_or_add("trigger", {}).to<Dictionary>();
 		trigger_dict["shape"] = trigger_shape_index;
 	}
 	if (!physics_body_ext.is_empty()) {
-		Dictionary node_extensions = r_node_json["extensions"];
+		Dictionary node_extensions = r_node_json["extensions"].to<Dictionary>();
 		node_extensions["OMI_physics_body"] = physics_body_ext;
 		p_state->add_used_extension("OMI_physics_body");
 	}

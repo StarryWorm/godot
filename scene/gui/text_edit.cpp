@@ -263,7 +263,7 @@ inline bool is_inline_info_valid(const Variant &p_info) {
 	if (p_info.get_type() != Variant::DICTIONARY) {
 		return false;
 	}
-	Dictionary info = p_info;
+	Dictionary info = p_info.to<Dictionary>();
 	if (!info.get_valid("column").is_num() || !info.get_valid("width_ratio").is_num()) {
 		return false;
 	}
@@ -315,7 +315,7 @@ void TextEdit::Text::invalidate_cache(int p_line, bool p_text_changed) {
 					if (!is_inline_info_valid(val)) {
 						continue;
 					}
-					Dictionary info = val;
+					Dictionary info = val.to<Dictionary>();
 					int start = info["column"];
 					float width_ratio = info["width_ratio"];
 					String left_string = text_with_ime.substr(from, start - from);
@@ -346,7 +346,7 @@ void TextEdit::Text::invalidate_cache(int p_line, bool p_text_changed) {
 				if (!is_inline_info_valid(key)) {
 					continue;
 				}
-				Dictionary info = key;
+				Dictionary info = key.to<Dictionary>();
 				float width_ratio = info["width_ratio"];
 				text_line.data_buf->resize_object(info, Vector2(font_height * width_ratio, font_height), INLINE_ALIGNMENT_CENTER, 0);
 			}
@@ -655,7 +655,7 @@ String TextEdit::Text::get_enabled_word_separators() const {
 ///////////////////////////////////////////////////////////////////////////////
 
 void TextEdit::_accessibility_action_set_selection(const Variant &p_data) {
-	Dictionary new_selection = p_data;
+	Dictionary new_selection = p_data.to<Dictionary>();
 	RID sel_start = new_selection["start_element"];
 	Vector2i sel_start_line = AccessibilityServer::get_singleton()->element_get_meta(sel_start);
 	int sel_start_pos = new_selection["start_char"];
@@ -1592,7 +1592,7 @@ void TextEdit::_notification(int p_what) {
 							if (!is_inline_info_valid(k)) {
 								continue;
 							}
-							object_keys.push_back(k);
+							object_keys.push_back(k.to<Dictionary>());
 						}
 					}
 
@@ -2676,7 +2676,7 @@ void TextEdit::gui_input(const Ref<InputEvent> &p_gui_input) {
 						if (!is_inline_info_valid(inline_key)) {
 							continue;
 						}
-						Dictionary info = inline_key.duplicate();
+						Dictionary info = inline_key.duplicate().to<Dictionary>();
 						info["line"] = line;
 						Rect2 obj_rect = ldata->get_line_object_rect(wrap_i, inline_key);
 						obj_rect.position.x += xmargin_beg + wrap_indent - first_visible_col;
@@ -2920,7 +2920,7 @@ void TextEdit::gui_input(const Ref<InputEvent> &p_gui_input) {
 					if (!is_inline_info_valid(inline_key)) {
 						continue;
 					}
-					Dictionary info = inline_key.duplicate();
+					Dictionary info = inline_key.duplicate().to<Dictionary>();
 					info["line"] = line;
 					Rect2 obj_rect = ldata->get_line_object_rect(wrap_i, inline_key);
 					obj_rect.position.x += xmargin_beg + wrap_indent - first_visible_col;
@@ -9956,7 +9956,7 @@ bool TextEdit::_update_line_syntax_highlighting(int p_line) {
 		const Variant *color_data = color_map.getptr(*key);
 		Color color_value = editable ? theme_cache.font_color : theme_cache.font_readonly_color;
 		if (color_data != nullptr) {
-			color_value = (color_data->operator Dictionary()).get("color", color_value);
+			color_value = (color_data->to<Dictionary>()).get("color", color_value);
 		}
 		result[i] = Pair<int64_t, Color>(key_data, color_value);
 	}

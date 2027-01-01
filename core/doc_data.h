@@ -189,7 +189,7 @@ public:
 				arguments = p_dict["arguments"].to<Array>();
 			}
 			for (int i = 0; i < arguments.size(); i++) {
-				doc.arguments.push_back(ArgumentDoc::from_dict(arguments[i]));
+				doc.arguments.push_back(ArgumentDoc::from_dict(arguments[i].to<Dictionary>()));
 			}
 
 			Array errors_returned;
@@ -753,7 +753,7 @@ public:
 				tutorials = p_dict["tutorials"].to<Array>();
 			}
 			for (int i = 0; i < tutorials.size(); i++) {
-				doc.tutorials.push_back(TutorialDoc::from_dict(tutorials[i]));
+				doc.tutorials.push_back(TutorialDoc::from_dict(tutorials[i].to<Dictionary>()));
 			}
 
 			Array constructors;
@@ -761,7 +761,7 @@ public:
 				constructors = p_dict["constructors"].to<Array>();
 			}
 			for (int i = 0; i < constructors.size(); i++) {
-				doc.constructors.push_back(MethodDoc::from_dict(constructors[i]));
+				doc.constructors.push_back(MethodDoc::from_dict(constructors[i].to<Dictionary>()));
 			}
 
 			Array methods;
@@ -769,7 +769,7 @@ public:
 				methods = p_dict["methods"].to<Array>();
 			}
 			for (int i = 0; i < methods.size(); i++) {
-				doc.methods.push_back(MethodDoc::from_dict(methods[i]));
+				doc.methods.push_back(MethodDoc::from_dict(methods[i].to<Dictionary>()));
 			}
 
 			Array operators;
@@ -777,7 +777,7 @@ public:
 				operators = p_dict["operators"].to<Array>();
 			}
 			for (int i = 0; i < operators.size(); i++) {
-				doc.operators.push_back(MethodDoc::from_dict(operators[i]));
+				doc.operators.push_back(MethodDoc::from_dict(operators[i].to<Dictionary>()));
 			}
 
 			Array signals;
@@ -785,7 +785,7 @@ public:
 				signals = p_dict["signals"].to<Array>();
 			}
 			for (int i = 0; i < signals.size(); i++) {
-				doc.signals.push_back(MethodDoc::from_dict(signals[i]));
+				doc.signals.push_back(MethodDoc::from_dict(signals[i].to<Dictionary>()));
 			}
 
 			Array constants;
@@ -793,15 +793,15 @@ public:
 				constants = p_dict["constants"].to<Array>();
 			}
 			for (int i = 0; i < constants.size(); i++) {
-				doc.constants.push_back(ConstantDoc::from_dict(constants[i]));
+				doc.constants.push_back(ConstantDoc::from_dict(constants[i].to<Dictionary>()));
 			}
 
 			Dictionary enums;
 			if (p_dict.has("enums")) {
-				enums = p_dict["enums"];
+				enums = p_dict["enums"].to<Dictionary>();
 			}
 			for (const KeyValue<Variant, Variant> &kv : enums) {
-				doc.enums[kv.key] = EnumDoc::from_dict(kv.value);
+				doc.enums[kv.key] = EnumDoc::from_dict(kv.value.to<Dictionary>());
 			}
 
 			Array properties;
@@ -809,7 +809,7 @@ public:
 				properties = p_dict["properties"].to<Array>();
 			}
 			for (int i = 0; i < properties.size(); i++) {
-				doc.properties.push_back(PropertyDoc::from_dict(properties[i]));
+				doc.properties.push_back(PropertyDoc::from_dict(properties[i].to<Dictionary>()));
 			}
 
 			Array annotations;
@@ -817,7 +817,7 @@ public:
 				annotations = p_dict["annotations"].to<Array>();
 			}
 			for (int i = 0; i < annotations.size(); i++) {
-				doc.annotations.push_back(MethodDoc::from_dict(annotations[i]));
+				doc.annotations.push_back(MethodDoc::from_dict(annotations[i].to<Dictionary>()));
 			}
 
 			Array theme_properties;
@@ -825,7 +825,7 @@ public:
 				theme_properties = p_dict["theme_properties"].to<Array>();
 			}
 			for (int i = 0; i < theme_properties.size(); i++) {
-				doc.theme_properties.push_back(ThemeItemDoc::from_dict(theme_properties[i]));
+				doc.theme_properties.push_back(ThemeItemDoc::from_dict(theme_properties[i].to<Dictionary>()));
 			}
 
 #ifndef DISABLE_DEPRECATED

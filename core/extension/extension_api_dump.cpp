@@ -872,7 +872,7 @@ Dictionary GDExtensionAPIDump::generate_extension_api(bool p_include_docs) {
 							bool constructor_found = true;
 							for (int k = 0; k < argcount; k++) {
 								const DocData::ArgumentDoc &argument_doc = constructor_doc.arguments[k];
-								const Dictionary &argument_dict = arguments[k];
+								const Dictionary &argument_dict = arguments[k].to<Dictionary>();
 								const String &argument_string = argument_dict["type"];
 								if (argument_doc.type != argument_string) {
 									constructor_found = false;
@@ -1355,8 +1355,8 @@ static bool compare_value(const String &p_path, const String &p_field, const Var
 			}
 		}
 	} else if (p_old_value.get_type() == Variant::DICTIONARY && p_new_value.get_type() == Variant::DICTIONARY) {
-		Dictionary old_dict = p_old_value;
-		Dictionary new_dict = p_new_value;
+		Dictionary old_dict = p_old_value.to<Dictionary>();
+		Dictionary new_dict = p_new_value.to<Dictionary>();
 		for (const KeyValue<Variant, Variant> &kv : old_dict) {
 			if (!new_dict.has(kv.key)) {
 				failed = true;
@@ -1397,7 +1397,7 @@ static bool compare_dict_array(const Dictionary &p_old_api, const Dictionary &p_
 	HashMap<String, Dictionary> new_api_assoc;
 
 	for (const Variant &var : new_api) {
-		Dictionary elem = var;
+		Dictionary elem = var.to<Dictionary>();
 		ERR_FAIL_COND_V_MSG(!elem.has(p_name_field), false, vformat("Validate extension JSON: Element of base_array '%s' is missing field '%s'. This is a bug.", base_array, p_name_field));
 		String name = elem[p_name_field];
 		if (name.is_valid_float()) {
@@ -1411,7 +1411,7 @@ static bool compare_dict_array(const Dictionary &p_old_api, const Dictionary &p_
 
 	Array old_api = p_old_api[p_base_array].to<Array>();
 	for (const Variant &var : old_api) {
-		Dictionary old_elem = var;
+		Dictionary old_elem = var.to<Dictionary>();
 		if (!old_elem.has(p_name_field)) {
 			failed = true;
 			print_error(vformat("Validate extension JSON: JSON file: element of base array '%s' is missing the field: '%s'.", base_array, p_name_field));
@@ -1555,7 +1555,7 @@ static bool compare_sub_dict_array(HashSet<String> &r_removed_classes_registered
 	HashMap<String, Dictionary> new_api_assoc;
 
 	for (const Variant &var : new_api) {
-		Dictionary elem = var;
+		Dictionary elem = var.to<Dictionary>();
 		ERR_FAIL_COND_V_MSG(!elem.has(p_outer_name), false, vformat("Validate extension JSON: Element of base_array '%s' is missing field '%s'. This is a bug.", p_outer, p_outer_name));
 		new_api_assoc.insert(elem[p_outer_name], elem);
 	}
@@ -1563,7 +1563,7 @@ static bool compare_sub_dict_array(HashSet<String> &r_removed_classes_registered
 	Array old_api = p_old_api[p_outer].to<Array>();
 
 	for (const Variant &var : old_api) {
-		Dictionary old_elem = var;
+		Dictionary old_elem = var.to<Dictionary>();
 		if (!old_elem.has(p_outer_name)) {
 			failed = true;
 			print_error(vformat("Validate extension JSON: JSON file: element of base array '%s' is missing the field: '%s'.", p_outer, p_outer_name));
@@ -1605,11 +1605,11 @@ Error GDExtensionAPIDump::validate_extension_json_file(const String &p_path) {
 		return error;
 	}
 
-	Dictionary old_api = json->get_data();
+	Dictionary old_api = json->get_data().to<Dictionary>();
 	Dictionary new_api = generate_extension_api();
 
 	{ // Validate header:
-		Dictionary header = old_api["header"];
+		Dictionary header = old_api["header"].to<Dictionary>();
 		ERR_FAIL_COND_V(!header.has("version_major"), ERR_INVALID_DATA);
 		ERR_FAIL_COND_V(!header.has("version_minor"), ERR_INVALID_DATA);
 		int major = header["version_major"];

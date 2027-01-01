@@ -773,7 +773,7 @@ bool EditorAudioBus::can_drop_data(const Point2 &p_point, const Variant &p_data)
 		return false;
 	}
 
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (d.has("type") && String(d["type"]) == "move_audio_bus" && (int)d["index"] != get_index()) {
 		hovering_drop = true;
 		return true;
@@ -783,7 +783,7 @@ bool EditorAudioBus::can_drop_data(const Point2 &p_point, const Variant &p_data)
 }
 
 void EditorAudioBus::drop_data(const Point2 &p_point, const Variant &p_data) {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	emit_signal(SNAME("dropped"), d["index"], get_index());
 }
 
@@ -813,7 +813,7 @@ Variant EditorAudioBus::get_drag_data_fw(const Point2 &p_point, Control *p_from)
 }
 
 bool EditorAudioBus::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	if (!d.has("type") || String(d["type"]) != "audio_bus_effect") {
 		return false;
 	}
@@ -829,7 +829,7 @@ bool EditorAudioBus::can_drop_data_fw(const Point2 &p_point, const Variant &p_da
 }
 
 void EditorAudioBus::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 
 	TreeItem *item = (p_point == Vector2(Math::INF, Math::INF)) ? effects->get_selected() : effects->get_item_at_position(p_point);
 	if (!item) {
@@ -1256,12 +1256,12 @@ void EditorAudioBusDrop::_notification(int p_what) {
 }
 
 bool EditorAudioBusDrop::can_drop_data(const Point2 &p_point, const Variant &p_data) const {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	return (d.has("type") && String(d["type"]) == "move_audio_bus");
 }
 
 void EditorAudioBusDrop::drop_data(const Point2 &p_point, const Variant &p_data) {
-	Dictionary d = p_data;
+	Dictionary d = p_data.to<Dictionary>();
 	emit_signal(SNAME("dropped"), d["index"], bus_layout->get_bus_count());
 }
 

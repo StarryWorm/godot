@@ -284,7 +284,7 @@ void ScriptServer::init_languages() {
 			Array script_classes = GLOBAL_GET("_global_script_classes").to<Array>();
 
 			for (const Variant &script_class : script_classes) {
-				Dictionary c = script_class;
+				Dictionary c = script_class.to<Dictionary>();
 				if (!c.has("class") || !c.has("language") || !c.has("path") || !c.has("base") || !c.has("is_abstract") || !c.has("is_tool")) {
 					continue;
 				}
@@ -296,7 +296,7 @@ void ScriptServer::init_languages() {
 
 		Array script_classes = ProjectSettings::get_singleton()->get_global_class_list();
 		for (const Variant &script_class : script_classes) {
-			Dictionary c = script_class;
+			Dictionary c = script_class.to<Dictionary>();
 			if (!c.has("class") || !c.has("language") || !c.has("path") || !c.has("base") || !c.has("is_abstract") || !c.has("is_tool")) {
 				continue;
 			}
@@ -541,7 +541,7 @@ void ScriptServer::save_global_classes() {
 
 	Array script_classes = ProjectSettings::get_singleton()->get_global_class_list();
 	for (const Variant &script_class : script_classes) {
-		Dictionary d = script_class;
+		Dictionary d = script_class.to<Dictionary>();
 		if (!d.has("name") || !d.has("icon")) {
 			continue;
 		}

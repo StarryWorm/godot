@@ -788,7 +788,7 @@ Variant Skeleton3DEditor::get_drag_data_fw(const Point2 &p_point, Control *p_fro
 }
 
 bool Skeleton3DEditor::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
-	Dictionary drag_data = p_data;
+	Dictionary drag_data = p_data.to<Dictionary>();
 	if (!drag_data.has("type") || drag_data["type"] != "skeleton_bone" || !drag_data.has("source")) {
 		return false;
 	}
@@ -821,7 +821,7 @@ void Skeleton3DEditor::drop_data_fw(const Point2 &p_point, const Variant &p_data
 		return;
 	}
 
-	Dictionary drag_data = p_data;
+	Dictionary drag_data = p_data.to<Dictionary>();
 
 	TreeItem *target = (p_point == Vector2(Math::INF, Math::INF)) ? joint_tree->get_selected() : joint_tree->get_item_at_position(p_point);
 	TreeItem *selected = ObjectDB::get_instance<TreeItem>(drag_data["source"]);

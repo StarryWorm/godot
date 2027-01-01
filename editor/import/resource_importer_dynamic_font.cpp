@@ -160,7 +160,7 @@ Error ResourceImporterDynamicFont::import(ResourceUID::ID p_source_id, const Str
 	bool msdf = p_options["multichannel_signed_distance_field"];
 	int px_range = p_options["msdf_pixel_range"];
 	int px_size = p_options["msdf_size"];
-	Dictionary ot_ov = p_options["opentype_features"];
+	Dictionary ot_ov = p_options["opentype_features"].to<Dictionary>();
 
 	bool autohinter = p_options["force_autohinter"];
 	bool modulate_color_glyphs = p_options["modulate_color_glyphs"];
@@ -255,14 +255,14 @@ Error ResourceImporterDynamicFont::import(ResourceUID::ID p_source_id, const Str
 	font->set_subpixel_positioning((TextServer::SubpixelPositioning)subpixel_positioning);
 	font->set_keep_rounding_remainders(keep_rounding_remainders);
 
-	Dictionary langs = p_options["language_support"];
+	Dictionary langs = p_options["language_support"].to<Dictionary>();
 	for (const KeyValue<Variant, Variant> &kv : langs) {
 		String key = kv.key;
 		bool enabled = kv.value;
 		font->set_language_support_override(key, enabled);
 	}
 
-	Dictionary scripts = p_options["script_support"];
+	Dictionary scripts = p_options["script_support"].to<Dictionary>();
 	for (const KeyValue<Variant, Variant> &kv : scripts) {
 		String key = kv.key;
 		bool enabled = kv.value;
@@ -272,9 +272,9 @@ Error ResourceImporterDynamicFont::import(ResourceUID::ID p_source_id, const Str
 	Array preload_configurations = p_options["preload"].to<Array>();
 
 	for (int i = 0; i < preload_configurations.size(); i++) {
-		Dictionary preload_config = preload_configurations[i];
+		Dictionary preload_config = preload_configurations[i].to<Dictionary>();
 
-		Dictionary variation = preload_config.has("variation_opentype") ? preload_config["variation_opentype"].operator Dictionary() : Dictionary();
+		Dictionary variation = preload_config.has("variation_opentype") ? preload_config["variation_opentype"].to<Dictionary>() : Dictionary();
 		double embolden = preload_config.has("variation_embolden") ? preload_config["variation_embolden"].operator double() : 0;
 		int face_index = preload_config.has("variation_face_index") ? preload_config["variation_face_index"].operator int() : 0;
 		Transform2D transform = preload_config.has("variation_transform") ? preload_config["variation_transform"].operator Transform2D() : Transform2D();
